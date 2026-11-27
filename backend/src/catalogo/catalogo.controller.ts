@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -22,7 +22,7 @@ import { AlertaDto, ConsultaCatalogoDto, GuardarBusquedaDto } from './dto';
 
 @Controller()
 @UseGuards(AuthGuard)
-@Roles('DUENO_CLIENTE')
+@Permiso('catalogo.consultar')
 export class CatalogoController {
   constructor(private s: CatalogoService) {}
 

@@ -393,7 +393,8 @@ model usuario {
   id                 Int                 @id @default(autoincrement())
   correo             String              @unique(map: "correo") @db.VarChar(120)
   hash_contrasena    String              @db.VarChar(255)
-  rol                usuario_rol
+  rol_id             Int
+  rol                rol                 @relation(fields: [rol_id], references: [id])
   activo             Boolean             @default(true)
   fecha_registro     DateTime            @default(now()) @db.DateTime(0)
   asesor             asesor?
@@ -407,6 +408,8 @@ model usuario {
   notificacion       notificacion[]
   refresh_token      refresh_token[]
   secretaria         secretaria?
+
+  @@index([rol_id], map: "ix_usuario_rol")
 }
 
 model visita {
@@ -466,17 +469,6 @@ enum bitacora_acceso_evento {
   LOGIN_FALLIDO
   LOGOUT
   ACCESO_DOCUMENTO
-}
-
-enum usuario_rol {
-  DUENO_CLIENTE
-  ASESOR
-  GERENTE_PLAZA
-  SECRETARIA
-  AREA_LEGAL
-  GERENCIA_COMERCIAL
-  GERENCIA_ADMIN_PROPIEDADES
-  DIRECCION_GENERAL
 }
 
 enum oferta_tipo {
@@ -593,4 +585,34 @@ enum propiedad_estatus {
   VENDIDA
   RENTADA
   CANCELADA
+}
+
+/// Un rol es una fila: se crea con un INSERT (o el script crear-rol) y sus permisos con rol_permiso.
+model rol {
+  id          Int           @id @default(autoincrement())
+  codigo      String        @unique(map: "codigo") @db.VarChar(40)
+  nombre      String        @db.VarChar(80)
+  descripcion String?       @db.VarChar(255)
+  de_sistema  Boolean       @default(false)
+  activo      Boolean       @default(true)
+  usuarios    usuario[]
+  permisos    rol_permiso[]
+}
+
+/// Una capacidad concreta (p. ej. ofertas.gestionar). Cada ruta del backend pide un permiso.
+model permiso {
+  id          Int           @id @default(autoincrement())
+  codigo      String        @unique(map: "codigo") @db.VarChar(60)
+  descripcion String        @db.VarChar(160)
+  roles       rol_permiso[]
+}
+
+model rol_permiso {
+  rol_id     Int
+  permiso_id Int
+  rol        rol     @relation(fields: [rol_id], references: [id], onDelete: Cascade, map: "fk_rp_rol")
+  permiso    permiso @relation(fields: [permiso_id], references: [id], onDelete: Cascade, map: "fk_rp_permiso")
+
+  @@id([rol_id, permiso_id])
+  @@index([permiso_id], map: "fk_rp_permiso")
 }

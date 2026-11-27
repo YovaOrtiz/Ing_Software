@@ -23,7 +23,9 @@
     "e2e:fase3": "node test/e2e/fase3-catalogo.mjs",
     "e2e:fase4": "node test/e2e/fase4-ofertas.mjs",
     "e2e:fase5": "node test/e2e/fase5-credito-rentas.mjs",
-    "e2e:seguridad": "node test/e2e/seguridad-permisos.cjs && node test/e2e/seguridad-aislamiento.cjs"
+    "e2e:seguridad": "node test/e2e/seguridad-permisos.cjs && node test/e2e/seguridad-aislamiento.cjs",
+    "rol:crear": "node dist/src/scripts/crear-rol.js",
+    "e2e:roles": "node test/e2e/roles-dinamicos.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

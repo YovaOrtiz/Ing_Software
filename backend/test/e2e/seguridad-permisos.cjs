@@ -1,4 +1,5 @@
 // Enumera TODAS las rutas del backend y prueba cada una con cada rol, sin sesión y con tokens falsos.
+// Los permisos de cada rol se leen de la BASE DE DATOS (tablas rol, permiso, rol_permiso), igual que el backend.
 const R = process.env.SAGI_BACKEND ?? require('path').resolve(__dirname, '../..');
 require(`${R}/node_modules/dotenv`).config({ path: `${R}/.env` });
 const { NestFactory, ModulesContainer } = require(`${R}/node_modules/@nestjs/core`);
@@ -13,7 +14,12 @@ const ROLES = ['DUENO_CLIENTE', 'ASESOR', 'GERENTE_PLAZA', 'SECRETARIA', 'AREA_L
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   const prisma = app.get(PrismaService);
   const usuarios = {};
-  for (const rol of ROLES) usuarios[rol] = (await prisma.usuario.findFirst({ where: { rol, activo: true }, orderBy: { id: 'asc' } })).id;
+  const permisosDe = {};
+  for (const rol of ROLES) {
+    usuarios[rol] = (await prisma.usuario.findFirst({ where: { rol: { codigo: rol }, activo: true }, orderBy: { id: 'asc' } })).id;
+    const fila = await prisma.rol.findUniqueOrThrow({ where: { codigo: rol }, include: { permisos: { include: { permiso: true } } } });
+    permisosDe[rol] = new Set(fila.permisos.map((p) => p.permiso.codigo));
+  }
 
   // --- enumerar rutas ---
   const rutas = [];
@@ -23,7 +29,7 @@ const ROLES = ['DUENO_CLIENTE', 'ASESOR', 'GERENTE_PLAZA', 'SECRETARIA', 'AREA_L
       if (!cls) continue;
       const pref = Reflect.getMetadata('path', cls) ?? '';
       const guardsClase = Reflect.getMetadata('__guards__', cls) ?? [];
-      const rolesClase = Reflect.getMetadata('roles', cls);
+      const rolesClase = Reflect.getMetadata('permiso', cls);
       for (const nombre of Object.getOwnPropertyNames(cls.prototype)) {
         const fn = cls.prototype[nombre];
         if (typeof fn !== 'function' || nombre === 'constructor') continue;
@@ -31,7 +37,7 @@ const ROLES = ['DUENO_CLIENTE', 'ASESOR', 'GERENTE_PLAZA', 'SECRETARIA', 'AREA_L
         if (metodo === undefined) continue;
         const ruta = Reflect.getMetadata('path', fn) ?? '';
         const guards = [...guardsClase, ...(Reflect.getMetadata('__guards__', fn) ?? [])];
-        const roles = Reflect.getMetadata('roles', fn) ?? rolesClase;
+        const roles = Reflect.getMetadata('permiso', fn) ?? rolesClase; // código de permiso que pide la ruta
         const url = ('/' + [pref, ruta].filter((x) => x && x !== '/').join('/')).replace(/\/+/g, '/').replace(/:[A-Za-z]+/g, '999999');
         rutas.push({ metodo: METODOS[metodo], url, protegida: guards.length > 0, roles: roles ?? null, id: `${cls.name}.${nombre}` });
       }
@@ -65,13 +71,13 @@ const ROLES = ['DUENO_CLIENTE', 'ASESOR', 'GERENTE_PLAZA', 'SECRETARIA', 'AREA_L
     if (!r.roles) cualquiera.push(`${r.metodo} ${r.url}`);
     for (const rol of ROLES) {
       pruebas++; const s = await llamar(r, tokens[rol]);
-      const permitido = !r.roles || r.roles.includes(rol);
+      const permitido = !r.roles || permisosDe[rol].has(r.roles);
       if (!permitido && s !== 403) fallos.push(`${r.metodo} ${r.url} con ${rol}: debía dar 403 y dio ${s}`);
       if (permitido && (s === 401 || s === 403)) fallos.push(`${r.metodo} ${r.url} con ${rol}: debía pasar el control de acceso y dio ${s}`);
       if (s >= 500) fallos.push(`${r.metodo} ${r.url} con ${rol}: error del servidor ${s}`);
     }
   }
   const protegidas = rutas.filter((r) => r.protegida);
-  console.log(JSON.stringify({ rutas: rutas.length, protegidas: protegidas.length, pruebas, publicas, sinRestriccionDeRol: cualquiera, fallos }, null, 2));
+  console.log(JSON.stringify({ rutas: rutas.length, protegidas: protegidas.length, pruebas, publicas, sinPermisoRequerido: cualquiera, fallos }, null, 2));
   process.exit(fallos.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

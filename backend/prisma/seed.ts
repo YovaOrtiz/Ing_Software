@@ -1,5 +1,5 @@
 /* Datos de DESARROLLO. No usar en producción. Idempotente: se puede correr varias veces. */
-import { PrismaClient, usuario_rol } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,11 +9,14 @@ const prisma = new PrismaClient();
 // define, sustituye la de TODAS (es lo que exige un entorno real).
 const CLAVES: Record<string, string> = JSON.parse(readFileSync(join(__dirname, 'cuentas-desarrollo.json'), 'utf8'));
 
-async function usuario(correo: string, rol: usuario_rol) {
+/** Los roles y sus permisos los crea la migración 008; el seed solo asigna cada cuenta a su rol (por código). */
+async function usuario(correo: string, rol: string) {
   const clave = process.env.SEED_PASSWORD ?? CLAVES[correo.split('@')[0]];
   if (!clave) throw new Error(`Sin contraseña definida para ${correo}`);
   const hash_contrasena = await argon2.hash(clave);
-  return prisma.usuario.upsert({ where: { correo }, update: { hash_contrasena }, create: { correo, rol, hash_contrasena } });
+  const r = await prisma.rol.findUniqueOrThrow({ where: { codigo: rol } });
+  // update NO toca el rol: si alguien cambió el rol de una cuenta en la base, volver a sembrar no lo deshace.
+  return prisma.usuario.upsert({ where: { correo }, update: { hash_contrasena }, create: { correo, rol_id: r.id, hash_contrasena } });
 }
 
 async function main() {

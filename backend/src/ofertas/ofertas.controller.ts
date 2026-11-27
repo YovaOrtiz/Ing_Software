@@ -13,7 +13,7 @@ import {
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -37,7 +37,7 @@ export class OfertasController {
   constructor(private s: OfertasService) {}
 
   @Post('ofertas')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('ofertas.presentar')
   @UseInterceptors(SUBIDA)
   presentar(
     @UsuarioActual() u: UsuarioToken,
@@ -48,13 +48,13 @@ export class OfertasController {
   }
 
   @Get('ofertas/mias')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('ofertas.presentar')
   mias(@UsuarioActual() u: UsuarioToken) {
     return this.s.mias(u.sub);
   }
 
   @Post('ofertas/:id/responder')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('ofertas.presentar')
   @HttpCode(200)
   responder(
     @UsuarioActual() u: UsuarioToken,
@@ -65,13 +65,13 @@ export class OfertasController {
   }
 
   @Get('asesor/ofertas')
-  @Roles('ASESOR')
+  @Permiso('ofertas.gestionar')
   delAsesor(@UsuarioActual() u: UsuarioToken) {
     return this.s.delAsesor(u.sub);
   }
 
   @Post('asesor/ofertas/:id/decision')
-  @Roles('ASESOR')
+  @Permiso('ofertas.gestionar')
   @HttpCode(200)
   decidir(
     @UsuarioActual() u: UsuarioToken,

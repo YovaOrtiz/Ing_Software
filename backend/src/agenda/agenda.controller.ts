@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -24,30 +24,30 @@ import { AgendarVisitaDto, ConsultaAgendaDto, ReprogramarDto } from './dto';
 export class AgendaController {
   constructor(private s: AgendaService) {}
 
-  @Get('agenda/asesores') @Roles('SECRETARIA') asesores() {
+  @Get('agenda/asesores') @Permiso('agenda.gestionar') asesores() {
     return this.s.asesores();
   }
 
   @Get('agenda/visitas')
-  @Roles('SECRETARIA')
+  @Permiso('agenda.gestionar')
   visitas(@Query() q: ConsultaAgendaDto) {
     return this.s.visitasDia(q.asesorId, q.fecha);
   }
 
   @Get('agenda/por-agendar')
-  @Roles('SECRETARIA')
+  @Permiso('agenda.gestionar')
   porAgendar(@Query('asesorId', ParseIntPipe) asesorId: number) {
     return this.s.porAgendar(asesorId);
   }
 
   @Post('visitas')
-  @Roles('SECRETARIA')
+  @Permiso('agenda.gestionar')
   agendar(@UsuarioActual() u: UsuarioToken, @Body() d: AgendarVisitaDto) {
     return this.s.agendar(u.sub, d);
   }
 
   @Patch('visitas/:id/reprogramar')
-  @Roles('SECRETARIA')
+  @Permiso('agenda.gestionar')
   @HttpCode(200)
   reprogramar(
     @UsuarioActual() u: UsuarioToken,
@@ -58,7 +58,7 @@ export class AgendaController {
   }
 
   @Patch('visitas/:id/confirmar')
-  @Roles('SECRETARIA')
+  @Permiso('agenda.gestionar')
   @HttpCode(200)
   confirmar(
     @UsuarioActual() u: UsuarioToken,
@@ -68,7 +68,7 @@ export class AgendaController {
   }
 
   @Patch('visitas/:id/cancelar')
-  @Roles('SECRETARIA')
+  @Permiso('agenda.gestionar')
   @HttpCode(200)
   cancelar(
     @UsuarioActual() u: UsuarioToken,
@@ -78,7 +78,7 @@ export class AgendaController {
   }
 
   @Get('asesor/visitas')
-  @Roles('ASESOR')
+  @Permiso('casos.atender')
   mias(@UsuarioActual() u: UsuarioToken) {
     return this.s.proximasDelAsesor(u.sub);
   }

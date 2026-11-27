@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, fijarToken, renovarSesion } from './api'
 
-export type Rol =
-  | 'DUENO_CLIENTE' | 'ASESOR' | 'GERENTE_PLAZA' | 'SECRETARIA' | 'AREA_LEGAL'
-  | 'GERENCIA_COMERCIAL' | 'GERENCIA_ADMIN_PROPIEDADES' | 'DIRECCION_GENERAL'
-
-export interface Usuario { id: number; correo: string; rol: Rol; nombre: string }
+/** El rol y sus permisos vienen de la base de datos (tablas rol, permiso, rol_permiso): el menú y las pantallas se arman con ellos. */
+export interface Usuario {
+  id: number; correo: string; nombre: string
+  rol: string; rolNombre: string; rolDescripcion: string | null
+  permisos: string[]
+}
 
 interface Ctx {
   usuario: Usuario | null
@@ -13,6 +14,8 @@ interface Ctx {
   entrar: (correo: string, contrasena: string) => Promise<void>
   registrar: (d: { nombre: string; correo: string; telefono: string; contrasena: string }) => Promise<void>
   salir: () => Promise<void>
+  /** ¿El rol de esta persona tiene este permiso? */
+  tiene: (permiso: string) => boolean
 }
 
 const AuthCtx = createContext<Ctx | null>(null)
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const valor: Ctx = {
     usuario, cargando,
+    tiene: (permiso) => !!usuario?.permisos.includes(permiso),
     entrar: (correo, contrasena) => abrir('/auth/login', { correo, contrasena }),
     registrar: (d) => abrir('/auth/registro', d),
     salir: async () => { await api('/auth/logout', { method: 'POST' }).catch(() => {}); fijarToken(null); marca.quitar(); setUsuario(null) },
@@ -66,15 +70,4 @@ export const useAuth = () => {
   const c = useContext(AuthCtx)
   if (!c) throw new Error('useAuth fuera de AuthProvider')
   return c
-}
-
-export const ETIQUETA_ROL: Record<Rol, string> = {
-  DUENO_CLIENTE: 'Dueño / Cliente',
-  ASESOR: 'Asesor inmobiliario',
-  GERENTE_PLAZA: 'Gerente de plaza',
-  SECRETARIA: 'Secretaria',
-  AREA_LEGAL: 'Área Legal',
-  GERENCIA_COMERCIAL: 'Gerencia Comercial',
-  GERENCIA_ADMIN_PROPIEDADES: 'Gerencia de Administración de Propiedades',
-  DIRECCION_GENERAL: 'Dirección General',
 }

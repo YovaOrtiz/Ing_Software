@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -30,7 +30,7 @@ export class PropiedadesController {
 
   // Dueño
   @Post('propiedades')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('propiedades.registrar')
   registrar(
     @UsuarioActual() u: UsuarioToken,
     @Body() d: RegistrarPropiedadDto,
@@ -39,19 +39,19 @@ export class PropiedadesController {
   }
 
   @Get('propiedades/mias')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('propiedades.registrar')
   mias(@UsuarioActual() u: UsuarioToken) {
     return this.s.misPropiedades(u.sub);
   }
 
   @Get('propiedades/borrador')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('propiedades.registrar')
   borrador(@UsuarioActual() u: UsuarioToken) {
     return this.s.obtenerBorrador(u.sub);
   }
 
   @Put('propiedades/borrador')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('propiedades.registrar')
   @HttpCode(204)
   async guardar(
     @UsuarioActual() u: UsuarioToken,
@@ -61,7 +61,7 @@ export class PropiedadesController {
   }
 
   @Delete('propiedades/borrador')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('propiedades.registrar')
   @HttpCode(204)
   async descartar(@UsuarioActual() u: UsuarioToken) {
     await this.s.borrarBorrador(u.sub);
@@ -69,13 +69,13 @@ export class PropiedadesController {
 
   // Gerente de Plaza
   @Get('gerente/plaza')
-  @Roles('GERENTE_PLAZA')
+  @Permiso('plaza.administrar')
   panel(@UsuarioActual() u: UsuarioToken) {
     return this.s.panelGerente(u.sub);
   }
 
   @Post('propiedades/:id/asignar')
-  @Roles('GERENTE_PLAZA')
+  @Permiso('plaza.administrar')
   @HttpCode(200)
   asignar(
     @UsuarioActual() u: UsuarioToken,
@@ -87,13 +87,13 @@ export class PropiedadesController {
 
   // Asesor
   @Get('asesor/casos')
-  @Roles('ASESOR')
+  @Permiso('casos.atender')
   casos(@UsuarioActual() u: UsuarioToken) {
     return this.s.casosAsesor(u.sub);
   }
 
   @Post('propiedades/:id/devolver')
-  @Roles('ASESOR')
+  @Permiso('casos.atender')
   @HttpCode(200)
   devolver(
     @UsuarioActual() u: UsuarioToken,

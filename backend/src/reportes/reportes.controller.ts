@@ -1,10 +1,10 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
-import { AuthGuard, Roles } from '../autenticacion/roles';
+import { AuthGuard, Permiso } from '../autenticacion/roles';
 import { ReportesService } from './reportes.service';
 
 @Controller('reportes')
 @UseGuards(AuthGuard)
-@Roles('GERENCIA_COMERCIAL', 'DIRECCION_GENERAL')
+@Permiso('reportes.ver')
 export class ReportesController {
   constructor(private s: ReportesService) {}
 

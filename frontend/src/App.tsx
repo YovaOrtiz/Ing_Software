@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { useAuth, type Rol } from './auth'
+import { useAuth } from './auth'
 import { Layout } from './componentes/Layout'
 import { Cargando } from './componentes/ui'
 import { Agenda } from './pantallas/Agenda'
@@ -32,10 +32,10 @@ function Protegida() {
   return <Layout />
 }
 
-/** La pantalla solo se abre con el rol correcto (el servidor también lo valida). */
-function SoloRol({ rol }: { rol: Rol }) {
-  const { usuario } = useAuth()
-  return usuario?.rol === rol ? <Outlet /> : <Navigate to="/" replace />
+/** La pantalla solo se abre si el rol de la persona tiene el permiso (el servidor también lo valida). */
+function ConPermiso({ permiso }: { permiso: string }) {
+  const { tiene } = useAuth()
+  return tiene(permiso) ? <Outlet /> : <Navigate to="/" replace />
 }
 
 export default function App() {
@@ -48,29 +48,33 @@ export default function App() {
           <Route path="/" element={<Panel />} />
           <Route path="/notificaciones" element={<Avisos />} />
           <Route path="/cuenta" element={<Cuenta />} />
-          <Route element={<SoloRol rol="DUENO_CLIENTE" />}>
+          <Route element={<ConPermiso permiso="propiedades.registrar" />}>
             <Route path="/propiedades" element={<MisPropiedades />} />
             <Route path="/propiedades/nueva" element={<NuevaPropiedad />} />
+          </Route>
+          <Route element={<ConPermiso permiso="catalogo.consultar" />}>
             <Route path="/buscar" element={<Catalogo />} />
             <Route path="/buscar/:id" element={<FichaCatalogoPantalla />} />
             <Route path="/actividad" element={<Actividad />} />
           </Route>
-          <Route element={<SoloRol rol="GERENTE_PLAZA" />}>
-            <Route path="/gerente" element={<Gerente />} />
-            <Route path="/solicitudes" element={<SolicitudesGerente />} />
+          <Route element={<ConPermiso permiso="plaza.administrar" />}><Route path="/gerente" element={<Gerente />} /></Route>
+          <Route element={<ConPermiso permiso="solicitudes.confirmar" />}><Route path="/solicitudes" element={<SolicitudesGerente />} /></Route>
+          <Route element={<ConPermiso permiso="casos.atender" />}><Route path="/casos" element={<Casos />} /></Route>
+          <Route element={<ConPermiso permiso="valoracion.gestionar" />}><Route path="/casos/:id" element={<FichaPropiedad />} /></Route>
+          <Route element={<ConPermiso permiso="interesados.atender" />}><Route path="/interesados" element={<Interesados />} /></Route>
+          <Route element={<ConPermiso permiso="ofertas.gestionar" />}><Route path="/ofertas" element={<Ofertas />} /></Route>
+          <Route element={<ConPermiso permiso="operaciones.gestionar" />}><Route path="/operaciones/:id" element={<Operacion />} /></Route>
+          <Route element={<ConPermiso permiso="agenda.gestionar" />}><Route path="/agenda" element={<Agenda />} /></Route>
+          <Route element={<ConPermiso permiso="legal.revisar" />}><Route path="/legal" element={<Legal />} /></Route>
+          <Route element={<ConPermiso permiso="contratos.administrar" />}><Route path="/contratos" element={<Contratos />} /></Route>
+          <Route element={<ConPermiso permiso="comisiones.consultar" />}>
+            <Route path="/comisiones" element={<Comisiones />} />
+            <Route path="/comisiones/consulta" element={<Comisiones />} />
           </Route>
-          <Route element={<SoloRol rol="ASESOR" />}>
-            <Route path="/casos" element={<Casos />} />
-            <Route path="/casos/:id" element={<FichaPropiedad />} />
-            <Route path="/interesados" element={<Interesados />} />
-            <Route path="/ofertas" element={<Ofertas />} />
-            <Route path="/operaciones/:id" element={<Operacion />} />
+          <Route element={<ConPermiso permiso="reportes.ver" />}>
+            <Route path="/reportes" element={<Reportes />} />
+            <Route path="/reportes/direccion" element={<Reportes />} />
           </Route>
-          <Route element={<SoloRol rol="SECRETARIA" />}><Route path="/agenda" element={<Agenda />} /></Route>
-          <Route element={<SoloRol rol="AREA_LEGAL" />}><Route path="/legal" element={<Legal />} /></Route>
-          <Route element={<SoloRol rol="GERENCIA_ADMIN_PROPIEDADES" />}><Route path="/contratos" element={<Contratos />} /></Route>
-          <Route element={<SoloRol rol="GERENCIA_COMERCIAL" />}><Route path="/comisiones" element={<Comisiones />} /><Route path="/reportes" element={<Reportes />} /></Route>
-          <Route element={<SoloRol rol="DIRECCION_GENERAL" />}><Route path="/comisiones/consulta" element={<Comisiones />} /><Route path="/reportes/direccion" element={<Reportes />} /></Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

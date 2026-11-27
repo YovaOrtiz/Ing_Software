@@ -1,4 +1,3 @@
-import type { usuario_rol } from '@prisma/client';
 import {
   BadRequestException,
   Injectable,
@@ -30,9 +29,9 @@ export class AuthService {
     private jwt: JwtService,
   ) {}
 
-  private async emitir(u: { id: number; rol: usuario_rol }) {
+  private async emitir(u: { id: number }) {
     const access = await this.jwt.signAsync(
-      { sub: u.id, rol: u.rol },
+      { sub: u.id },
       {
         secret: process.env.JWT_SECRET,
         expiresIn: `${ACCESS_MIN}m`,
@@ -62,7 +61,7 @@ export class AuthService {
       data: {
         correo,
         hash_contrasena: hash,
-        rol: 'DUENO_CLIENTE',
+        rol: { connect: { codigo: 'DUENO_CLIENTE' } },
         cliente: {
           create: { nombre: d.nombre.trim(), telefono: d.telefono, correo },
         },
@@ -183,7 +182,14 @@ export class AuthService {
       select: {
         id: true,
         correo: true,
-        rol: true,
+        rol: {
+          select: {
+            codigo: true,
+            nombre: true,
+            descripcion: true,
+            permisos: { select: { permiso: { select: { codigo: true } } } },
+          },
+        },
         cliente: { select: { nombre: true } },
         asesor: { select: { nombre: true } },
         gerente_plaza: { select: { nombre: true } },
@@ -197,6 +203,14 @@ export class AuthService {
       u.gerente_plaza?.nombre ??
       u.secretaria?.nombre ??
       u.correo;
-    return { id: u.id, correo: u.correo, rol: u.rol, nombre };
+    return {
+      id: u.id,
+      correo: u.correo,
+      rol: u.rol.codigo,
+      rolNombre: u.rol.nombre,
+      rolDescripcion: u.rol.descripcion,
+      permisos: u.rol.permisos.map((p) => p.permiso.codigo).sort(),
+      nombre,
+    };
   }
 }

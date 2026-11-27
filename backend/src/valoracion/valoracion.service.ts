@@ -5,7 +5,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, usuario_rol } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import type { UsuarioToken } from '../autenticacion/roles';
+
+/** Quién pide el archivo y qué permisos tiene su rol (las reglas de visibilidad dependen de ellos). */
+type Acceso = Pick<UsuarioToken, 'rol' | 'permisos'>;
 import { AlmacenService } from '../archivos/almacen.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -296,7 +300,7 @@ export class ValoracionService {
   // ---------- Archivos protegidos (visor) ----------
   private async puedeVer(
     usuarioId: number,
-    rol: usuario_rol,
+    acceso: Acceso,
     propiedadId: number,
   ) {
     const p = await this.prisma.propiedad.findUnique({
@@ -307,10 +311,11 @@ export class ValoracionService {
       },
     });
     if (!p) return false;
-    if (rol === 'AREA_LEGAL') return true;
-    if (rol === 'DUENO_CLIENTE') return p.cliente.usuario_id === usuarioId;
-    if (rol === 'ASESOR') return p.asesor?.usuario_id === usuarioId;
-    if (rol === 'GERENTE_PLAZA') {
+    if (acceso.permisos.has('legal.revisar')) return true;
+    if (acceso.permisos.has('ofertas.presentar'))
+      return p.cliente.usuario_id === usuarioId;
+    if (acceso.permisos.has('valoracion.gestionar')) return p.asesor?.usuario_id === usuarioId;
+    if (acceso.permisos.has('plaza.administrar')) {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
       });
@@ -328,14 +333,14 @@ export class ValoracionService {
    */
   private async puedeVerDocumento(
     usuarioId: number,
-    rol: usuario_rol,
+    acceso: Acceso,
     d: {
       propiedad_id: number | null;
       oferta_id: number | null;
       operacion_id: number | null;
     },
   ) {
-    if (d.propiedad_id) return this.puedeVer(usuarioId, rol, d.propiedad_id);
+    if (d.propiedad_id) return this.puedeVer(usuarioId, acceso, d.propiedad_id);
     const partes = {
       cliente: { select: { usuario_id: true } },
       asesor: { select: { usuario_id: true, gerente_id: true } },
@@ -368,14 +373,14 @@ export class ValoracionService {
       propiedad = op?.propiedad ?? null;
     }
     if (!propiedad) return false;
-    if (rol === 'AREA_LEGAL') return expediente;
-    if (rol === 'DUENO_CLIENTE')
+    if (acceso.permisos.has('legal.revisar')) return expediente;
+    if (acceso.permisos.has('ofertas.presentar'))
       return (
         ofertante === usuarioId ||
         (expediente && propiedad.cliente.usuario_id === usuarioId)
       );
-    if (rol === 'ASESOR') return propiedad.asesor?.usuario_id === usuarioId;
-    if (rol === 'GERENTE_PLAZA') {
+    if (acceso.permisos.has('valoracion.gestionar')) return propiedad.asesor?.usuario_id === usuarioId;
+    if (acceso.permisos.has('plaza.administrar')) {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
       });
@@ -386,12 +391,12 @@ export class ValoracionService {
 
   async rutaDocumento(
     usuarioId: number,
-    rol: usuario_rol,
+    acceso: Acceso,
     id: number,
     ip?: string,
   ) {
     const d = await this.prisma.documento.findUnique({ where: { id } });
-    if (!d || !(await this.puedeVerDocumento(usuarioId, rol, d)))
+    if (!d || !(await this.puedeVerDocumento(usuarioId, acceso, d)))
       throw new NotFoundException('No encontramos el documento.');
     // Auditoría (sección 8): queda registrado quién abrió cada documento legal o financiero.
     await this.prisma.bitacora_acceso.create({
@@ -399,13 +404,13 @@ export class ValoracionService {
         usuario_id: usuarioId,
         evento: 'ACCESO_DOCUMENTO',
         ip,
-        detalle: `documento:${id} rol:${rol}`,
+        detalle: `documento:${id} rol:${acceso.rol}`,
       },
     });
     return this.almacen.exigir('documentos', d.archivo_url);
   }
 
-  async rutaFoto(usuarioId: number, rol: usuario_rol, id: number) {
+  async rutaFoto(usuarioId: number, acceso: Acceso, id: number) {
     const f = await this.prisma.fotografia.findUnique({
       where: { id },
       include: { propiedad: { select: { estatus: true } } },
@@ -414,8 +419,9 @@ export class ValoracionService {
     // Las fotos de una propiedad publicada son visibles para los clientes del catálogo;
     // los documentos legales nunca (solo pasan por puedeVer).
     const publica =
-      rol === 'DUENO_CLIENTE' && f.propiedad.estatus === 'PUBLICADA';
-    if (!publica && !(await this.puedeVer(usuarioId, rol, f.propiedad_id)))
+      acceso.permisos.has('catalogo.consultar') &&
+      f.propiedad.estatus === 'PUBLICADA';
+    if (!publica && !(await this.puedeVer(usuarioId, acceso, f.propiedad_id)))
       throw new NotFoundException('No encontramos la foto.');
     return this.almacen.exigir('fotos', f.url);
   }

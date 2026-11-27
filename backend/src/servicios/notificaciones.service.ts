@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { notificacion_canal, usuario_rol } from '@prisma/client';
+import { notificacion_canal } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 type Cliente = Pick<PrismaService, 'notificacion'>;
@@ -27,12 +27,12 @@ export class ServicioNotificaciones {
   }
 
   async idsPorRol(
-    rol: usuario_rol,
+    codigoRol: string,
     db: Pick<PrismaService, 'usuario'> = this.prisma,
   ) {
     return (
       await db.usuario.findMany({
-        where: { rol, activo: true },
+        where: { rol: { codigo: codigoRol, activo: true }, activo: true },
         select: { id: true },
       })
     ).map((u) => u.id);

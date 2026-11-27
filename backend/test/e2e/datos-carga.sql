@@ -21,8 +21,8 @@ SELECT @dueno, 1, 1, CONCAT('CARGA-PRUEBA ', seq),
        DATE_SUB(CURDATE(), INTERVAL seq % 90 DAY)
 FROM seq_1_to_5000;
 
-INSERT INTO usuario (correo, hash_contrasena, rol)
-SELECT CONCAT('carga', seq, '@sagi.test'), '$argon2id$prueba', 'DUENO_CLIENTE' FROM seq_1_to_40;
+INSERT INTO usuario (correo, hash_contrasena, rol_id)
+SELECT CONCAT('carga', seq, '@sagi.test'), '$argon2id$prueba', (SELECT id FROM rol WHERE codigo = 'DUENO_CLIENTE') FROM seq_1_to_40;
 
 INSERT INTO cliente (usuario_id, nombre, telefono, correo)
 SELECT u.id, CONCAT('Comprador Carga ', u.id), '6671112233', u.correo FROM usuario u WHERE u.correo LIKE 'carga%@sagi.test';

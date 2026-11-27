@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { CircleCheck } from 'lucide-react'
 import { api, fijarToken } from '../api'
-import { ETIQUETA_ROL, useAuth } from '../auth'
+import { useAuth } from '../auth'
 import { Alerta, Boton, Campo, Tarjeta } from '../componentes/ui'
 
 export function Cuenta() {
@@ -26,7 +26,7 @@ export function Cuenta() {
         <dl className="grid gap-3 text-base sm:grid-cols-2">
           <div><dt className="text-sm text-suave">Nombre</dt><dd className="font-semibold">{usuario.nombre}</dd></div>
           <div><dt className="text-sm text-suave">Correo</dt><dd className="font-semibold">{usuario.correo}</dd></div>
-          <div><dt className="text-sm text-suave">Perfil</dt><dd className="font-semibold">{ETIQUETA_ROL[usuario.rol]}</dd></div>
+          <div><dt className="text-sm text-suave">Perfil</dt><dd className="font-semibold">{usuario.rolNombre}</dd></div>
         </dl>
       </Tarjeta>
       <Tarjeta className="mt-5">

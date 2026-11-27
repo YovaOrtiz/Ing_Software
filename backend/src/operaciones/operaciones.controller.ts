@@ -13,7 +13,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -35,12 +35,12 @@ const SUBIDA = FileInterceptor('archivo', {
 export class OperacionesController {
   constructor(private s: OperacionesService) {}
 
-  @Get('notarios') @Roles('ASESOR') notarios() {
+  @Get('notarios') @Permiso('operaciones.gestionar') notarios() {
     return this.s.notarios();
   }
 
   @Post('asesor/ofertas/:id/operacion')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   iniciar(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -50,7 +50,7 @@ export class OperacionesController {
   }
 
   @Get('asesor/operaciones/:id')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   ficha(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -59,7 +59,7 @@ export class OperacionesController {
   }
 
   @Post('asesor/operaciones/:id/documentos')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   @UseInterceptors(SUBIDA)
   documento(
     @UsuarioActual() u: UsuarioToken,
@@ -71,7 +71,7 @@ export class OperacionesController {
   }
 
   @Post('asesor/operaciones/:id/formalizar')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   @HttpCode(200)
   formalizar(
     @UsuarioActual() u: UsuarioToken,
@@ -82,7 +82,7 @@ export class OperacionesController {
   }
 
   @Post('asesor/operaciones/:id/posponer')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   @HttpCode(200)
   posponer(
     @UsuarioActual() u: UsuarioToken,
@@ -93,7 +93,7 @@ export class OperacionesController {
   }
 
   @Post('asesor/operaciones/:id/reanudar')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   @HttpCode(200)
   reanudar(
     @UsuarioActual() u: UsuarioToken,
@@ -103,7 +103,7 @@ export class OperacionesController {
   }
 
   @Post('asesor/operaciones/:id/cancelar')
-  @Roles('ASESOR')
+  @Permiso('operaciones.gestionar')
   @HttpCode(200)
   cancelar(
     @UsuarioActual() u: UsuarioToken,
@@ -115,13 +115,13 @@ export class OperacionesController {
 
   // Porcentajes de comisión: los define Gerencia Comercial; Dirección General los consulta.
   @Get('comercial/comisiones')
-  @Roles('GERENCIA_COMERCIAL', 'DIRECCION_GENERAL')
+  @Permiso('comisiones.consultar')
   comisiones() {
     return this.s.comisiones();
   }
 
   @Post('comercial/comisiones')
-  @Roles('GERENCIA_COMERCIAL')
+  @Permiso('comisiones.definir')
   @HttpCode(200)
   cambiar(@Body() d: ComisionConfigDto) {
     return this.s.cambiarComisiones(d);

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -19,7 +19,7 @@ import { SolicitarCreditoDto } from './dto';
 
 @Controller()
 @UseGuards(AuthGuard)
-@Roles('ASESOR')
+@Permiso('creditos.gestionar')
 export class CreditosController {
   constructor(private s: CreditosService) {}
 

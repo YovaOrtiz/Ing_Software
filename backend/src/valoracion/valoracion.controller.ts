@@ -19,7 +19,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -44,14 +44,14 @@ export class ValoracionController {
   constructor(private s: ValoracionService) {}
 
   // ---- Asesor: casos y ficha de trabajo ----
-  @Get('asesor/valoraciones') @Roles('ASESOR') casos(
+  @Get('asesor/valoraciones') @Permiso('valoracion.gestionar') casos(
     @UsuarioActual() u: UsuarioToken,
   ) {
     return this.s.misCasos(u.sub);
   }
 
   @Get('asesor/propiedades/:id')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   ficha(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -60,7 +60,7 @@ export class ValoracionController {
   }
 
   @Put('asesor/propiedades/:id/valoracion')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   valorar(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -70,7 +70,7 @@ export class ValoracionController {
   }
 
   @Post('asesor/propiedades/:id/fotos')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   @UseInterceptors(SUBIDA)
   foto(
     @UsuarioActual() u: UsuarioToken,
@@ -82,7 +82,7 @@ export class ValoracionController {
   }
 
   @Delete('asesor/propiedades/:id/fotos/:fotoId')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   quitarFoto(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -92,7 +92,7 @@ export class ValoracionController {
   }
 
   @Post('asesor/propiedades/:id/documentos')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   @UseInterceptors(SUBIDA)
   documento(
     @UsuarioActual() u: UsuarioToken,
@@ -104,7 +104,7 @@ export class ValoracionController {
   }
 
   @Post('asesor/propiedades/:id/pausar')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   @HttpCode(200)
   pausar(
     @UsuarioActual() u: UsuarioToken,
@@ -115,7 +115,7 @@ export class ValoracionController {
   }
 
   @Post('asesor/propiedades/:id/reanudar')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   @HttpCode(200)
   reanudar(
     @UsuarioActual() u: UsuarioToken,
@@ -125,7 +125,7 @@ export class ValoracionController {
   }
 
   @Post('asesor/propiedades/:id/publicar')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   @HttpCode(200)
   publicar(
     @UsuarioActual() u: UsuarioToken,
@@ -135,7 +135,7 @@ export class ValoracionController {
   }
 
   @Patch('asesor/propiedades/:id/ficha')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   editar(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -145,7 +145,7 @@ export class ValoracionController {
   }
 
   @Get('asesor/propiedades/:id/historial-edicion')
-  @Roles('ASESOR')
+  @Permiso('valoracion.gestionar')
   historial(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
@@ -154,12 +154,12 @@ export class ValoracionController {
   }
 
   // ---- Área Legal ----
-  @Get('legal/documentos') @Roles('AREA_LEGAL') cola() {
+  @Get('legal/documentos') @Permiso('legal.revisar') cola() {
     return this.s.colaLegal();
   }
 
   @Patch('legal/documentos/:id')
-  @Roles('AREA_LEGAL')
+  @Permiso('legal.revisar')
   @HttpCode(200)
   revisar(
     @UsuarioActual() u: UsuarioToken,
@@ -171,24 +171,24 @@ export class ValoracionController {
 
   // ---- Visor de archivos (con permiso por pertenencia) ----
   @Get('documentos/:id/archivo')
-  @Roles('AREA_LEGAL', 'ASESOR', 'GERENTE_PLAZA', 'DUENO_CLIENTE')
+  @Permiso('archivos.ver')
   async verDocumento(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
     @Res() res: Response,
     @Req() req: Request,
   ) {
-    this.enviar(res, await this.s.rutaDocumento(u.sub, u.rol, id, req.ip));
+    this.enviar(res, await this.s.rutaDocumento(u.sub, u, id, req.ip));
   }
 
   @Get('fotos/:id/archivo')
-  @Roles('AREA_LEGAL', 'ASESOR', 'GERENTE_PLAZA', 'DUENO_CLIENTE')
+  @Permiso('archivos.ver')
   async verFoto(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
     @Res() res: Response,
   ) {
-    this.enviar(res, await this.s.rutaFoto(u.sub, u.rol, id));
+    this.enviar(res, await this.s.rutaFoto(u.sub, u, id));
   }
 
   private enviar(res: Response, ruta: string) {

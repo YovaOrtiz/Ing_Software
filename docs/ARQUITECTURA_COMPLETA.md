@@ -18,7 +18,7 @@ SAGI es el sistema de la **inmobiliaria SAGI**. **Credix** es la financiera del 
         │  (refresh token)                                   │ SQL (puerto 3306)
         │                                 ┌──────────────────▼────────────────────────┐
         │                                 │  BASE DE DATOS  (MariaDB 10.11, InnoDB)   │
-        │                                 │  29 tablas · 4 vistas · restricciones     │
+        │                                 │  32 tablas · 4 vistas · restricciones     │
         │                                 └───────────────────────────────────────────┘
         │                                 ┌───────────────────────────────────────────┐
         └────────────────────────────────►│  ARCHIVOS  backend/uploads/ (fotos, docs) │
@@ -37,11 +37,12 @@ SAGI es el sistema de la **inmobiliaria SAGI**. **Credix** es la financiera del 
 
 ## 2. La base de datos
 
-### 2.1 Qué guarda (29 tablas)
+### 2.1 Qué guarda (32 tablas)
 
 | Grupo | Tablas | Para qué sirven |
 |---|---|---|
-| Personas y acceso | `usuario`, `cliente`, `gerente_plaza`, `asesor`, `secretaria` | `usuario` guarda correo, rol y contraseña (hash). Cada perfil (`cliente`, `asesor`…) es 1 a 1 con su usuario y guarda nombre y teléfono. |
+| Personas y acceso | `usuario`, `cliente`, `gerente_plaza`, `asesor`, `secretaria` | `usuario` guarda correo, contraseña (hash) y `rol_id`. Cada perfil (`cliente`, `asesor`…) es 1 a 1 con su usuario y guarda nombre y teléfono. |
+| Roles y permisos | `rol`, `permiso`, `rol_permiso` | Un rol es una fila; sus permisos están en `rol_permiso`. Se crean roles con un INSERT. Ver `ROLES_Y_PERMISOS.md`. |
 | Organización | `plaza` | Una plaza por ciudad (Culiacán, Mazatlán), con su gerente. |
 | Propiedad | `propiedad`, `fotografia`, `cambio_estatus`, `documento`, `historial_edicion`, `borrador_propiedad` | La ficha, sus fotos, su historial de estatus y de ediciones, los documentos legales y el borrador del registro. |
 | Agenda, contacto y avisos | `visita`, `solicitud_contacto`, `busqueda_guardada`, `notificacion` | Visitas de valoración, clientes que piden contacto, alertas de búsqueda y los avisos que ve cada usuario. |
@@ -113,7 +114,7 @@ Son **78 rutas** en total, todas bajo `/api`.
 ### 3.2 Qué pasa con cada petición
 
 1. **Límites de tráfico** (`ThrottlerGuard`): máximo 120 por minuto por IP, 10 intentos de entrada y 5 registros por minuto.
-2. **Guardia de acceso** (`AuthGuard`, `roles.ts`): revisa el token y compara el rol contra `@Roles(...)` de la ruta. Sin token → 401. Rol equivocado → 403.
+2. **Guardia de acceso** (`AuthGuard`, `roles.ts`): verifica el token, **lee de la base el rol de la persona y sus permisos** (caché de 5 segundos) y compara con el `@Permiso('…')` de la ruta. Sin token o cuenta inactiva → 401. Sin el permiso → 403.
 3. **Validación** (`ValidationPipe` + DTO): rechaza campos que no deben llegar y los mal formados.
 4. **Servicio**: aplica reglas y toca la base mediante Prisma.
 5. **Respuesta JSON**. Los errores traen un mensaje en español claro para la persona, nunca datos internos.
@@ -170,7 +171,7 @@ Como front y API quedan bajo el **mismo origen**, la cookie de sesión funciona 
 
 ### 4.4 Cada rol ve su mundo
 
-La barra lateral (`Layout.tsx`) muestra solo los enlaces del rol. Además, el servidor **vuelve a validar** cada ruta: esconder un botón es comodidad, no seguridad.
+La barra lateral (`Layout.tsx`), las rutas (`App.tsx`) y las tarjetas del inicio (`Panel.tsx`) se arman con la **lista de permisos** que devuelve `/api/auth/yo`, no con el nombre del rol. Por eso un rol creado en la base aparece con su menú sin tocar el frontend. Además, el servidor **vuelve a validar** cada ruta: esconder un botón es comodidad, no seguridad.
 
 ---
 
@@ -202,7 +203,7 @@ Así viaja un dato desde el dedo del cliente hasta el disco y de regreso:
 | 1 | **Pantalla** `FichaCatalogo` + `componentes/Oferta.tsx` | El cliente escribe el monto, adjunta documentos y pulsa «Enviar oferta» |
 | 2 | **`api.ts`** | Arma un `FormData`, agrega el token y llama `POST /api/ofertas` |
 | 3 | **Vite o nginx** | Reenvía la petición al backend (puerto 3000) |
-| 4 | **Límite de tráfico y `AuthGuard`** | Verifica el token y que el rol sea `DUENO_CLIENTE` |
+| 4 | **Límite de tráfico y `AuthGuard`** | Verifica el token y que el rol de la persona tenga el permiso `ofertas.presentar` |
 | 5 | **`OfertasController.presentar`** | Valida el DTO (monto numérico) y recibe los archivos |
 | 6 | **`OfertasService.presentar`** | Comprueba que la propiedad esté `PUBLICADA`, que no sea del propio cliente, que los documentos requeridos (en renta) estén completos y que no tenga ya una oferta activa |
 | 7 | **`AlmacenService`** | Verifica el contenido real de cada archivo y lo guarda en `backend/uploads/documentos/` |
@@ -245,6 +246,7 @@ Variables obligatorias del backend: `DATABASE_URL`, `JWT_SECRET`, `APP_URL`. Sin
 | Reglas de negocio | 102 pruebas unitarias (`npm test`) | 102 / 102 |
 | Flujos completos contra la API real | Scripts `e2e:fase2…5` en `backend/test/e2e/` | Ver `backend/test/e2e/README.md` |
 | Permisos | Todas las rutas × 8 roles × tokens falsos (949 comprobaciones) | 0 fallos |
+| Roles en la base | Crear, cambiar y desactivar un rol solo con SQL (`npm run e2e:roles`) | 10 / 10 |
 | Aislamiento entre usuarios | 29 casos de acceso a datos ajenos | 0 fallos |
 | Accesibilidad | axe-core WCAG 2.1 AA en Chrome real | 0 hallazgos en lo auditado |
 | Carga | 50 usuarios simultáneos y 40 ofertas a la vez | buscador p95 207 ms, sin pérdidas |
@@ -259,7 +261,9 @@ Variables obligatorias del backend: `DATABASE_URL`, `JWT_SECRET`, `APP_URL`. Sin
 | Un texto o el aspecto de una pantalla | `frontend/src/pantallas/…` o `componentes/ui.tsx`; colores en `frontend/src/index.css` |
 | Un menú de un rol | `frontend/src/componentes/Layout.tsx` |
 | Una regla de negocio (p. ej. fotos para publicar) | `backend/src/reglas.ts` + su prueba en `reglas.spec.ts` |
-| Qué rol puede usar una ruta | El `@Roles(...)` del controlador en `backend/src/<área>/` |
+| Qué puede hacer un rol | Solo SQL: tablas `rol_permiso` (ver `ROLES_Y_PERMISOS.md`) |
+| Qué permiso pide una ruta | El `@Permiso('…')` del controlador en `backend/src/<área>/` |
+| Un rol nuevo | `INSERT INTO rol …` o `npm run rol:crear` |
 | Una tabla o columna | Una migración nueva en `db/migraciones/`, luego `backend/prisma/schema.prisma` y `npx prisma generate` |
 | La financiera real (Credix) | Un adaptador nuevo en `backend/src/adaptadores/` |
 | Las cuentas de prueba | `backend/prisma/cuentas-desarrollo.json` y `npx prisma db seed` |

@@ -8,13 +8,13 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { AuthGuard, Roles } from '../autenticacion/roles';
+import { AuthGuard, Permiso } from '../autenticacion/roles';
 import { RegistrarPagoDto } from './dto';
 import { RentasService } from './rentas.service';
 
 @Controller('admin')
 @UseGuards(AuthGuard)
-@Roles('GERENCIA_ADMIN_PROPIEDADES')
+@Permiso('contratos.administrar')
 export class RentasController {
   constructor(private s: RentasService) {}
 

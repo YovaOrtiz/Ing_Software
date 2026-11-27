@@ -272,7 +272,7 @@ La plataforma maneja datos personales y documentos legales (RNF-06). La segurida
 
 ## 9. Base de datos
 
-**Motor:** MariaDB 10.6+ / MySQL 8, InnoDB, `utf8mb4_spanish_ci`. Base de datos: `sagi`. **29 tablas (24 del diseño + 4 auxiliares + el registro de migraciones), 4 vistas.** Script: `db/sagi_bd.sql`.
+**Motor:** MariaDB 10.6+ / MySQL 8, InnoDB, `utf8mb4_spanish_ci`. Base de datos: `sagi`. **32 tablas (24 del diseño + 4 auxiliares + el registro de migraciones + 3 de roles y permisos), 4 vistas.** Script: `db/sagi_bd.sql`.
 
 **Convenciones:** tablas singulares en `snake_case`; PK `id` autoincremental; `fk_`, `uq_`, `ck_` para restricciones; `ix_` para índices; `v_` para vistas.
 
@@ -300,7 +300,8 @@ La plataforma maneja datos personales y documentos legales (RNF-06). La segurida
 
 | Tabla | Regla |
 |---|---|
-| `usuario` | `correo` único; contraseña como hash |
+| `usuario` | `correo` único; contraseña como hash; `rol_id` → `rol` (clave foránea) |
+| `rol` / `permiso` / `rol_permiso` | `codigo` único en cada una; un rol con usuarios no se puede borrar; `rol_permiso` con clave compuesta (rol, permiso) |
 | `plaza` | `ciudad` única |
 | `asesor` | `carga_actual ≥ 0`; `carga_maxima > 0` |
 | `propiedad` | Montos > 0; administración solo si `tipo_operacion = RENTA`; índices de búsqueda |
@@ -343,6 +344,7 @@ El script base queda intacto. Lo que el diseño no cubría se agrega en `db/migr
 | Columnas en `solicitud_contacto` | `confirmada_por_gerente`, `fecha_confirmacion`: el Gerente confirma o reasigna antes de avisar al Asesor | 3 |
 | Columna en `oferta` | `fecha_ultimo_recordatorio`: seguimiento de ofertas sin respuesta (ext. 10a) | 4 |
 | Tabla `borrador_propiedad` y columna `propiedad.escalada_en` (migración 002) | Borrador del registro en el servidor con recordatorio a las 24 h; marca de escalamiento a Gerencia Comercial | 1 |
+| Tablas `rol`, `permiso`, `rol_permiso` y columna `usuario.rol_id` (migración 008, reemplaza al ENUM `usuario.rol`) | Roles y permisos como **datos**: se crean roles con un INSERT, sin programar. Ver `docs/ROLES_Y_PERMISOS.md` | 6 |
 | Tablas `favorito`, `preferencia_notificacion`, `plantilla_mensaje` | Mejoras de experiencia | Después del MVP |
 ---
 
@@ -695,6 +697,7 @@ cd frontend && npm install && npm run dev          # interfaz
 | 26 | Los archivos subidos se validan por su contenido real y tamaño, pero **no se escanean en busca de malware** | Riesgo aceptado: definir antivirus con SAGI |
 | 27 | **SAGI es la inmobiliaria; Credix es una financiera dentro de SAGI** que solo interviene cuando el comprador no tiene el capital suficiente (crédito hipotecario, adaptador `CredixSofom`). Asesores, administración de rentas y comisiones son de SAGI. La interfaz ya no mezcla ambos nombres. Los nombres internos de datos (`beneficiario = CREDIX`, `porcentaje_credix`, notario `CREDIX`) se conservan por compatibilidad y significan «la inmobiliaria» | Corrección del cliente |
 | 28 | **Una ficha no se publica sin al menos una fotografía** (el catálogo es lo que ve el cliente). Regla en `bloqueosPublicacion`, con mensaje «Sube al menos una fotografía de la propiedad» | Propuesta: confirmar con SAGI |
+| 29 | **Los roles y sus permisos viven en la base de datos** (opción B): `rol`, `permiso`, `rol_permiso`. Cada ruta del backend pide un **permiso** (`@Permiso`), no un rol; el guardia lee los permisos del rol de la base (caché de 5 s) y el frontend arma menú, rutas e inicio con los permisos que devuelve `/auth/yo`. Un rol nuevo = un INSERT. Los 8 roles originales quedan como `de_sistema` y conservan exactamente su acceso (verificado en las 78 rutas). Los **permisos** siguen siendo un catálogo cerrado (19): una capacidad nueva sí requiere programar | Solicitud del equipo |
 
 ---
 
@@ -731,7 +734,7 @@ cd frontend && npm install && npm run dev          # interfaz
 
 | Enumeración | Valores |
 |---|---|
-| Rol | DUENO_CLIENTE, ASESOR, GERENTE_PLAZA, SECRETARIA, AREA_LEGAL, GERENCIA_COMERCIAL, GERENCIA_ADMIN_PROPIEDADES, DIRECCION_GENERAL |
+| Rol (filas iniciales de la tabla `rol`; se pueden agregar más) | DUENO_CLIENTE, ASESOR, GERENTE_PLAZA, SECRETARIA, AREA_LEGAL, GERENCIA_COMERCIAL, GERENCIA_ADMIN_PROPIEDADES, DIRECCION_GENERAL |
 | TipoOperacion (propiedad) | VENTA, RENTA |
 | TipoOperacion (operación) | VENTA, ARRENDAMIENTO |
 | TipoInmueble | CASA, DEPARTAMENTO, TERRENO, LOCAL, OFICINA, BODEGA |

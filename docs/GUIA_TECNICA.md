@@ -116,10 +116,13 @@ Esto levanta: `db` (MariaDB), `preparar` (corre las migraciones y crea el usuari
 Cuentas internas (no se registran solas; las crea SAGI):
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.produccion exec backend \
-  node dist/src/scripts/crear-usuario.js --rol GERENTE_PLAZA --correo ana@credix.mx --nombre "Ana Pérez" --telefono 6671234567 --plaza Culiacán
+  node dist/src/scripts/crear-usuario.js --rol GERENTE_PLAZA --correo ana@sagi.example --nombre "Ana Pérez" --telefono 6671234567 --plaza Culiacán
 # …y luego los asesores de esa plaza:
-  node dist/src/scripts/crear-usuario.js --rol ASESOR --correo luis@credix.mx --nombre "Luis Soto" --telefono 6671234568 --plaza Culiacán
+  node dist/src/scripts/crear-usuario.js --rol ASESOR --correo luis@sagi.example --nombre "Luis Soto" --telefono 6671234568 --plaza Culiacán
 # Roles sin perfil: AREA_LEGAL, GERENCIA_COMERCIAL, GERENCIA_ADMIN_PROPIEDADES, DIRECCION_GENERAL (solo --rol y --correo)
+# Un rol NUEVO (fila de la tabla `rol`) se crea y se usa igual; ver docs/ROLES_Y_PERMISOS.md:
+  node dist/src/scripts/crear-rol.js --codigo SUPERVISOR_LEGAL --nombre "Supervisor legal" --permisos legal.revisar,archivos.ver
+  node dist/src/scripts/crear-usuario.js --rol SUPERVISOR_LEGAL --correo ana@sagi.example
 ```
 Imprime una contraseña aleatoria **una sola vez**; la persona debe cambiarla en «Mi cuenta». El orden importa: la plaza se crea con su gerente, y los asesores se ligan a una plaza existente.
 

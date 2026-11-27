@@ -27,6 +27,9 @@ Cuentas de prueba (**solo desarrollo**, cada una con su propia contraseña, en `
 `secretaria@`, `legal@`, `comercial@`, `admin.propiedades@`, `direccion@` + `sagi.test`.
 El seed se niega a correr en producción.
 
+Los **roles y sus permisos** son datos de la base (`rol`, `permiso`, `rol_permiso`): se crean roles nuevos con SQL o con
+`npm run rol:crear` sin programar. Guía: [`docs/ROLES_Y_PERMISOS.md`](docs/ROLES_Y_PERMISOS.md).
+
 ## Despliegue
 
 ```bash

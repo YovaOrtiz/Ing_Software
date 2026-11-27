@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import {
   AuthGuard,
-  Roles,
+  Permiso,
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
@@ -24,25 +24,25 @@ export class ContactoController {
   constructor(private s: ContactoService) {}
 
   @Post('solicitudes')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('contacto.solicitar')
   solicitar(@UsuarioActual() u: UsuarioToken, @Body() d: SolicitarContactoDto) {
     return this.s.solicitar(u.sub, d.propiedadId, d.mensaje);
   }
 
   @Get('solicitudes/mias')
-  @Roles('DUENO_CLIENTE')
+  @Permiso('contacto.solicitar')
   mias(@UsuarioActual() u: UsuarioToken) {
     return this.s.mias(u.sub);
   }
 
   @Get('gerente/solicitudes')
-  @Roles('GERENTE_PLAZA')
+  @Permiso('solicitudes.confirmar')
   pendientes(@UsuarioActual() u: UsuarioToken) {
     return this.s.pendientesGerente(u.sub);
   }
 
   @Post('gerente/solicitudes/:id/confirmar')
-  @Roles('GERENTE_PLAZA')
+  @Permiso('solicitudes.confirmar')
   @HttpCode(200)
   confirmar(
     @UsuarioActual() u: UsuarioToken,
@@ -53,13 +53,13 @@ export class ContactoController {
   }
 
   @Get('asesor/interesados')
-  @Roles('ASESOR')
+  @Permiso('interesados.atender')
   interesados(@UsuarioActual() u: UsuarioToken) {
     return this.s.interesados(u.sub);
   }
 
   @Patch('asesor/interesados/:id/atender')
-  @Roles('ASESOR')
+  @Permiso('interesados.atender')
   @HttpCode(200)
   atender(
     @UsuarioActual() u: UsuarioToken,

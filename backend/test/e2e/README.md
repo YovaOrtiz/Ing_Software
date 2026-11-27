@@ -33,7 +33,8 @@ npm run e2e:seguridad
 
 | Script | Qué cubre |
 |---|---|
-| `seguridad-permisos.cjs` | Enumera **todas** las rutas leyendo los decoradores y prueba cada una con los 8 roles, sin sesión y con tokens falsos (basura, firma ajena, expirado, `alg: none`). Detecta cualquier ruta sin protección |
+| `seguridad-permisos.cjs` | Enumera **todas** las rutas leyendo los `@Permiso` y prueba cada una con los 8 roles, sin sesión y con tokens falsos (basura, firma ajena, expirado, `alg: none`). Los permisos de cada rol se leen de la base (`rol_permiso`). Detecta cualquier ruta sin protección |
+| `roles-dinamicos.cjs` (`npm run e2e:roles`) | Crea un rol **solo en la base**, lo asigna, le agrega y quita permisos, lo desactiva y comprueba que no se borra con usuarios. Sin reiniciar el servidor (espera ~6 s entre pasos por la caché de permisos). No necesita datos previos |
 | `seguridad-aislamiento.cjs` | Un asesor, un gerente de otra plaza y un cliente sin relación intentan tocar datos ajenos (IDOR) |
 | `seguridad-http.mjs` | (contra `:3000`) cabeceras, CORS, errores sin fuga, entradas hostiles, rotación y reutilización de tokens, tiempo del login. Gasta ~11 logins/registros: corre sola |
 

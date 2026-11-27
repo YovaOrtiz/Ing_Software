@@ -1,29 +1,22 @@
 /**
- * Crea una cuenta INTERNA (Asesor, Gerente, Secretaria, Legal, Gerencias, Dirección). Las cuentas internas no
+ * Crea una cuenta INTERNA con cualquier rol de la tabla `rol` (Asesor, Gerente, Secretaria, Legal, Gerencias,
+ * Dirección o un rol creado con crear-rol). Las cuentas internas no
  * se registran solas: las crea SAGI. En producción es la forma de darlas de alta (el seed de desarrollo no
  * corre ahí).
  *
- *   node dist/src/scripts/crear-usuario.js --rol ASESOR --correo ana@credix.mx --nombre "Ana Pérez" \
+ *   node dist/src/scripts/crear-usuario.js --rol ASESOR --correo ana@sagi.example --nombre "Ana Pérez" \
  *        --telefono 6671234567 --plaza Culiacán
  *   (en Docker:  docker compose -f docker-compose.prod.yml --env-file .env.produccion exec backend node dist/src/scripts/crear-usuario.js ...)
  *
  * Genera una contraseña aleatoria y la muestra UNA vez; la persona debe cambiarla al entrar (Mi cuenta).
  * --rol GERENTE_PLAZA con --plaza crea la plaza si no existe (una plaza tiene un solo gerente).
  */
-import { PrismaClient, usuario_rol } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { randomBytes } from 'crypto';
 
-const ROLES: usuario_rol[] = [
-  'ASESOR',
-  'GERENTE_PLAZA',
-  'SECRETARIA',
-  'AREA_LEGAL',
-  'GERENCIA_COMERCIAL',
-  'GERENCIA_ADMIN_PROPIEDADES',
-  'DIRECCION_GENERAL',
-];
-const CON_PERFIL: usuario_rol[] = ['ASESOR', 'GERENTE_PLAZA', 'SECRETARIA'];
+// Roles con una fila de perfil propia (nombre, teléfono, plaza). Los demás roles solo necesitan la cuenta.
+const CON_PERFIL = ['ASESOR', 'GERENTE_PLAZA', 'SECRETARIA'];
 
 function args() {
   const a: Record<string, string> = {};
@@ -40,9 +33,16 @@ function args() {
 
 async function main() {
   const a = args();
-  const rol = a.rol as usuario_rol;
-  if (!ROLES.includes(rol))
-    throw new Error(`--rol debe ser uno de: ${ROLES.join(', ')}.`);
+  const rol = a.rol ?? '';
+  const prisma = new PrismaClient();
+  const fila = await prisma.rol.findUnique({ where: { codigo: rol } });
+  if (!fila || !fila.activo || rol === 'DUENO_CLIENTE') {
+    const validos = (
+      await prisma.rol.findMany({ where: { activo: true, NOT: { codigo: 'DUENO_CLIENTE' } }, orderBy: { id: 'asc' } })
+    ).map((r) => r.codigo);
+    await prisma.$disconnect();
+    throw new Error(`--rol debe ser uno de: ${validos.join(', ')}.`);
+  }
   const correo = (a.correo ?? '').toLowerCase().trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo) || correo.length > 120)
     throw new Error('--correo no es un correo válido.');
@@ -58,7 +58,6 @@ async function main() {
       '--plaza (ciudad) es obligatoria para Asesor y Gerente de Plaza.',
     );
 
-  const prisma = new PrismaClient();
   try {
     if (await prisma.usuario.findUnique({ where: { correo } }))
       throw new Error('Ya existe una cuenta con ese correo.');
@@ -67,7 +66,7 @@ async function main() {
 
     await prisma.$transaction(async (tx) => {
       const u = await tx.usuario.create({
-        data: { correo, rol, hash_contrasena: hash },
+        data: { correo, rol_id: fila.id, hash_contrasena: hash },
       });
       if (rol === 'GERENTE_PLAZA') {
         if (await tx.plaza.findUnique({ where: { ciudad: a.plaza } }))

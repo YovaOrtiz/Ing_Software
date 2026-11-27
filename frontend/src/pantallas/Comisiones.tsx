@@ -7,8 +7,8 @@ import { fecha } from '../estatus'
 import type { PanelComisiones } from '../tipos'
 
 export function Comisiones() {
-  const { usuario } = useAuth()
-  const puedeEditar = usuario?.rol === 'GERENCIA_COMERCIAL'
+  const { tiene } = useAuth()
+  const puedeEditar = tiene('comisiones.definir')
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['comisiones'], queryFn: () => api<PanelComisiones>('/comercial/comisiones') })
   const [asesor, setAsesor] = useState('')
