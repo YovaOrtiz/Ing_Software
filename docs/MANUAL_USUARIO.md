@@ -1,0 +1,171 @@
+# SAGI · Manual de usuario
+
+SAGI es el sistema de SAGI Inmobiliaria para **registrar, publicar, buscar, ofertar y cerrar** la venta o renta de propiedades. Este manual explica, por perfil, qué puedes hacer y cómo. Busca la sección de tu perfil:
+
+1. [Dueño o Cliente](#1-dueño-o-cliente) (quien vende, renta, compra o busca una propiedad)
+2. [Asesor inmobiliario](#2-asesor-inmobiliario)
+3. [Gerente de Plaza](#3-gerente-de-plaza)
+4. [Secretaria](#4-secretaria)
+5. [Área Legal](#5-área-legal)
+6. [Gerencia Comercial](#6-gerencia-comercial)
+7. [Gerencia de Administración de Propiedades](#7-gerencia-de-administración-de-propiedades)
+8. [Dirección General](#8-dirección-general)
+9. [Para todos: avisos, cuenta y ayuda](#9-para-todos-avisos-cuenta-y-ayuda)
+
+> Las pantallas se adaptan al celular: puedes usar SAGI desde el teléfono o la computadora.
+
+---
+
+## 1. Dueño o Cliente
+
+Una misma cuenta sirve para **vender o rentar tu propiedad** (Dueño) y para **buscar una propiedad** (Cliente). El menú de arriba tiene: *Inicio*, *Mis propiedades*, *Buscar* y *Mi actividad*.
+
+### Crear tu cuenta
+En la pantalla de entrada toca **Registrarse**, escribe tu nombre, correo, teléfono (10 dígitos) y una contraseña de al menos 10 caracteres. Las cuentas del personal de SAGI las crea SAGI: no se registran solas.
+
+### Vender o rentar mi propiedad
+1. En *Inicio* elige **Vender o rentar mi propiedad**. Es un asistente de varios pasos, con un tema por paso.
+2. **Tu avance se guarda solo.** Si lo dejas a medias, al volver continúas donde te quedaste (y te recordamos pasadas 24 horas).
+3. Al terminar, tu solicitud llega al Gerente de tu ciudad, que te asigna un asesor. Recibirás un aviso con su nombre y teléfono.
+4. En **Mis propiedades** ves cómo va cada caso en una línea de tiempo: *Recibida → Con asesor → Valorada → Publicada → Negociación → Concluida*, y el historial de cambios.
+5. Tu asesor te contactará, hará una visita de valoración (la agenda la Secretaria; te llega un aviso y un recordatorio), y reunirá fotos y documentos. El Área Legal revisa los documentos.
+6. Si una propiedad queda **En pausa**, verás el motivo (por ejemplo, un documento rechazado) y qué hacer.
+7. Cuando llegue una oferta, te avisamos. **Tu asesor te la presenta y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
+8. Al cerrar la operación ante el notario, recibes la confirmación.
+
+### Buscar una propiedad
+1. Toca **Buscar** en el menú.
+2. Usa los filtros principales: **Quiero** (comprar o rentar), **Ciudad** y **Tipo de propiedad**. En **Más filtros** puedes poner un rango de precio y elegir propiedades administradas por SAGI.
+3. Toca una tarjeta para ver la ficha: fotos, precio, descripción y condiciones. Por tu privacidad y la del dueño, la dirección exacta y los datos del dueño solo los conoce tu asesor.
+4. Si no hay resultados, te sugerimos qué filtro quitar y cuántas propiedades aparecerían.
+5. **Avisarme de nuevas** guarda tu búsqueda: cuando se publique una propiedad que coincida, te llega un aviso. Se administran en *Mi actividad*.
+
+### Pedir que te contacten
+En la ficha toca **Contactar al asesor** (puedes dejarle un mensaje). Solo puedes enviar una solicitud por propiedad. El proceso es:
+**En revisión** → *un Gerente confirma al asesor* → **Un asesor te va a contactar** (verás su teléfono) → **Tu asesor ya te contactó**.
+
+### Hacer una oferta o solicitar una renta
+1. En la ficha toca **Hacer una oferta** (compra) o **Solicitar la renta**.
+2. Escribe tu monto. En una **renta** también debes subir tu **identificación, comprobante de ingresos y referencia** (el aval es opcional). El botón de enviar te dice qué falta. En una compra los documentos son opcionales. Se aceptan PDF, JPG o PNG de hasta 10 MB.
+3. En **Mi actividad → Mis ofertas** ves el estado:
+   - **Esperando respuesta del dueño.**
+   - **El dueño te hizo una contraoferta:** puedes **Aceptar contraoferta**, **Mejorar mi oferta** (con un nuevo monto) o **Desistir**. Esto se puede repetir.
+   - **Oferta aceptada:** tu asesor te guía en la formalización.
+   - **No fue aceptada:** la propiedad sigue disponible y puedes ofertar de nuevo.
+4. Si ya aceptada la oferta decides no seguir, toca **Desistir** (antes de que se firme): la propiedad vuelve al catálogo.
+5. Tus documentos los ven solo tu asesor y su gerente; **el dueño de la propiedad no los ve**.
+
+---
+
+## 2. Asesor inmobiliario
+
+Menú: *Inicio*, *Mis casos*, *Interesados*, *Ofertas*.
+
+### Mis casos
+Lista las propiedades que te asignaron, con los datos del dueño. Si no puedes atender un caso recién asignado, usa **No puedo atender este caso**: regresa al Gerente. Arriba ves tus **próximas visitas**.
+
+Cada caso tiene **Valorar y publicar**, con cuatro secciones:
+1. **Valoración:** precio (o renta mensual), descripción y condiciones.
+2. **Fotografías:** sube JPG, PNG o WEBP (hasta 5 MB cada una; hasta 20 por propiedad).
+3. **Documentos legales:** escritura, predial al corriente y certificado de libertad de gravamen (PDF, JPG o PNG, hasta 10 MB). El Área Legal los revisa; si rechaza uno verás su observación y subes una versión corregida.
+4. **Publicación:** la pantalla te dice, en lenguaje claro, qué falta. Solo se publica con todos los documentos **aprobados**.
+
+Si la propiedad queda **En pausa**, verás el motivo; cuando lo resuelvas toca **Ya lo resolví: reanudar**. En una renta puedes **Pausar: no es habitable**. Ya publicada, puedes **editar precio y descripción**; cada cambio queda en el historial.
+
+### Interesados
+Clientes que pidieron contacto por tus propiedades, **ya confirmados por tu Gerente**, con teléfono y correo. Al hablar con ellos toca **Ya lo contacté**.
+
+### Ofertas y negociación
+Cada propiedad muestra sus ofertas de **mayor a menor monto**, con los datos y documentos del cliente.
+- Presenta la oferta al dueño y registra su respuesta: **El dueño acepta**, **El dueño rechaza** o **Contraoferta** (con el monto). Al aceptar, la propiedad pasa a *En negociación*. Solo una oferta puede aceptarse por propiedad.
+- Si el dueño no responde en 48 horas, te llega un recordatorio.
+
+### Formalización (operación)
+En una oferta aceptada toca **Iniciar formalización**:
+1. Elige el **notario** (de SAGI, o uno aportado por las partes). En una renta indica la fecha de inicio, el plazo en meses y el depósito.
+2. **Expediente legal:** sube el **contrato** y la **identificación de las partes**. El Área Legal los aprueba.
+3. **Crédito hipotecario** (solo ventas, opcional): elige la institución y el monto, y el sistema te devuelve un folio. Usa **Consultar estatus con la financiera**. Si lo **rechazan**, tienes tres caminos: **nueva solicitud**, **pagar de contado** o **cancelar** la operación. Con el crédito en trámite o rechazado no se puede formalizar.
+4. **Formalizar ante notario:** con el expediente aprobado, indica la fecha de firma. El sistema calcula las **dos comisiones** (tuya y de SAGI), la propiedad queda *Vendida* o *Rentada*, las demás ofertas se cierran y se avisa a tu Gerente.
+5. **Posponer el cierre** (por ejemplo, si el pago no se completó) o **cancelar** la operación: ambos piden un motivo, que queda registrado. Al cancelar, la propiedad vuelve a publicarse.
+6. En una **renta administrada por SAGI** verás el calendario de cobros mensuales (solo lectura): los pagos los registra Gerencia de Administración de Propiedades, y a ti te llega un aviso si hay atrasos.
+
+---
+
+## 3. Gerente de Plaza
+
+Menú: *Inicio*, *Mi plaza*, *Solicitudes*.
+
+### Mi plaza
+- **Por asignar:** solicitudes de dueños nuevos, con un **semáforo** de antigüedad (verde, amarillo, rojo a partir de 24 horas; pasadas 24 h se avisa a Gerencia Comercial). Elige un asesor —verás cuántos casos lleva cada uno— y toca **Asignar**. Si un asesor ya está en su carga máxima, debes marcar una casilla para asignarle el caso de todos modos.
+- **Todas las propiedades:** el seguimiento de tu plaza, con el estatus y avance de cada propiedad; desde ahí puedes **Reasignar** a otro asesor.
+
+### Solicitudes
+Clientes que pidieron contacto por una propiedad de tu plaza. **Tú confirmas qué asesor los atiende** (el asesor de la propiedad u otro de tu plaza); hasta que confirmas, el asesor no se entera. Verás el mensaje del cliente y el semáforo de antigüedad.
+
+---
+
+## 4. Secretaria
+
+Menú: *Inicio*, *Agenda*.
+
+1. Elige un **asesor** y un **día** para ver sus visitas.
+2. En **Esperan una cita** están las propiedades recién asignadas: elige fecha y hora (de 8:00 a 19:00, cada 30 minutos) y toca **Agendar visita de valoración**. **El sistema no deja agendar dos visitas al mismo asesor a la misma hora** y te lo explica.
+3. Cada visita puede **Confirmarse con el dueño**, **Reprogramarse** o **Cancelarse**; el dueño y el asesor reciben el aviso, y el dueño un recordatorio un día antes.
+
+---
+
+## 5. Área Legal
+
+Menú: *Inicio*, *Revisión*.
+
+La lista muestra los documentos pendientes, los más antiguos primero. Cada uno dice si es de una **propiedad** o del **expediente de una operación**.
+1. Toca **Ver documento** para abrirlo en pantalla.
+2. **Aprobar** o **Rechazar…**. Al rechazar debes escribir **qué corregir**: el Asesor recibe tu mensaje y sube una versión nueva. Si rechazas un documento de una propiedad, ésta queda *En pausa*; si es del expediente de una operación, no.
+3. Solo revisas documentos de propiedades y de expedientes. **No ves** los documentos financieros que los clientes adjuntan a sus ofertas.
+
+---
+
+## 6. Gerencia Comercial
+
+Menú: *Inicio*, *Reportes*, *Comisiones*, *Avisos*.
+- **Avisos:** aquí llegan los **escalamientos** (por ejemplo, una propiedad sin asesor por más de 24 horas, o de una ciudad sin plaza).
+- **Reportes:** propiedades por estatus y por plaza, ofertas, operaciones, comisiones por mes, y lo que requiere atención (sin asesor, solicitudes sin confirmar, propiedades sin ofertas por 60 días, rentas atrasadas). Solo cifras generales.
+- **Comisiones:** define los **porcentajes** del asesor y de SAGI (máximo 25 % cada uno). Los cambios aplican **desde hoy** a las operaciones que se formalicen; las ya cerradas conservan los suyos.
+
+---
+
+## 7. Gerencia de Administración de Propiedades
+
+Menú: *Inicio*, *Contratos*, *Avisos*.
+
+**Contratos** muestra las rentas que SAGI administra: contratos activos, pagos atrasados y adeudo total. Los más atrasados aparecen primero.
+- **Ver cobros** abre el calendario mensual de cada contrato.
+- **Registrar un pago recibido:** elige el mes y confirma. Queda con la fecha de hoy.
+- El inquilino recibe un recordatorio 3 días antes del vencimiento. Si un pago vence sin registrarse, **tú y el asesor reciben un aviso** (una sola vez por contrato).
+
+---
+
+## 8. Dirección General
+
+Menú: *Inicio*, *Reportes*, *Comisiones*. Son pantallas de **consulta**: los reportes generales y los porcentajes de comisión vigentes con su historial.
+
+---
+
+## 9. Para todos: avisos, cuenta y ayuda
+
+- **Avisos (campana):** cada acción importante te genera un aviso dentro de la aplicación. El número rojo indica cuántos no has leído.
+- **Mi cuenta:** aquí ves tus datos y puedes **cambiar tu contraseña** (te pedirá la actual; al cambiarla se cierra tu sesión en los demás dispositivos).
+- **Salir:** cierra tu sesión. Hazlo siempre en equipos compartidos.
+- **Seguridad:** nadie de SAGI te pedirá tu contraseña. No la compartas.
+- **Olvidé mi contraseña:** por ahora no hay recuperación automática. Pide a SAGI que te dé acceso de nuevo.
+
+### Glosario de estatus de una propiedad
+| Estatus | Significa |
+|---|---|
+| Recibida / Por asignar | Registrada; falta que el Gerente asigne un asesor |
+| Asignada | Ya tiene asesor; falta la valoración |
+| Valorada | Tiene precio; faltan fotos y documentos aprobados |
+| En pausa | Detenida, con un motivo visible, hasta resolverlo |
+| Publicada | Aparece en el catálogo |
+| En negociación | Hay una oferta aceptada y se prepara la formalización |
+| Vendida / Rentada | La operación se firmó ante el notario |

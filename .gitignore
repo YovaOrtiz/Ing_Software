@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+*.log
+uploads/
+respaldos/
+.env.produccion
+.env.produccion.*
+!.env.produccion.example
+.DS_Store

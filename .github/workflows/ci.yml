@@ -1,0 +1,72 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci_root
+          MARIADB_DATABASE: sagi
+          MARIADB_USER: sagi_app
+          MARIADB_PASSWORD: ci_pass
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: mysql://sagi_app:ci_pass@127.0.0.1:3306/sagi
+      JWT_SECRET: ci_secret
+      JWT_REFRESH_SECRET: ci_secret_refresh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - name: Cargar la base de datos con el ejecutor de migraciones
+        working-directory: .
+        run: |
+          sudo apt-get install -y mariadb-client >/dev/null
+          export MARIADB="mariadb -h127.0.0.1 -uroot -pci_root" DB_NAME=sagi
+          ./db/migrar.sh
+          ./db/migrar.sh | grep -q "Nada pendiente"   # idempotente: la segunda corrida no hace nada
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx eslint src
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npx jest
+      - run: npm run build
+      # El hallazgo actual viene de la CLI de Prisma (solo desarrollo); se revisa pero no bloquea.
+      - run: npm audit --omit=dev
+        continue-on-error: true
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm audit --omit=dev
+
+  despliegue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: El compose de producción es válido
+        run: docker compose -f docker-compose.prod.yml --env-file .env.produccion.example config -q
+      # Construir las imágenes detecta pronto un Dockerfile roto. La imagen del backend además comprueba al
+      # construirse que el cliente de Prisma funciona sin la CLI (que no debe ir en producción).
+      - name: Construir las imágenes
+        run: docker compose -f docker-compose.prod.yml --env-file .env.produccion.example build

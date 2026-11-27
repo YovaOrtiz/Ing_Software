@@ -1,0 +1,33 @@
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: sagi_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Mazatlan
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - sagi_data:/var/lib/mysql
+      # Se ejecuta solo la primera vez (volumen vacío)
+      - ./sagi_bd.sql:/docker-entrypoint-initdb.d/01_sagi_bd.sql:ro
+      - ./migraciones/001_auxiliares.sql:/docker-entrypoint-initdb.d/02_001_auxiliares.sql:ro
+      - ./migraciones/002_fase1.sql:/docker-entrypoint-initdb.d/03_002_fase1.sql:ro
+      - ./migraciones/003_fase2.sql:/docker-entrypoint-initdb.d/04_003_fase2.sql:ro
+      - ./migraciones/004_fase3.sql:/docker-entrypoint-initdb.d/05_004_fase3.sql:ro
+      - ./migraciones/005_fase4.sql:/docker-entrypoint-initdb.d/06_005_fase4.sql:ro
+      - ./migraciones/006_fase5.sql:/docker-entrypoint-initdb.d/07_006_fase5.sql:ro
+      - ./migraciones/007_fase6.sql:/docker-entrypoint-initdb.d/08_007_fase6.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_spanish_ci
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  sagi_data:

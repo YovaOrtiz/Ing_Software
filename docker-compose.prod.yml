@@ -1,0 +1,78 @@
+# Despliegue de SAGI. Solo el servicio «web» publica un puerto; la base y el backend viven en una red interna.
+#
+#   cp .env.produccion.example .env.produccion      # y completa los secretos
+#   docker compose -f docker-compose.prod.yml --env-file .env.produccion up -d --build
+#
+# Pon un terminador HTTPS (Caddy, Traefik, nginx del servidor, balanceador) delante del puerto WEB_PORT.
+name: sagi
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD}
+      TZ: America/Mazatlan
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_spanish_ci
+    volumes: [sagi_data:/var/lib/mysql]
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Trabajo de una sola vez: migra la base y crea el usuario de la aplicación con permisos mínimos.
+  # Corre con el usuario root de la base (la aplicación NUNCA lo usa).
+  preparar:
+    image: mariadb:10.11
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [interna]
+    environment:
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      APP_DB_USER: ${APP_DB_USER:?Falta APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD}
+      DB_NAME: sagi
+    volumes:
+      - ./db/migrar.sh:/db/migrar.sh:ro
+      - ./db/crear-usuario-app.sh:/db/crear-usuario-app.sh:ro
+      - ./db/sagi_bd.sql:/db/sagi_bd.sql:ro
+      - ./db/migraciones:/db/migraciones:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        export MARIADB="mariadb -hdb -uroot -p$$DB_ROOT_PASSWORD"
+        cd /db && ./migrar.sh && ./crear-usuario-app.sh
+    restart: "no"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+    networks: [interna]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mysql://${APP_DB_USER}:${APP_DB_PASSWORD}@db:3306/sagi?connection_limit=${DB_POOL:-20}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET (mínimo 32 caracteres)}
+      APP_URL: ${APP_URL:?Falta APP_URL (https://tu-dominio)}
+      # Cuántos proxies hay delante del backend. Con solo el nginx de este compose, 1. Si además hay un
+      # terminador HTTPS o un balanceador delante, suma uno. Un valor MAYOR al real permite falsear la IP
+      # (y saltarse el límite de intentos); uno menor hace que todos parezcan venir del mismo lugar.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    volumes: [sagi_archivos:/app/uploads]
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    networks: [interna]
+    ports: ["${WEB_PORT:-8080}:8080"]
+
+networks:
+  interna:
+volumes:
+  sagi_data:
+  sagi_archivos:

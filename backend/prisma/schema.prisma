@@ -1,0 +1,596 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model asesor {
+  id                 Int                  @id @default(autoincrement())
+  usuario_id         Int                  @unique(map: "usuario_id")
+  plaza_id           Int
+  gerente_id         Int
+  nombre             String               @db.VarChar(120)
+  telefono           String               @db.VarChar(20)
+  correo             String               @db.VarChar(120)
+  carga_actual       Int                  @default(0)
+  carga_maxima       Int
+  gerente_plaza      gerente_plaza        @relation(fields: [gerente_id], references: [id], onUpdate: Restrict, map: "fk_asesor_gerente")
+  plaza              plaza                @relation(fields: [plaza_id], references: [id], onUpdate: Restrict, map: "fk_asesor_plaza")
+  usuario            usuario              @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_asesor_usuario")
+  comision           comision[]
+  operacion          operacion[]
+  propiedad          propiedad[]
+  solicitud_contacto solicitud_contacto[]
+  visita             visita[]
+
+  @@index([gerente_id], map: "fk_asesor_gerente")
+  @@index([plaza_id], map: "fk_asesor_plaza")
+}
+
+model bitacora_acceso {
+  id         Int                    @id @default(autoincrement())
+  usuario_id Int?
+  correo     String?                @db.VarChar(120)
+  evento     bitacora_acceso_evento
+  ip         String?                @db.VarChar(45)
+  detalle    String?                @db.VarChar(255)
+  fecha      DateTime               @default(now()) @db.DateTime(0)
+  usuario    usuario?               @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_ba_usuario")
+
+  @@index([usuario_id], map: "fk_ba_usuario")
+  @@index([correo, evento, fecha], map: "ix_ba_correo_fecha")
+}
+
+model busqueda_guardada {
+  id                 Int                               @id @default(autoincrement())
+  cliente_id         Int
+  tipo_operacion     busqueda_guardada_tipo_operacion?
+  ciudad             String?                           @db.VarChar(80)
+  tipo_inmueble      busqueda_guardada_tipo_inmueble?
+  precio_min         Decimal?                          @db.Decimal(14, 2)
+  precio_max         Decimal?                          @db.Decimal(14, 2)
+  con_administracion Boolean?
+  alerta_activa      Boolean                           @default(true)
+  cliente            cliente                           @relation(fields: [cliente_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_bg_cliente")
+
+  @@index([cliente_id], map: "fk_bg_cliente")
+}
+
+model cambio_estatus {
+  id               Int       @id @default(autoincrement())
+  propiedad_id     Int
+  usuario_id       Int
+  fecha            DateTime  @default(now()) @db.DateTime(0)
+  estatus_anterior String?   @db.VarChar(20)
+  estatus_nuevo    String    @db.VarChar(20)
+  motivo           String    @db.VarChar(255)
+  propiedad        propiedad @relation(fields: [propiedad_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_cambio_prop")
+  usuario          usuario   @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_cambio_usuario")
+
+  @@index([propiedad_id], map: "fk_cambio_prop")
+  @@index([usuario_id], map: "fk_cambio_usuario")
+}
+
+model cliente {
+  id                 Int                  @id @default(autoincrement())
+  usuario_id         Int                  @unique(map: "usuario_id")
+  nombre             String               @db.VarChar(120)
+  telefono           String               @db.VarChar(20)
+  correo             String               @db.VarChar(120)
+  busqueda_guardada  busqueda_guardada[]
+  usuario            usuario              @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_cliente_usuario")
+  oferta             oferta[]
+  propiedad          propiedad[]
+  solicitud_contacto solicitud_contacto[]
+  visita             visita[]
+}
+
+model comision {
+  id           Int                   @id @default(autoincrement())
+  operacion_id Int
+  beneficiario comision_beneficiario
+  asesor_id    Int?
+  porcentaje   Decimal               @db.Decimal(5, 2)
+  monto        Decimal               @db.Decimal(14, 2)
+  es_excepcion Boolean               @default(false)
+  asesor       asesor?               @relation(fields: [asesor_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_com_asesor")
+  operacion    operacion             @relation(fields: [operacion_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_com_op")
+
+  @@unique([operacion_id, beneficiario], map: "uq_com_benef")
+  @@index([asesor_id], map: "fk_com_asesor")
+}
+
+model configuracion_comision {
+  id                Int      @id @default(autoincrement())
+  porcentaje_asesor Decimal  @db.Decimal(5, 2)
+  porcentaje_credix Decimal  @db.Decimal(5, 2)
+  vigente_desde     DateTime @db.Date
+}
+
+model documento {
+  id             Int               @id @default(autoincrement())
+  propiedad_id   Int?
+  oferta_id      Int?
+  operacion_id   Int?
+  tipo           documento_tipo
+  archivo_url    String            @db.VarChar(255)
+  estatus        documento_estatus @default(PENDIENTE)
+  observaciones  String?           @db.VarChar(500)
+  revisado_por   Int?
+  fecha_revision DateTime?         @db.DateTime(0)
+  oferta         oferta?           @relation(fields: [oferta_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_doc_oferta")
+  operacion      operacion?        @relation(fields: [operacion_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_doc_op")
+  propiedad      propiedad?        @relation(fields: [propiedad_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_doc_prop")
+  usuario        usuario?          @relation(fields: [revisado_por], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_doc_revisor")
+
+  @@index([oferta_id], map: "fk_doc_oferta")
+  @@index([operacion_id], map: "fk_doc_op")
+  @@index([propiedad_id], map: "fk_doc_prop")
+  @@index([revisado_por], map: "fk_doc_revisor")
+}
+
+model fotografia {
+  id           Int       @id @default(autoincrement())
+  propiedad_id Int
+  url          String    @db.VarChar(255)
+  descripcion  String?   @db.VarChar(200)
+  propiedad    propiedad @relation(fields: [propiedad_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_foto_prop")
+
+  @@index([propiedad_id], map: "fk_foto_prop")
+}
+
+model gerente_plaza {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int      @unique(map: "usuario_id")
+  nombre     String   @db.VarChar(120)
+  telefono   String   @db.VarChar(20)
+  correo     String   @db.VarChar(120)
+  asesor     asesor[]
+  usuario    usuario  @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_gerente_usuario")
+  plaza      plaza[]
+}
+
+model historial_edicion {
+  id             Int       @id @default(autoincrement())
+  propiedad_id   Int
+  usuario_id     Int
+  fecha          DateTime  @default(now()) @db.DateTime(0)
+  campo          String    @db.VarChar(40)
+  valor_anterior String?   @db.Text
+  valor_nuevo    String?   @db.Text
+  propiedad      propiedad @relation(fields: [propiedad_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_he_prop")
+  usuario        usuario   @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_he_usuario")
+
+  @@index([usuario_id], map: "fk_he_usuario")
+  @@index([propiedad_id, fecha], map: "ix_he_prop")
+}
+
+model institucion_financiera {
+  id                Int                         @id @default(autoincrement())
+  nombre            String                      @db.VarChar(120)
+  tipo              institucion_financiera_tipo
+  solicitud_credito solicitud_credito[]
+}
+
+model notario {
+  id        Int          @id @default(autoincrement())
+  nombre    String       @db.VarChar(120)
+  tipo      notario_tipo
+  telefono  String?      @db.VarChar(20)
+  operacion operacion[]
+}
+
+model notificacion {
+  id         Int                @id @default(autoincrement())
+  usuario_id Int
+  asunto     String             @db.VarChar(150)
+  mensaje    String?            @db.VarChar(1000)
+  canal      notificacion_canal
+  fecha      DateTime           @default(now()) @db.DateTime(0)
+  leida      Boolean            @default(false)
+  usuario    usuario            @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_notif_usuario")
+
+  @@index([usuario_id], map: "fk_notif_usuario")
+}
+
+model oferta {
+  id                        Int            @id @default(autoincrement())
+  propiedad_id              Int
+  cliente_id                Int
+  tipo                      oferta_tipo
+  monto                     Decimal        @db.Decimal(14, 2)
+  monto_contraoferta        Decimal?       @db.Decimal(14, 2)
+  fecha                     DateTime       @default(now()) @db.DateTime(0)
+  estatus                   oferta_estatus @default(PENDIENTE)
+  fecha_ultimo_recordatorio DateTime?      @db.DateTime(0)
+  documento                 documento[]
+  cliente                   cliente        @relation(fields: [cliente_id], references: [id], onUpdate: Restrict, map: "fk_oferta_cliente")
+  propiedad                 propiedad      @relation(fields: [propiedad_id], references: [id], onUpdate: Restrict, map: "fk_oferta_prop")
+  operacion                 operacion?
+  activa                    Int?           @db.TinyInt
+  aceptada                  Int?           @db.TinyInt
+
+  @@unique([cliente_id, propiedad_id, activa], map: "uq_oferta_activa")
+  @@unique([propiedad_id, aceptada], map: "uq_oferta_aceptada")
+  @@index([cliente_id], map: "fk_oferta_cliente")
+  @@index([propiedad_id, monto, fecha], map: "ix_oferta_orden")
+}
+
+model operacion {
+  id                      Int                      @id @default(autoincrement())
+  oferta_id               Int                      @unique(map: "oferta_id")
+  propiedad_id            Int
+  asesor_id               Int
+  notario_id              Int
+  tipo                    operacion_tipo
+  fecha_firma             DateTime?                @db.Date
+  estatus                 operacion_estatus        @default(EN_PROCESO)
+  motivo_cancelacion      String?                  @db.VarChar(255)
+  motivo_posposicion      String?                  @db.VarChar(255)
+  comision                comision[]
+  documento               documento[]
+  asesor                  asesor                   @relation(fields: [asesor_id], references: [id], onUpdate: Restrict, map: "fk_op_asesor")
+  notario                 notario                  @relation(fields: [notario_id], references: [id], onUpdate: Restrict, map: "fk_op_notario")
+  oferta                  oferta                   @relation(fields: [oferta_id], references: [id], onUpdate: Restrict, map: "fk_op_oferta")
+  propiedad               propiedad                @relation(fields: [propiedad_id], references: [id], onUpdate: Restrict, map: "fk_op_prop")
+  operacion_arrendamiento operacion_arrendamiento?
+  operacion_venta         operacion_venta?
+
+  @@index([asesor_id], map: "fk_op_asesor")
+  @@index([notario_id], map: "fk_op_notario")
+  @@index([propiedad_id], map: "fk_op_prop")
+}
+
+model operacion_arrendamiento {
+  operacion_id       Int          @id
+  fecha_inicio       DateTime     @db.Date
+  monto_renta        Decimal      @db.Decimal(12, 2)
+  plazo_meses        Int
+  deposito           Decimal?     @db.Decimal(12, 2)
+  con_administracion Boolean
+  operacion          operacion    @relation(fields: [operacion_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_opa_op")
+  pago_renta         pago_renta[]
+}
+
+model operacion_venta {
+  operacion_id      Int                 @id
+  precio_pactado    Decimal             @db.Decimal(14, 2)
+  pago_contado      Boolean             @default(false)
+  operacion         operacion           @relation(fields: [operacion_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_opv_op")
+  solicitud_credito solicitud_credito[]
+}
+
+model pago_renta {
+  id                      Int                     @id @default(autoincrement())
+  operacion_id            Int
+  periodo                 String                  @db.Char(7)
+  fecha_limite            DateTime                @db.Date
+  monto                   Decimal                 @db.Decimal(12, 2)
+  fecha_pago              DateTime?               @db.Date
+  estatus                 pago_renta_estatus      @default(PENDIENTE)
+  recordatorio_enviado    Boolean                 @default(false)
+  operacion_arrendamiento operacion_arrendamiento @relation(fields: [operacion_id], references: [operacion_id], onDelete: Cascade, onUpdate: Restrict, map: "fk_pago_op")
+
+  @@unique([operacion_id, periodo], map: "uq_pago_periodo")
+}
+
+model plaza {
+  id            Int           @id @default(autoincrement())
+  nombre        String        @db.VarChar(80)
+  ciudad        String        @unique(map: "ciudad") @db.VarChar(80)
+  gerente_id    Int
+  asesor        asesor[]
+  gerente_plaza gerente_plaza @relation(fields: [gerente_id], references: [id], onUpdate: Restrict, map: "fk_plaza_gerente")
+  propiedad     propiedad[]
+
+  @@index([gerente_id], map: "fk_plaza_gerente")
+}
+
+model propiedad {
+  id                 Int                      @id @default(autoincrement())
+  dueno_id           Int
+  asesor_id          Int?
+  plaza_id           Int?
+  direccion          String                   @db.VarChar(200)
+  colonia            String?                  @db.VarChar(100)
+  ciudad             String                   @db.VarChar(80)
+  tipo_inmueble      propiedad_tipo_inmueble
+  tipo_operacion     propiedad_tipo_operacion
+  precio             Decimal?                 @db.Decimal(14, 2)
+  monto_renta        Decimal?                 @db.Decimal(12, 2)
+  con_administracion Boolean                  @default(false)
+  descripcion        String?                  @db.Text
+  condiciones        String?                  @db.Text
+  estatus            propiedad_estatus        @default(REGISTRADA)
+  fecha_registro     DateTime                 @default(now()) @db.DateTime(0)
+  fecha_publicacion  DateTime?                @db.Date
+  escalada_en        DateTime?                @db.DateTime(0)
+  aviso_sin_ofertas_en DateTime?              @db.DateTime(0)
+  cambio_estatus     cambio_estatus[]
+  documento          documento[]
+  fotografia         fotografia[]
+  historial_edicion  historial_edicion[]
+  oferta             oferta[]
+  operacion          operacion[]
+  asesor             asesor?                  @relation(fields: [asesor_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_prop_asesor")
+  cliente            cliente                  @relation(fields: [dueno_id], references: [id], onUpdate: Restrict, map: "fk_prop_dueno")
+  plaza              plaza?                   @relation(fields: [plaza_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_prop_plaza")
+  solicitud_contacto solicitud_contacto[]
+  visita             visita[]
+
+  @@index([asesor_id], map: "fk_prop_asesor")
+  @@index([dueno_id], map: "fk_prop_dueno")
+  @@index([plaza_id], map: "fk_prop_plaza")
+  @@index([estatus, tipo_operacion, ciudad, tipo_inmueble], map: "ix_prop_busqueda")
+  @@index([precio], map: "ix_prop_precio")
+  @@index([monto_renta], map: "ix_prop_renta")
+}
+
+model refresh_token {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int
+  hash_token String   @unique(map: "hash_token") @db.Char(64)
+  expira     DateTime @db.DateTime(0)
+  revocado   Boolean  @default(false)
+  creado     DateTime @default(now()) @db.DateTime(0)
+  usuario    usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_rt_usuario")
+
+  @@index([usuario_id, revocado], map: "ix_rt_usuario")
+}
+
+model secretaria {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int      @unique(map: "usuario_id")
+  nombre     String   @db.VarChar(120)
+  telefono   String   @db.VarChar(20)
+  correo     String   @db.VarChar(120)
+  usuario    usuario  @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_secretaria_usuario")
+  visita     visita[]
+}
+
+model solicitud_contacto {
+  id                     Int                        @id @default(autoincrement())
+  cliente_id             Int
+  propiedad_id           Int
+  asesor_id              Int
+  fecha                  DateTime                   @default(now()) @db.DateTime(0)
+  mensaje                String?                    @db.VarChar(500)
+  estatus                solicitud_contacto_estatus @default(NUEVA)
+  confirmada_por_gerente Boolean                    @default(false)
+  fecha_confirmacion     DateTime?                  @db.DateTime(0)
+  asesor                 asesor                     @relation(fields: [asesor_id], references: [id], onUpdate: Restrict, map: "fk_sc_asesor")
+  cliente                cliente                    @relation(fields: [cliente_id], references: [id], onUpdate: Restrict, map: "fk_sc_cliente")
+  propiedad              propiedad                  @relation(fields: [propiedad_id], references: [id], onUpdate: Restrict, map: "fk_sc_prop")
+
+  @@unique([cliente_id, propiedad_id], map: "uq_sc_cliente_prop")
+  @@index([asesor_id], map: "fk_sc_asesor")
+  @@index([propiedad_id], map: "fk_sc_prop")
+}
+
+model solicitud_credito {
+  id                     Int                       @id @default(autoincrement())
+  operacion_id           Int
+  institucion_id         Int
+  monto                  Decimal                   @db.Decimal(14, 2)
+  estatus                solicitud_credito_estatus @default(ENVIADA)
+  requiere_coacreditado  Boolean                   @default(false)
+  folio_externo          String?                   @db.VarChar(60)
+  fecha_envio            DateTime                  @default(now()) @db.DateTime(0)
+  en_tramite             Int?                      @db.TinyInt
+  aprobada               Int?                      @db.TinyInt
+  institucion_financiera institucion_financiera    @relation(fields: [institucion_id], references: [id], onUpdate: Restrict, map: "fk_cred_inst")
+  operacion_venta        operacion_venta           @relation(fields: [operacion_id], references: [operacion_id], onUpdate: Restrict, map: "fk_cred_op")
+
+  @@unique([operacion_id, en_tramite], map: "uq_cred_en_tramite")
+  @@unique([operacion_id, aprobada], map: "uq_cred_aprobada")
+  @@index([institucion_id], map: "fk_cred_inst")
+}
+
+model usuario {
+  id                 Int                 @id @default(autoincrement())
+  correo             String              @unique(map: "correo") @db.VarChar(120)
+  hash_contrasena    String              @db.VarChar(255)
+  rol                usuario_rol
+  activo             Boolean             @default(true)
+  fecha_registro     DateTime            @default(now()) @db.DateTime(0)
+  asesor             asesor?
+  bitacora_acceso    bitacora_acceso[]
+  borrador_propiedad borrador_propiedad?
+  cambio_estatus     cambio_estatus[]
+  cliente            cliente?
+  documento          documento[]
+  gerente_plaza      gerente_plaza?
+  historial_edicion  historial_edicion[]
+  notificacion       notificacion[]
+  refresh_token      refresh_token[]
+  secretaria         secretaria?
+}
+
+model visita {
+  id                   Int            @id @default(autoincrement())
+  propiedad_id         Int
+  asesor_id            Int
+  secretaria_id        Int?
+  cliente_id           Int?
+  fecha                DateTime       @db.Date
+  hora                 DateTime       @db.Time(0)
+  motivo               visita_motivo
+  estatus              visita_estatus @default(PROGRAMADA)
+  horario_activo       Int?           @db.TinyInt
+  recordatorio_enviado Boolean        @default(false)
+  asesor               asesor         @relation(fields: [asesor_id], references: [id], onUpdate: Restrict, map: "fk_visita_asesor")
+  cliente              cliente?       @relation(fields: [cliente_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_visita_cli")
+  propiedad            propiedad      @relation(fields: [propiedad_id], references: [id], onUpdate: Restrict, map: "fk_visita_prop")
+  secretaria           secretaria?    @relation(fields: [secretaria_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_visita_secre")
+
+  @@unique([asesor_id, fecha, hora, horario_activo], map: "uq_visita_horario_activo")
+  @@index([cliente_id], map: "fk_visita_cli")
+  @@index([propiedad_id], map: "fk_visita_prop")
+  @@index([secretaria_id], map: "fk_visita_secre")
+}
+
+model borrador_propiedad {
+  id                   Int      @id @default(autoincrement())
+  usuario_id           Int      @unique(map: "usuario_id")
+  datos                String   @db.LongText
+  actualizado          DateTime @default(now()) @db.DateTime(0)
+  recordatorio_enviado Boolean  @default(false)
+  usuario              usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_bp_usuario")
+}
+
+enum notario_tipo {
+  CREDIX
+  APORTADO
+}
+
+enum institucion_financiera_tipo {
+  PROPIA
+  EXTERNA
+}
+
+enum comision_beneficiario {
+  ASESOR
+  CREDIX
+}
+
+enum busqueda_guardada_tipo_operacion {
+  VENTA
+  RENTA
+}
+
+enum bitacora_acceso_evento {
+  LOGIN_OK
+  LOGIN_FALLIDO
+  LOGOUT
+  ACCESO_DOCUMENTO
+}
+
+enum usuario_rol {
+  DUENO_CLIENTE
+  ASESOR
+  GERENTE_PLAZA
+  SECRETARIA
+  AREA_LEGAL
+  GERENCIA_COMERCIAL
+  GERENCIA_ADMIN_PROPIEDADES
+  DIRECCION_GENERAL
+}
+
+enum oferta_tipo {
+  VENTA
+  RENTA
+}
+
+enum notificacion_canal {
+  CORREO
+  MENSAJERIA
+  SISTEMA
+}
+
+enum documento_tipo {
+  ESCRITURA
+  PREDIAL
+  CERTIFICADO_GRAVAMEN
+  IDENTIFICACION
+  COMPROBANTE_INGRESOS
+  REFERENCIA
+  AVAL
+  CONTRATO
+  OTRO
+}
+
+enum solicitud_credito_estatus {
+  ENVIADA
+  EN_EVALUACION
+  APROBADA
+  RECHAZADA
+}
+
+enum busqueda_guardada_tipo_inmueble {
+  CASA
+  DEPARTAMENTO
+  TERRENO
+  LOCAL
+  OFICINA
+  BODEGA
+}
+
+enum operacion_tipo {
+  VENTA
+  ARRENDAMIENTO
+}
+
+enum pago_renta_estatus {
+  PENDIENTE
+  PAGADO
+  ATRASADO
+}
+
+enum documento_estatus {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+}
+
+enum solicitud_contacto_estatus {
+  NUEVA
+  ATENDIDA
+  CERRADA
+}
+
+enum operacion_estatus {
+  EN_PROCESO
+  FORMALIZADA
+  CANCELADA
+  POSPUESTA
+}
+
+enum visita_motivo {
+  VALORACION
+  VISITA_CLIENTE
+}
+
+enum propiedad_tipo_inmueble {
+  CASA
+  DEPARTAMENTO
+  TERRENO
+  LOCAL
+  OFICINA
+  BODEGA
+}
+
+enum oferta_estatus {
+  PENDIENTE
+  ACEPTADA
+  RECHAZADA
+  CONTRAOFERTA
+  DESISTIDA
+}
+
+enum visita_estatus {
+  PROGRAMADA
+  CONFIRMADA
+  REPROGRAMADA
+  REALIZADA
+  CANCELADA
+}
+
+enum propiedad_tipo_operacion {
+  VENTA
+  RENTA
+}
+
+enum propiedad_estatus {
+  REGISTRADA
+  ASIGNADA
+  VALORADA
+  EN_PAUSA
+  PUBLICADA
+  EN_NEGOCIACION
+  VENDIDA
+  RENTADA
+  CANCELADA
+}

@@ -1,0 +1,21 @@
+import { Type } from 'class-transformer';
+import { IsInt, IsString, Matches, Min } from 'class-validator';
+
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const HORA = /^\d{2}:\d{2}$/;
+
+export class AgendarVisitaDto {
+  @Type(() => Number) @IsInt() @Min(1) propiedadId!: number;
+  @Matches(FECHA, { message: 'Elige una fecha válida.' }) fecha!: string;
+  @Matches(HORA, { message: 'Elige una hora válida.' }) hora!: string;
+}
+
+export class ReprogramarDto {
+  @Matches(FECHA, { message: 'Elige una fecha válida.' }) fecha!: string;
+  @Matches(HORA, { message: 'Elige una hora válida.' }) hora!: string;
+}
+
+export class ConsultaAgendaDto {
+  @Type(() => Number) @IsInt() @Min(1) asesorId!: number;
+  @IsString() @Matches(FECHA) fecha!: string;
+}

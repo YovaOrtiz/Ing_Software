@@ -1,0 +1,67 @@
+# Pruebas de punta a punta, de seguridad y de carga
+
+Estas pruebas hablan con el sistema **real** (API + base de datos), no con simulaciones. Las unitarias de las reglas de dominio están en `src/**/*.spec.ts` y corren con `npm test`.
+
+> ⚠️ Crean datos de prueba (propiedades, ofertas, cuentas de compradores `…@sagi.test`) en la base a la que apunte el backend. Úsalas solo en **desarrollo**. Nunca en producción.
+
+## Requisitos
+- Base de datos y backend corriendo (`npm run start:dev` o `node dist/src/main.js`), con los datos del seed (`npx prisma db seed`).
+- `npm run build` hecho, si usas `tareas.cjs` o las pruebas de seguridad (cargan `dist/`).
+- Variable opcional `BASE` (por defecto `http://localhost:3000/api`).
+
+## Límites de tráfico: léelo antes de correr varias seguidas
+El login permite **10 intentos por minuto** y el registro **5 por minuto** por IP (es una protección real). Si ves `429`, espera un minuto. Cada prueba indica cuánto gasta; corre una por minuto.
+
+## Por fase
+
+| Script | Comando | Qué cubre |
+|---|---|---|
+| `fase2-valoracion.mjs` | `npm run e2e:fase2` | Agenda sin traslapes, valoración, documentos y revisión legal, pausa, publicación y edición con historial |
+| `fase3-catalogo.mjs` | `npm run e2e:fase3` | Catálogo con filtros, privacidad del dueño, alertas, solicitud de contacto y confirmación del Gerente. **Ejecuta también la fase 2** |
+| `fase4-ofertas.mjs` | `npm run e2e:fase4` | Ofertas, documentos, contraofertas, carrera de aceptaciones, expediente, formalización, comisiones, posposición y cancelación |
+| `fase5-credito-rentas.mjs` | `npm run e2e:fase5` | Crédito (aprobado, rechazado y sus 3 salidas), calendario de cobros, atrasos y pagos. Ejecuta las tareas programadas reales |
+| `estres-carrera.mjs` | `node test/e2e/estres-carrera.mjs` | 10 carreras de dos aceptaciones simultáneas: siempre un ganador y ningún 500 |
+
+## Seguridad
+
+Necesitan una **segunda instancia del backend sin tope general de tráfico** (si no, el limitador distorsiona la medición):
+
+```bash
+PORT=3001 THROTTLE_LIMIT=1000000 node dist/src/main.js &
+npm run e2e:seguridad
+```
+
+| Script | Qué cubre |
+|---|---|
+| `seguridad-permisos.cjs` | Enumera **todas** las rutas leyendo los decoradores y prueba cada una con los 8 roles, sin sesión y con tokens falsos (basura, firma ajena, expirado, `alg: none`). Detecta cualquier ruta sin protección |
+| `seguridad-aislamiento.cjs` | Un asesor, un gerente de otra plaza y un cliente sin relación intentan tocar datos ajenos (IDOR) |
+| `seguridad-http.mjs` | (contra `:3000`) cabeceras, CORS, errores sin fuga, entradas hostiles, rotación y reutilización de tokens, tiempo del login. Gasta ~11 logins/registros: corre sola |
+
+## Tareas programadas
+```bash
+node test/e2e/tareas.cjs creditos|atrasos|pagos|ofertas|sinofertas
+```
+Ejecuta la tarea real tres veces y muestra cuántos registros movió cada pasada: la primera debe mover algo y las demás `0`.
+
+## Carga (RNF-02, RNF-07)
+`carga.cjs` mide el buscador con 50 usuarios simultáneos, 40 ofertas simultáneas a una misma propiedad y 3 rondas de 8 aceptaciones simultáneas. **Requiere datos sintéticos** (5,000 propiedades publicadas y 40 compradores `carga1@sagi.test` …). El script no los crea ni los borra; usa:
+```bash
+docker exec -i sagi_mariadb mariadb -uroot -p"$DB_ROOT_PASSWORD" sagi < test/e2e/datos-carga.sql          # cargar
+PORT=3001 THROTTLE_LIMIT=1000000 node dist/src/main.js &                                                    # servidor sin tope
+node test/e2e/carga.cjs
+docker exec -i sagi_mariadb mariadb -uroot -p"$DB_ROOT_PASSWORD" sagi < test/e2e/limpiar-datos-carga.sql   # BORRAR al terminar
+```
+Solo en una base de **desarrollo**.
+
+Resultados de referencia (Mac de desarrollo, 5,010 propiedades): buscador p50 87 ms · p95 207 ms · p99 754 ms con 454 peticiones/s; ficha p95 40 ms; 40 ofertas simultáneas guardadas en 126 ms sin pérdidas ni duplicados.
+
+## Accesibilidad
+```bash
+npm i --no-save puppeteer-core axe-core          # no modifica package.json
+CHROME_PATH="/ruta/a/Chrome" node test/e2e/accesibilidad.cjs
+```
+`accesibilidad.cjs` corre **axe-core** (reglas WCAG 2.1 A y AA) en Chrome real, entrando por la interfaz con cada perfil, en escritorio y celular. `SOLO_RUTA=/notificaciones` audita una pantalla en todos los perfiles; `CUENTA_NUEVA=1` audita una cuenta recién registrada (estado vacío).
+
+**Los hallazgos dependen de los datos.** Durante la Fase 6, una lista de avisos con elementos sin leer y el estado vacío de otra pantalla revelaron defectos que una cuenta con datos normales no mostraba: audita siempre también con `CUENTA_NUEVA=1`.
+
+Lighthouse (`npx lighthouse http://localhost:4173/entrar`, sobre `npm run build && npx vite preview`) solo alcanza las páginas públicas. Resultado del login: accesibilidad 100, buenas prácticas 100, SEO 92, rendimiento 98 (celular) y 100 (escritorio).
