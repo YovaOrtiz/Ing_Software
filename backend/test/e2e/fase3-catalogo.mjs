@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Prueba de humo de la Fase 3 contra la API real (localhost:3000). Solo cuentas de desarrollo.
 import { execFileSync } from 'node:child_process';
 const B = process.env.BASE ?? 'http://localhost:3000/api';
@@ -57,7 +58,7 @@ r = await api(comprador, 'DELETE', `/busquedas/${bApagada}`);
 ok(r.s === 404, `No puede borrar la búsqueda de otra persona (${r.s})`);
 
 // Publicar una propiedad nueva (reusa el flujo de la Fase 2) → dispara alertas
-const salida = execFileSync('node', [new URL('./fase2-valoracion.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+const salida = execFileSync('node', [fileURLToPath(new URL('./fase2-valoracion.mjs', import.meta.url))], { encoding: 'utf8' });
 const propiedadId = Number(/propiedad de prueba: (\d+)/.exec(salida)?.[1]);
 ok(propiedadId > 0 && !salida.includes('✘'), `Flujo de la Fase 2 publica la propiedad ${propiedadId}`);
 

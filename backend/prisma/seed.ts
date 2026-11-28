@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ahoraLocal } from '../src/reglas';
 
 const prisma = new PrismaClient();
 // Cada cuenta de desarrollo tiene su propia contraseña (prisma/cuentas-desarrollo.json). SEED_PASSWORD, si se
@@ -75,7 +76,7 @@ async function main() {
     ] });
   // Porcentajes PROVISIONALES: la ERS no los define (tema abierto con Credix).
   if ((await prisma.configuracion_comision.count()) === 0)
-    await prisma.configuracion_comision.create({ data: { porcentaje_asesor: 2.0, porcentaje_credix: 3.0, vigente_desde: new Date() } });
+    await prisma.configuracion_comision.create({ data: { porcentaje_asesor: 2.0, porcentaje_credix: 3.0, vigente_desde: new Date(`${ahoraLocal().fecha}T00:00:00.000Z`) } }); // fecha local, como la lee la app
 
   console.log('Seed listo.', process.env.NODE_ENV === 'production' ? 'Cuentas creadas con la SEED_PASSWORD indicada.' : 'Cada cuenta de desarrollo tiene su contraseña en prisma/cuentas-desarrollo.json.');
 }

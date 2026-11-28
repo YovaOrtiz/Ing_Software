@@ -1,10 +1,11 @@
+import { fileURLToPath } from 'node:url';
 // Prueba de humo de la Fase 5 contra la API real (localhost:3000). Solo cuentas de desarrollo.
 import { execFileSync } from 'node:child_process';
 const B = process.env.BASE ?? 'http://localhost:3000/api';
 const PASS = 'Sagi#Demo2026';
 import { readFileSync as _lee } from "node:fs";
 const CLAVES = JSON.parse(_lee(new URL("../../prisma/cuentas-desarrollo.json", import.meta.url), "utf8"));
-const DIR = new URL('.', import.meta.url).pathname;
+const DIR = fileURLToPath(new URL('.', import.meta.url));
 let fallos = 0;
 const ok = (c, m) => { console.log(`${c ? '✔' : '✘'} ${m}`); if (!c) fallos++; };
 
@@ -40,7 +41,7 @@ const form = (campos, archivos = {}) => {
   return f;
 };
 const avisos = async (t, asunto, contiene = '') => ((await api(t, 'GET', '/notificaciones')).j.items ?? []).filter((n) => n.asunto === asunto && (n.mensaje ?? '').includes(contiene));
-const cron = (modo) => JSON.parse(execFileSync('node', [`${DIR}tareas.cjs`, modo], { cwd: new URL('../..', import.meta.url).pathname, encoding: 'utf8' }).trim().split('\n').pop());
+const cron = (modo) => JSON.parse(execFileSync('node', [`${DIR}tareas.cjs`, modo], { cwd: fileURLToPath(new URL('../..', import.meta.url)), encoding: 'utf8' }).trim().split('\n').pop());
 const hoy = new Date().toISOString().slice(0, 10);
 function sumarMeses(f, k) {
   const [y, m, d] = f.split('-').map(Number);
