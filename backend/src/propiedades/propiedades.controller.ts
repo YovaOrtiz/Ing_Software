@@ -8,8 +8,11 @@ import {
   ParseIntPipe,
   Post,
   Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   AuthGuard,
   Permiso,
@@ -21,7 +24,13 @@ import {
   GuardarBorradorDto,
   RegistrarPropiedadDto,
 } from './dto';
+import { SubirFotoDto } from '../valoracion/dto';
 import { PropiedadesService } from './propiedades.service';
+
+// El límite real lo valida AlmacenService; este tope corta archivos absurdos antes de leerlos.
+const SUBIDA = FileInterceptor('archivo', {
+  limits: { fileSize: 11 * 1024 * 1024, files: 1 },
+});
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -65,6 +74,29 @@ export class PropiedadesController {
   @HttpCode(204)
   async descartar(@UsuarioActual() u: UsuarioToken) {
     await this.s.borrarBorrador(u.sub);
+  }
+
+  @Post('propiedades/:id/fotos')
+  @Permiso('propiedades.registrar')
+  @UseInterceptors(SUBIDA)
+  foto(
+    @UsuarioActual() u: UsuarioToken,
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile() archivo: Express.Multer.File,
+    @Body() d: SubirFotoDto,
+  ) {
+    return this.s.subirFoto(u.sub, id, archivo, d.descripcion);
+  }
+
+  @Delete('propiedades/:id/fotos/:fotoId')
+  @Permiso('propiedades.registrar')
+  @HttpCode(204)
+  async quitarFoto(
+    @UsuarioActual() u: UsuarioToken,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fotoId', ParseIntPipe) fotoId: number,
+  ) {
+    await this.s.quitarFoto(u.sub, id, fotoId);
   }
 
   // Gerente de Plaza

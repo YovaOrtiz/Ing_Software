@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Phone, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Alerta, Boton, Cargando, Insignia, Tarjeta, Vacio } from '../componentes/ui'
+import { GaleriaFotos } from '../componentes/GaleriaFotos'
 import { LineaTiempo } from '../componentes/LineaTiempo'
 import { TEXTO_ESTATUS, TEXTO_INMUEBLE, TEXTO_OPERACION, dinero, fecha, pasoActual } from '../estatus'
 import type { MiPropiedad } from '../tipos'
 
 function Tarjetita({ p }: { p: MiPropiedad }) {
+  const qc = useQueryClient()
   const [abierto, setAbierto] = useState(false)
   const enPausa = p.estatus === 'EN_PAUSA'
   const motivoPausa = enPausa ? [...p.historial].reverse().find((h) => h.estatus_nuevo === 'EN_PAUSA')?.motivo : null
@@ -35,6 +37,13 @@ function Tarjetita({ p }: { p: MiPropiedad }) {
           <a href={`tel:${p.asesor.telefono}`} className="inline-flex min-h-11 items-center gap-1 font-semibold text-marca-700 underline"><Phone className="size-4" aria-hidden />{p.asesor.telefono}</a>
         </p>
       )}
+      <div className="mt-4 border-t border-borde pt-4">
+        <h3 className="mb-3 text-lg font-semibold">Fotografías</h3>
+        <GaleriaFotos fotos={p.fotos} rutaBase={`/propiedades/${p.id}/fotos`} editable={p.puedeEditarFotos}
+          vacio={p.puedeEditarFotos ? 'Aún no hay fotos. Las propiedades con buenas fotos se rentan y venden más rápido (JPG, PNG o WEBP, hasta 5 MB cada una).' : 'Tu asesor aún no ha cargado fotos.'}
+          onListo={() => qc.invalidateQueries({ queryKey: ['mias'] })} />
+        {!p.puedeEditarFotos && p.fotos.length > 0 && <p className="mt-3 text-base text-suave">Tu propiedad ya está en proceso. Si quieres cambiar las fotos, pídeselo a tu asesor.</p>}
+      </div>
       <button onClick={() => setAbierto(!abierto)} aria-expanded={abierto} className="mt-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-marca-700">
         Historial de cambios <ChevronDown className={`size-4 transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden />
       </button>

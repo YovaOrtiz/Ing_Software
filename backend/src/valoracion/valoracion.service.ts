@@ -16,6 +16,7 @@ import {
   DOCS_EXPEDIENTE_REQUERIDOS,
   bloqueosPublicacion,
   evaluarDocumentacion,
+  MAX_FOTOS,
   NOMBRE_DOCUMENTO,
   type DocResumen,
 } from '../reglas';
@@ -36,7 +37,6 @@ const SELECT_PROPIEDAD_COLA = {
 } as const;
 const ESTATUS_EDITABLES = ['ASIGNADA', 'VALORADA', 'EN_PAUSA'];
 const ESTATUS_CON_FOTOS = [...ESTATUS_EDITABLES, 'PUBLICADA'];
-const MAX_FOTOS = 20;
 
 const num = (d: Prisma.Decimal | number | null | undefined) =>
   d == null ? null : Number(d);

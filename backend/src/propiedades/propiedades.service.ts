@@ -6,11 +6,14 @@ import {
   NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
+import { AlmacenService } from '../archivos/almacen.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 import {
   ESTATUS_ASIGNABLES,
+  ESTATUS_FOTOS_DUENO,
+  MAX_FOTOS,
   estatusTrasAsignar,
   horasDesde,
   puedeRecibirCaso,
@@ -27,6 +30,7 @@ export class PropiedadesService {
     private prisma: PrismaService,
     private notif: ServicioNotificaciones,
     private bitacora: BitacoraEstatus,
+    private almacen: AlmacenService,
   ) {}
 
   // ---------- Perfiles por usuario ----------
@@ -169,6 +173,7 @@ export class PropiedadesService {
       orderBy: { fecha_registro: 'desc' },
       include: {
         asesor: { select: { nombre: true, telefono: true } },
+        fotografia: { orderBy: { id: 'asc' }, select: { id: true, descripcion: true } },
         cambio_estatus: {
           orderBy: { fecha: 'asc' },
           select: {
@@ -181,11 +186,71 @@ export class PropiedadesService {
         },
       },
     });
-    return props.map(({ asesor, cambio_estatus, ...p }) => ({
+    return props.map(({ asesor, cambio_estatus, fotografia, ...p }) => ({
       ...p,
       asesor,
+      fotos: fotografia,
+      puedeEditarFotos: ESTATUS_FOTOS_DUENO.includes(p.estatus),
       historial: cambio_estatus,
     }));
+  }
+
+  // ---------- Fotografías del dueño ----------
+  private async propiedadDelDueno(usuarioId: number, id: number) {
+    const cliente = await this.cliente(usuarioId);
+    const p = await this.prisma.propiedad.findFirst({
+      where: { id, dueno_id: cliente.id },
+      include: { asesor: { select: { usuario_id: true } } },
+    });
+    if (!p) throw new NotFoundException(NO_ENCONTRADA);
+    if (!ESTATUS_FOTOS_DUENO.includes(p.estatus))
+      throw new ConflictException(
+        'Tu propiedad ya está publicada o en proceso. Pídele a tu asesor que cambie las fotos.',
+      );
+    return p;
+  }
+
+  async subirFoto(
+    usuarioId: number,
+    id: number,
+    archivo: Express.Multer.File | undefined,
+    descripcion?: string,
+  ) {
+    const p = await this.propiedadDelDueno(usuarioId, id);
+    const total = await this.prisma.fotografia.count({
+      where: { propiedad_id: id },
+    });
+    if (total >= MAX_FOTOS)
+      throw new BadRequestException(
+        `Una propiedad admite hasta ${MAX_FOTOS} fotografías.`,
+      );
+    const { nombre } = await this.almacen.guardar('fotos', archivo);
+    const f = await this.prisma.fotografia.create({
+      data: {
+        propiedad_id: id,
+        url: nombre,
+        descripcion: descripcion?.trim() || null,
+      },
+    });
+    // Un solo aviso al asesor: cuando llega la primera foto, no una por cada foto.
+    if (p.asesor && total === 0)
+      await this.notif.enviar(
+        [p.asesor.usuario_id],
+        'El dueño agregó fotos',
+        `El dueño subió fotografías de la propiedad ${p.direccion}. Revísalas en tu ficha de valoración.`,
+        'SISTEMA',
+      );
+    return { id: f.id };
+  }
+
+  async quitarFoto(usuarioId: number, id: number, fotoId: number) {
+    await this.propiedadDelDueno(usuarioId, id);
+    const f = await this.prisma.fotografia.findFirst({
+      where: { id: fotoId, propiedad_id: id },
+    });
+    if (!f) throw new NotFoundException('No encontramos esa foto.');
+    await this.prisma.fotografia.delete({ where: { id: f.id } });
+    await this.almacen.borrar('fotos', f.url);
   }
 
   // ---------- IU-06 y IU-12 Panel del Gerente ----------

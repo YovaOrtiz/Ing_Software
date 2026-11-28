@@ -10,6 +10,11 @@ export function semaforo(horas: number): Semaforo {
 }
 
 export const HORAS_ESCALAMIENTO = 24;
+
+/** Fotografías por propiedad y estatus en que el dueño aún puede subirlas o quitarlas.
+ *  Ya publicada, solo el asesor cambia las fotos (lo que ve el catálogo lo cuida el asesor). */
+export const MAX_FOTOS = 20;
+export const ESTATUS_FOTOS_DUENO = ['REGISTRADA', 'ASIGNADA', 'VALORADA', 'EN_PAUSA'];
 export const HORAS_RECORDATORIO_BORRADOR = 24;
 
 export function horasDesde(fecha: Date, ahora = new Date()): number {

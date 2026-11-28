@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Building, CheckCircle2, Home, KeyRound, Landmark, Store, Tent, Warehouse } from 'lucide-react'
+import { ArrowLeft, Building, CheckCircle2, Home, ImagePlus, KeyRound, Landmark, Store, Tent, Trash2, Warehouse } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Alerta, Boton, Campo, Cargando, Tarjeta } from '../componentes/ui'
@@ -12,7 +12,10 @@ interface Form {
   direccion: string; colonia: string; ciudad: string; monto: string; descripcion: string
 }
 const VACIO: Form = { direccion: '', colonia: '', ciudad: '', monto: '', descripcion: '' }
-const TOTAL = 4
+const TOTAL = 5
+const MAX_FOTOS = 20
+const MAX_MB = 5
+const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
 const ICONOS: Record<TipoInmueble, typeof Home> = { CASA: Home, DEPARTAMENTO: Building, TERRENO: Tent, LOCAL: Store, OFICINA: Landmark, BODEGA: Warehouse }
 
 function Opcion({ activa, onClick, titulo, texto, icono: Icono }: { activa: boolean; onClick: () => void; titulo: string; texto?: string; icono?: typeof Home }) {
@@ -48,6 +51,11 @@ export function NuevaPropiedad() {
   const [retomado, setRetomado] = useState(false)
   const [guardadoOk, setGuardadoOk] = useState(false)
   const listo = useRef(false)
+  const [fotos, setFotos] = useState<File[]>([])
+  const [avisoFotos, setAvisoFotos] = useState('')
+  const inputFotos = useRef<HTMLInputElement>(null)
+  const vistas = useMemo(() => fotos.map((a) => URL.createObjectURL(a)), [fotos])
+  useEffect(() => () => vistas.forEach((u) => URL.revokeObjectURL(u)), [vistas])
 
   const borrador = useQuery({ queryKey: ['borrador'], queryFn: () => api<{ datos: { f: Form; paso: number } } | null>('/propiedades/borrador'), staleTime: 0, gcTime: 0 })
   useEffect(() => {
@@ -61,13 +69,29 @@ export function NuevaPropiedad() {
   const guardar = (nf: Form, np: number) => api('/propiedades/borrador', { method: 'PUT', body: JSON.stringify({ datos: { f: nf, paso: np } }) }).then(() => setGuardadoOk(true)).catch(() => {})
 
   const enviar = useMutation({
-    mutationFn: () => api<{ id: number; sinPlaza: boolean }>('/propiedades', { method: 'POST', body: JSON.stringify({
-      tipo_operacion: f.tipo_operacion, con_administracion: f.tipo_operacion === 'RENTA' ? !!f.con_administracion : undefined,
-      tipo_inmueble: f.tipo_inmueble, direccion: f.direccion.trim(), colonia: f.colonia.trim() || undefined, ciudad: f.ciudad.trim(),
-      monto_esperado: f.monto.trim() ? Number(f.monto.replace(/[,\s$]/g, '')) : undefined, descripcion: f.descripcion.trim() || undefined,
-    }) }),
+    mutationFn: async () => {
+      const r = await api<{ id: number; sinPlaza: boolean }>('/propiedades', { method: 'POST', body: JSON.stringify({
+        tipo_operacion: f.tipo_operacion, con_administracion: f.tipo_operacion === 'RENTA' ? !!f.con_administracion : undefined,
+        tipo_inmueble: f.tipo_inmueble, direccion: f.direccion.trim(), colonia: f.colonia.trim() || undefined, ciudad: f.ciudad.trim(),
+        monto_esperado: f.monto.trim() ? Number(f.monto.replace(/[,\s$]/g, '')) : undefined, descripcion: f.descripcion.trim() || undefined,
+      }) })
+      // La propiedad ya quedó registrada. Si una foto falla no se pierde nada: se puede agregar después.
+      let fotosFallidas = 0
+      for (const a of fotos) {
+        try { const fd = new FormData(); fd.append('archivo', a); await api(`/propiedades/${r.id}/fotos`, { method: 'POST', body: fd }) }
+        catch { fotosFallidas++ }
+      }
+      return { ...r, fotosFallidas }
+    },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['mias'] }); qc.invalidateQueries({ queryKey: ['notificaciones'] }) },
   })
+
+  const elegirFotos = (nuevas: File[]) => {
+    const buenas = nuevas.filter((a) => TIPOS_FOTO.includes(a.type) && a.size <= MAX_MB * 1024 * 1024)
+    const sobran = Math.max(0, fotos.length + buenas.length - MAX_FOTOS)
+    setFotos((p) => [...p, ...buenas].slice(0, MAX_FOTOS))
+    setAvisoFotos(buenas.length < nuevas.length ? `Algunas fotos no se agregaron: deben ser JPG, PNG o WEBP de hasta ${MAX_MB} MB.` : sobran ? `Solo se admiten ${MAX_FOTOS} fotos.` : '')
+  }
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setErrores((p) => ({ ...p, [k]: '' })) }
   const siguiente = () => {
@@ -88,6 +112,7 @@ export function NuevaPropiedad() {
         <li>2. El asesor se pone en contacto contigo para agendar una visita.</li>
         <li>3. Valoramos tu propiedad y la publicamos.</li>
       </ol>
+      {enviar.data.fotosFallidas > 0 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-base text-amber-900">No pudimos subir {enviar.data.fotosFallidas} foto(s). Puedes agregarlas en «Mis propiedades».</p>}
       {enviar.data.sinPlaza && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-base text-amber-900">Aún no tenemos oficina en esa ciudad. Nuestro equipo revisará tu caso y te avisará.</p>}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link to="/propiedades" className="contents"><Boton>Ver mis propiedades</Boton></Link>
@@ -159,6 +184,28 @@ export function NuevaPropiedad() {
 
         {paso === 4 && (
           <div className="space-y-4">
+            <h2 className="text-xl font-semibold">Fotos de tu propiedad (opcional)</h2>
+            <p className="text-base text-suave">Las propiedades con buenas fotos se {esRenta ? 'rentan' : 'venden'} más rápido. Tu asesor también podrá agregar o cambiar fotos después. JPG, PNG o WEBP, hasta {MAX_MB} MB cada una.</p>
+            {fotos.length > 0 && (
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {fotos.map((a, i) => (
+                  <li key={`${a.name}-${i}`} className="relative">
+                    <img src={vistas[i]} alt={`Foto ${i + 1}: ${a.name}`} className="aspect-4/3 w-full rounded-xl object-cover" />
+                    <button type="button" onClick={() => setFotos((p) => p.filter((_, j) => j !== i))} aria-label={`Quitar foto ${i + 1}`}
+                      className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-white/90 text-error shadow"><Trash2 className="size-5" aria-hidden /></button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <input ref={inputFotos} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Elegir fotografías"
+              onChange={(e) => { const a = [...(e.target.files ?? [])]; e.target.value = ''; if (a.length) elegirFotos(a) }} />
+            <Boton type="button" variante="secundario" onClick={() => inputFotos.current?.click()}><ImagePlus className="size-5" aria-hidden />{fotos.length ? 'Agregar más fotos' : 'Agregar fotos'}</Boton>
+            {avisoFotos && <p role="alert" className="text-sm font-medium text-error">{avisoFotos}</p>}
+          </div>
+        )}
+
+        {paso === 5 && (
+          <div className="space-y-4">
             <h2 className="text-xl font-semibold">Revisa tus datos</h2>
             <dl className="divide-y divide-borde text-base">
               {[
@@ -167,6 +214,7 @@ export function NuevaPropiedad() {
                 ['Dirección', [f.direccion, f.colonia, f.ciudad].filter(Boolean).join(', ')],
                 [esRenta ? 'Renta esperada' : 'Precio esperado', f.monto.trim() ? dinero(Number(f.monto.replace(/[,\s$]/g, ''))) ?? '' : 'Lo definirá tu asesor'],
                 ...(f.descripcion.trim() ? [['Notas', f.descripcion.trim()]] : []),
+                ['Fotos', fotos.length ? `${fotos.length} foto(s)` : 'Sin fotos por ahora'],
               ].map(([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-3"><dt className="text-suave">{k}</dt><dd className="font-medium sm:col-span-2">{v}</dd></div>)}
             </dl>
             {enviar.isError && <Alerta>{(enviar.error as Error).message}</Alerta>}
@@ -177,7 +225,7 @@ export function NuevaPropiedad() {
           {paso > 1 ? <Boton type="button" variante="secundario" onClick={atras}>Atrás</Boton> : <span />}
           {paso < TOTAL
             ? <Boton type="button" onClick={siguiente}>Continuar</Boton>
-            : <Boton type="button" cargando={enviar.isPending} onClick={() => enviar.mutate()}>Enviar mi propiedad</Boton>}
+            : <Boton type="button" cargando={enviar.isPending} onClick={() => enviar.mutate()}>{enviar.isPending && fotos.length ? 'Enviando propiedad y fotos…' : 'Enviar mi propiedad'}</Boton>}
         </div>
       </Tarjeta>
     </div>

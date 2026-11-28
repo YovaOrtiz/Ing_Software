@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CircleAlert, CircleCheck, Eye, ImagePlus, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, CircleAlert, CircleCheck, Eye, Upload } from 'lucide-react'
 import { api } from '../api'
-import { Miniatura, Visor } from '../componentes/Visor'
+import { GaleriaFotos } from '../componentes/GaleriaFotos'
+import { Visor } from '../componentes/Visor'
 import { Alerta, Boton, Campo, Cargando, Insignia, Tarjeta } from '../componentes/ui'
 import { DOCS_PROPIEDAD, TEXTO_ESTATUS_INTERNO, TEXTO_INMUEBLE, TEXTO_OPERACION, dinero, fecha } from '../estatus'
 import type { DocumentoFicha, EdicionHistorial, FichaValoracion } from '../tipos'
@@ -52,43 +53,6 @@ function Valoracion({ f, onListo }: { f: FichaValoracion; onListo: () => void })
       {m.isSuccess && <p role="status" className="flex items-center gap-2 text-base font-medium text-exito"><CircleCheck className="size-5" aria-hidden />Valoración guardada.</p>}
       {m.isError && <Alerta>{(m.error as Error).message}</Alerta>}
     </form>
-  )
-}
-
-function Fotos({ f, onListo }: { f: FichaValoracion; onListo: () => void }) {
-  const input = useRef<HTMLInputElement>(null)
-  const subir = useMutation({
-    mutationFn: async (archivos: File[]) => {
-      for (const a of archivos) {
-        const fd = new FormData()
-        fd.append('archivo', a)
-        await api(`/asesor/propiedades/${f.id}/fotos`, { method: 'POST', body: fd })
-      }
-    },
-    onSettled: onListo,
-  })
-  const quitar = useMutation({
-    mutationFn: (id: number) => api(`/asesor/propiedades/${f.id}/fotos/${id}`, { method: 'DELETE' }),
-    onSuccess: onListo,
-  })
-  const error = (subir.error ?? quitar.error) as Error | null
-  return (
-    <>
-      {f.fotos.length === 0 && <p className="mb-3 text-base text-suave">Aún no hay fotografías. Sube las mejores del inmueble (JPG, PNG o WEBP, hasta 5 MB cada una).</p>}
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {f.fotos.map((x, i) => (
-          <li key={x.id} className="relative">
-            <Miniatura ruta={`/fotos/${x.id}/archivo`} alt={x.descripcion ?? `Foto ${i + 1}`} />
-            <button onClick={() => { if (window.confirm('¿Quitar esta foto?')) quitar.mutate(x.id) }} aria-label={`Quitar foto ${i + 1}`}
-              className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-white/90 text-error shadow"><Trash2 className="size-5" aria-hidden /></button>
-          </li>
-        ))}
-      </ul>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Elegir fotografías"
-        onChange={(e) => { const a = [...(e.target.files ?? [])]; e.target.value = ''; if (a.length) subir.mutate(a) }} />
-      <div className="mt-4"><Boton variante="secundario" cargando={subir.isPending} onClick={() => input.current?.click()}><ImagePlus className="size-5" aria-hidden />Agregar fotos</Boton></div>
-      {error && <div className="mt-3"><Alerta>{error.message}</Alerta></div>}
-    </>
   )
 }
 
@@ -250,7 +214,7 @@ export function FichaPropiedad() {
       )}
 
       {EDITABLE.includes(f.estatus) && <Seccion n={1} titulo="Valoración"><Valoracion f={f} onListo={refrescar} /></Seccion>}
-      <Seccion n={EDITABLE.includes(f.estatus) ? 2 : 1} titulo="Fotografías"><Fotos f={f} onListo={refrescar} /></Seccion>
+      <Seccion n={EDITABLE.includes(f.estatus) ? 2 : 1} titulo="Fotografías"><GaleriaFotos fotos={f.fotos} rutaBase={`/asesor/propiedades/${f.id}/fotos`} onListo={refrescar} /></Seccion>
       {EDITABLE.includes(f.estatus) && <Seccion n={3} titulo="Documentos legales"><Documentos f={f} onListo={refrescar} /></Seccion>}
       {f.estatus !== 'PUBLICADA' ? <Seccion n={4} titulo="Publicación"><Publicar f={f} onListo={refrescar} /></Seccion>
         : <Seccion n={2} titulo="Editar la ficha publicada"><EditarPublicada f={f} onListo={refrescar} /></Seccion>}

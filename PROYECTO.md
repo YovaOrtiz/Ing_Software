@@ -489,6 +489,7 @@ Cada fase se entrega **funcionando de punta a punta** (base de datos, API, panta
 - [x] Agenda de visitas con calendario, reprogramación y **alerta de traslape** (con respaldo `UNIQUE` en BD)
 - [x] Confirmación y recordatorio de cita al Dueño o Cliente
 - [x] Valoración: precio/renta, condiciones, subida de fotografías y documentos
+- [x] **Fotos del dueño** (2026-11-27): el dueño las sube al registrar (paso opcional) y después desde «Mis propiedades»; el asesor las actualiza desde su ficha. Mientras no esté publicada el dueño puede agregar y quitar; ya publicada, solo el asesor. Prueba `npm run e2e:fotos`
 - [x] Revisión documental del Área Legal (visor + aprobar/rechazar con observaciones)
 - [x] Rechazo → propiedad `EN_PAUSA` y aviso al Asesor; también pausa por propiedad no habitable (renta), con motivo visible
 - [x] Publicar solo con documentos aprobados, con mensaje que explica el bloqueo
@@ -698,6 +699,7 @@ cd frontend && npm install && npm run dev          # interfaz
 | 27 | **SAGI es la inmobiliaria; Credix es una financiera dentro de SAGI** que solo interviene cuando el comprador no tiene el capital suficiente (crédito hipotecario, adaptador `CredixSofom`). Asesores, administración de rentas y comisiones son de SAGI. La interfaz ya no mezcla ambos nombres. Los nombres internos de datos (`beneficiario = CREDIX`, `porcentaje_credix`, notario `CREDIX`) se conservan por compatibilidad y significan «la inmobiliaria» | Corrección del cliente |
 | 28 | **Una ficha no se publica sin al menos una fotografía** (el catálogo es lo que ve el cliente). Regla en `bloqueosPublicacion`, con mensaje «Sube al menos una fotografía de la propiedad» | Propuesta: confirmar con SAGI |
 | 29 | **Los roles y sus permisos viven en la base de datos** (opción B): `rol`, `permiso`, `rol_permiso`. Cada ruta del backend pide un **permiso** (`@Permiso`), no un rol; el guardia lee los permisos del rol de la base (caché de 5 s) y el frontend arma menú, rutas e inicio con los permisos que devuelve `/auth/yo`. Un rol nuevo = un INSERT. Los 8 roles originales quedan como `de_sistema` y conservan exactamente su acceso (verificado en las 78 rutas). Los **permisos** siguen siendo un catálogo cerrado (19): una capacidad nueva sí requiere programar | Solicitud del equipo |
+| 30 | **El dueño sube las fotos de su propiedad; el asesor las actualiza.** El dueño puede agregar y quitar fotos mientras la propiedad esté `REGISTRADA`, `ASIGNADA`, `VALORADA` o `EN_PAUSA`; una vez `PUBLICADA` solo las cambia el asesor, porque son lo que ve el catálogo y el asesor responde por la ficha. Máximo 20 por propiedad (JPG/PNG/WEBP, 5 MB). El asesor recibe un aviso con la primera foto del dueño | Solicitud del equipo (2026-11-27); el bloqueo al publicar es **propuesta: confirmar con SAGI** |
 
 ---
 

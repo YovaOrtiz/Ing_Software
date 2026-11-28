@@ -34,6 +34,7 @@ npm run e2e:seguridad
 | Script | Qué cubre |
 |---|---|
 | `seguridad-permisos.cjs` | Enumera **todas** las rutas leyendo los `@Permiso` y prueba cada una con los 8 roles, sin sesión y con tokens falsos (basura, firma ajena, expirado, `alg: none`). Los permisos de cada rol se leen de la base (`rol_permiso`). Detecta cualquier ruta sin protección |
+| `fotos-dueno.cjs` (`npm run e2e:fotos`) | El dueño sube y quita fotos de **su** propiedad (al registrar o después) y el asesor las actualiza: archivo falso rechazado, otro cliente recibe 404, el asesor ajeno no puede, aviso al asesor con la primera foto, tope de 20 y bloqueo del dueño cuando la propiedad ya está publicada (27 comprobaciones). Usa tokens firmados con `JWT_SECRET` (no gasta el límite de login) y borra sus datos y archivos. Necesita el seed de desarrollo |
 | `roles-dinamicos.cjs` (`npm run e2e:roles`) | Crea un rol **solo en la base**, lo asigna, le agrega y quita permisos, lo desactiva y comprueba que no se borra con usuarios. Sin reiniciar el servidor (espera ~6 s entre pasos por la caché de permisos). No necesita datos previos |
 | `seguridad-aislamiento.cjs` | Un asesor, un gerente de otra plaza y un cliente sin relación intentan tocar datos ajenos (IDOR) |
 | `seguridad-http.mjs` | (contra `:3000`) cabeceras, CORS, errores sin fuga, entradas hostiles, rotación y reutilización de tokens, tiempo del login. Gasta ~11 logins/registros: corre sola |

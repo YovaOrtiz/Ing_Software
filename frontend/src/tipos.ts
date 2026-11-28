@@ -9,6 +9,7 @@ export interface MiPropiedad {
   tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; con_administracion: boolean
   precio: string | null; monto_renta: string | null; estatus: Estatus; fecha_registro: string
   asesor: { nombre: string; telefono: string } | null; historial: Cambio[]
+  fotos: { id: number; descripcion: string | null }[]; puedeEditarFotos: boolean
 }
 
 export interface AsesorPlaza { id: number; nombre: string; carga_actual: number; carga_maxima: number; saturado: boolean }

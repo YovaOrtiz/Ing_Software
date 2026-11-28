@@ -25,7 +25,8 @@
     "e2e:fase5": "node test/e2e/fase5-credito-rentas.mjs",
     "e2e:seguridad": "node test/e2e/seguridad-permisos.cjs && node test/e2e/seguridad-aislamiento.cjs",
     "rol:crear": "node dist/src/scripts/crear-rol.js",
-    "e2e:roles": "node test/e2e/roles-dinamicos.cjs"
+    "e2e:roles": "node test/e2e/roles-dinamicos.cjs",
+    "e2e:fotos": "node test/e2e/fotos-dueno.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

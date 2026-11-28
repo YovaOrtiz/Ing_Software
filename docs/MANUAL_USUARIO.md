@@ -26,12 +26,14 @@ En la pantalla de entrada toca **Registrarse**, escribe tu nombre, correo, telé
 ### Vender o rentar mi propiedad
 1. En *Inicio* elige **Vender o rentar mi propiedad**. Es un asistente de varios pasos, con un tema por paso.
 2. **Tu avance se guarda solo.** Si lo dejas a medias, al volver continúas donde te quedaste (y te recordamos pasadas 24 horas).
-3. Al terminar, tu solicitud llega al Gerente de tu ciudad, que te asigna un asesor. Recibirás un aviso con su nombre y teléfono.
-4. En **Mis propiedades** ves cómo va cada caso en una línea de tiempo: *Recibida → Con asesor → Valorada → Publicada → Negociación → Concluida*, y el historial de cambios.
-5. Tu asesor te contactará, hará una visita de valoración (la agenda la Secretaria; te llega un aviso y un recordatorio), y reunirá fotos y documentos. El Área Legal revisa los documentos.
-6. Si una propiedad queda **En pausa**, verás el motivo (por ejemplo, un documento rechazado) y qué hacer.
-7. Cuando llegue una oferta, te avisamos. **Tu asesor te la presenta y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
-8. Al cerrar la operación ante el notario, recibes la confirmación.
+3. **Fotos (opcional):** en el penúltimo paso puedes subir fotos de tu propiedad (JPG, PNG o WEBP, hasta 5 MB cada una y hasta 20). Se envían junto con tu solicitud. Las fotos que elijas aquí no se guardan en el avance automático: si dejas el registro a medias y vuelves, tendrás que elegirlas de nuevo.
+4. Al terminar, tu solicitud llega al Gerente de tu ciudad, que te asigna un asesor. Recibirás un aviso con su nombre y teléfono.
+5. En **Mis propiedades** ves cómo va cada caso en una línea de tiempo: *Recibida → Con asesor → Valorada → Publicada → Negociación → Concluida*, y el historial de cambios.
+6. **Fotos de tu propiedad:** en cada tarjeta de **Mis propiedades** está la sección *Fotografías*. Mientras el caso no esté publicado puedes **agregar o quitar fotos** cuando quieras; tu asesor recibe un aviso con tu primera foto. Cuando la propiedad ya está **publicada**, las fotos las cambia tu asesor: pídeselo a él.
+7. Tu asesor te contactará, hará una visita de valoración (la agenda la Secretaria; te llega un aviso y un recordatorio), y reunirá fotos y documentos. El Área Legal revisa los documentos.
+8. Si una propiedad queda **En pausa**, verás el motivo (por ejemplo, un documento rechazado) y qué hacer.
+9. Cuando llegue una oferta, te avisamos. **Tu asesor te la presenta y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
+10. Al cerrar la operación ante el notario, recibes la confirmación.
 
 ### Buscar una propiedad
 1. Toca **Buscar** en el menú.
@@ -66,7 +68,7 @@ Lista las propiedades que te asignaron, con los datos del dueño. Si no puedes a
 
 Cada caso tiene **Valorar y publicar**, con cuatro secciones:
 1. **Valoración:** precio (o renta mensual), descripción y condiciones.
-2. **Fotografías:** sube JPG, PNG o WEBP (hasta 5 MB cada una; hasta 20 por propiedad).
+2. **Fotografías:** sube JPG, PNG o WEBP (hasta 5 MB cada una; hasta 20 por propiedad). Aquí ves también las que subió el dueño y puedes quitarlas o agregar otras, incluso con la propiedad ya publicada (el dueño solo puede cambiarlas antes de la publicación).
 3. **Documentos legales:** escritura, predial al corriente y certificado de libertad de gravamen (PDF, JPG o PNG, hasta 10 MB). El Área Legal los revisa; si rechaza uno verás su observación y subes una versión corregida.
 4. **Publicación:** la pantalla te dice, en lenguaje claro, qué falta. Solo se publica con todos los documentos **aprobados**.
 

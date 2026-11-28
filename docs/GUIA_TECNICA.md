@@ -58,6 +58,7 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | Unitarias (reglas de dominio) | `cd backend && npm test` | No necesitan base de datos |
 | Lint y tipos | `npx eslint src` · `npx tsc --noEmit` · frontend: `npm run lint` · `npx tsc -b` | También corren en el CI |
 | De punta a punta por fase | `npm run e2e:fase2` … `e2e:fase5` | Necesitan backend y base corriendo; **crean datos de prueba** |
+| Fotos del dueño y del asesor | `npm run e2e:fotos` | 27 comprobaciones; borra sus datos y archivos |
 | Seguridad | `npm run e2e:seguridad` | Ver `backend/test/e2e/README.md` |
 
 ### Límites que afectan a las pruebas

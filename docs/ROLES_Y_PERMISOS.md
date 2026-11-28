@@ -28,7 +28,7 @@ Reglas que garantiza la base:
 
 | Permiso | Qué abre |
 |---|---|
-| `propiedades.registrar` | Registrar su propiedad, borrador y seguimiento |
+| `propiedades.registrar` | Registrar su propiedad, borrador y seguimiento; subir y quitar las fotos de **su** propiedad mientras no esté publicada |
 | `catalogo.consultar` | Buscar en el catálogo, ver fichas, búsquedas con alerta, «Mi actividad» |
 | `contacto.solicitar` | Pedir que un asesor lo contacte |
 | `ofertas.presentar` | Presentar ofertas y responder contraofertas |
@@ -145,4 +145,4 @@ SELECT u.correo, r.codigo FROM usuario u JOIN rol r ON r.id=u.rol_id ORDER BY r.
 | Prueba | Qué demuestra |
 |---|---|
 | `npm run e2e:roles` | Crea un rol en la base, lo asigna, le agrega y le quita permisos, lo desactiva y confirma que no se puede borrar con usuarios. Todo sin reiniciar. |
-| `npm run e2e:seguridad` | 78 rutas × 8 roles × tokens falsos (949 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |
+| `npm run e2e:seguridad` | 80 rutas × 8 roles × tokens falsos (975 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |

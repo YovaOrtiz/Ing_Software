@@ -96,7 +96,7 @@ reglas.ts    →  funciones puras (sin base de datos) con las reglas del negocio
 | Carpeta | Qué hace | Rutas |
 |---|---|---|
 | `autenticacion` | Registro, entrada, renovación de sesión, salida, cambio de contraseña | 6 |
-| `propiedades` | Registro de la propiedad por el dueño, borrador, seguimiento | 9 |
+| `propiedades` | Registro de la propiedad por el dueño, borrador, seguimiento, fotos del dueño (subir y quitar mientras no esté publicada) | 11 |
 | `valoracion` | Valoración, fotos, documentos, revisión legal, pausa, publicación y edición | 15 |
 | `agenda` | Visitas de valoración sin traslapes | 8 |
 | `catalogo` | Búsqueda con filtros, ficha pública, alertas de búsqueda | 7 |
@@ -109,7 +109,7 @@ reglas.ts    →  funciones puras (sin base de datos) con las reglas del negocio
 | `servicios` | Avisos (notificaciones) y bitácora de estatus | 3 |
 | `salud` | Comprobación de que el servidor vive (`/api/salud`) | 1 |
 
-Son **78 rutas** en total, todas bajo `/api`.
+Son **80 rutas** en total, todas bajo `/api`.
 
 ### 3.2 Qué pasa con cada petición
 
@@ -245,7 +245,7 @@ Variables obligatorias del backend: `DATABASE_URL`, `JWT_SECRET`, `APP_URL`. Sin
 |---|---|---|
 | Reglas de negocio | 102 pruebas unitarias (`npm test`) | 102 / 102 |
 | Flujos completos contra la API real | Scripts `e2e:fase2…5` en `backend/test/e2e/` | Ver `backend/test/e2e/README.md` |
-| Permisos | Todas las rutas × 8 roles × tokens falsos (949 comprobaciones) | 0 fallos |
+| Permisos | Todas las rutas × 8 roles × tokens falsos (975 comprobaciones) | 0 fallos |
 | Roles en la base | Crear, cambiar y desactivar un rol solo con SQL (`npm run e2e:roles`) | 10 / 10 |
 | Aislamiento entre usuarios | 29 casos de acceso a datos ajenos | 0 fallos |
 | Accesibilidad | axe-core WCAG 2.1 AA en Chrome real | 0 hallazgos en lo auditado |
