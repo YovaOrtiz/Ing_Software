@@ -2,7 +2,7 @@ import { Insignia } from './ui'
 import { TEXTO_PAGO, dinero, fechaCorta, periodoTexto } from '../estatus'
 import type { PagoRenta } from '../tipos'
 
-export const tonoPago = (e: PagoRenta['estatus']) => (e === 'PAGADO' ? 'exito' : e === 'ATRASADO' ? 'error' : 'neutro')
+const tonoPago = (e: PagoRenta['estatus']) => (e === 'PAGADO' ? 'exito' : e === 'ATRASADO' ? 'error' : 'neutro')
 
 /** Calendario de cobros mensuales de una renta con administración (solo lectura; el registro lo hace Admin. de Propiedades). */
 export function Cobros({ pagos }: { pagos: PagoRenta[] }) {

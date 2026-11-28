@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { CircleCheck } from 'lucide-react'
 import { api, fijarToken } from '../api'
-import { useAuth } from '../auth'
+import { useAuth } from '../useAuth'
 import { Alerta, Boton, Campo, Tarjeta } from '../componentes/ui'
 
 export function Cuenta() {

@@ -1,30 +1,39 @@
+import { lazy, type ComponentType } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { useAuth } from './auth'
+import { useAuth } from './useAuth'
 import { Layout } from './componentes/Layout'
 import { Cargando } from './componentes/ui'
-import { Agenda } from './pantallas/Agenda'
-import { Legal } from './pantallas/Legal'
-import { FichaPropiedad } from './pantallas/Valoracion'
-import { Actividad } from './pantallas/Actividad'
-import { Catalogo } from './pantallas/Catalogo'
-import { FichaCatalogoPantalla } from './pantallas/FichaCatalogo'
-import { Interesados } from './pantallas/Interesados'
-import { SolicitudesGerente } from './pantallas/SolicitudesGerente'
-import { Reportes } from './pantallas/Reportes'
-import { Cuenta } from './pantallas/Cuenta'
-import { Contratos } from './pantallas/Contratos'
-import { Comisiones } from './pantallas/Comisiones'
-import { Ofertas } from './pantallas/Ofertas'
-import { Operacion } from './pantallas/Operacion'
-import { Avisos } from './pantallas/Avisos'
-import { Casos } from './pantallas/Casos'
+// Lo primero que se ve (entrar y el panel inicial) va en el paquete principal; el resto de las
+// pantallas se descarga al abrirlas, para que la primera carga sea ligera en el celular.
 import { Entrar, Registrarse } from './pantallas/Acceso'
-import { Gerente } from './pantallas/Gerente'
-import { GerenteAsesor } from './pantallas/GerenteAsesor'
-import { GerentePropiedad } from './pantallas/GerentePropiedad'
-import { MisPropiedades } from './pantallas/MisPropiedades'
-import { NuevaPropiedad } from './pantallas/NuevaPropiedad'
 import { Panel } from './pantallas/Panel'
+
+/** React.lazy con exportaciones con nombre: `perezosa(() => import('./x'), 'X')`. */
+function perezosa<M extends Record<string, unknown>>(cargar: () => Promise<M>, nombre: keyof M) {
+  return lazy(() => cargar().then((m) => ({ default: m[nombre] as ComponentType })))
+}
+
+const Agenda = perezosa(() => import('./pantallas/Agenda'), 'Agenda')
+const Legal = perezosa(() => import('./pantallas/Legal'), 'Legal')
+const FichaPropiedad = perezosa(() => import('./pantallas/Valoracion'), 'FichaPropiedad')
+const Actividad = perezosa(() => import('./pantallas/Actividad'), 'Actividad')
+const Catalogo = perezosa(() => import('./pantallas/Catalogo'), 'Catalogo')
+const FichaCatalogoPantalla = perezosa(() => import('./pantallas/FichaCatalogo'), 'FichaCatalogoPantalla')
+const Interesados = perezosa(() => import('./pantallas/Interesados'), 'Interesados')
+const SolicitudesGerente = perezosa(() => import('./pantallas/SolicitudesGerente'), 'SolicitudesGerente')
+const Reportes = perezosa(() => import('./pantallas/Reportes'), 'Reportes')
+const Cuenta = perezosa(() => import('./pantallas/Cuenta'), 'Cuenta')
+const Contratos = perezosa(() => import('./pantallas/Contratos'), 'Contratos')
+const Comisiones = perezosa(() => import('./pantallas/Comisiones'), 'Comisiones')
+const Ofertas = perezosa(() => import('./pantallas/Ofertas'), 'Ofertas')
+const Operacion = perezosa(() => import('./pantallas/Operacion'), 'Operacion')
+const Avisos = perezosa(() => import('./pantallas/Avisos'), 'Avisos')
+const Casos = perezosa(() => import('./pantallas/Casos'), 'Casos')
+const Gerente = perezosa(() => import('./pantallas/Gerente'), 'Gerente')
+const GerenteAsesor = perezosa(() => import('./pantallas/GerenteAsesor'), 'GerenteAsesor')
+const GerentePropiedad = perezosa(() => import('./pantallas/GerentePropiedad'), 'GerentePropiedad')
+const MisPropiedades = perezosa(() => import('./pantallas/MisPropiedades'), 'MisPropiedades')
+const NuevaPropiedad = perezosa(() => import('./pantallas/NuevaPropiedad'), 'NuevaPropiedad')
 
 function Protegida() {
   const { usuario, cargando } = useAuth()

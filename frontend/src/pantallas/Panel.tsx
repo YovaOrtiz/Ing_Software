@@ -1,6 +1,6 @@
 import { Building2, CalendarDays, ClipboardCheck, FileCheck2, HandCoins, Home, Search, UserCheck, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth'
+import { useAuth } from '../useAuth'
 import { Tarjeta } from '../componentes/ui'
 
 interface Opcion { icono: LucideIcon; titulo: string; texto: string; a: string; permiso: string; ocultaSi?: string }

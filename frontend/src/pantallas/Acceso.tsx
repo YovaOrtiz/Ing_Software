@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../auth'
+import { useAuth } from '../useAuth'
 import { Alerta, Boton, Campo, Logo, Tarjeta } from '../componentes/ui'
 
 const correo = z.string().trim().min(1, 'Escribe tu correo.').pipe(z.email('Escribe un correo válido, por ejemplo nombre@correo.com.'))

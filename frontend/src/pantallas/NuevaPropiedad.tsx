@@ -43,28 +43,29 @@ function validar(paso: number, f: Form): Record<string, string> {
   return e
 }
 
+type Borrador = { f: Form; paso: number }
+
+/** Carga el borrador guardado y solo entonces monta el asistente, que arranca ya con esos datos. */
 export function NuevaPropiedad() {
+  const borrador = useQuery({ queryKey: ['borrador'], queryFn: () => api<{ datos: Borrador } | null>('/propiedades/borrador'), staleTime: 0, gcTime: 0 })
+  if (borrador.isLoading) return <Cargando />
+  // Si falla la consulta se empieza en blanco, igual que antes.
+  const d = borrador.data?.datos
+  return <Asistente inicial={d?.f ? d : undefined} />
+}
+
+function Asistente({ inicial }: { inicial?: Borrador }) {
   const qc = useQueryClient()
-  const [paso, setPaso] = useState(1)
-  const [f, setF] = useState<Form>(VACIO)
+  const [paso, setPaso] = useState(() => (inicial ? Math.min(inicial.paso || 1, TOTAL) : 1))
+  const [f, setF] = useState<Form>(() => (inicial ? { ...VACIO, ...inicial.f } : VACIO))
   const [errores, setErrores] = useState<Record<string, string>>({})
-  const [retomado, setRetomado] = useState(false)
+  const retomado = !!inicial
   const [guardadoOk, setGuardadoOk] = useState(false)
-  const listo = useRef(false)
   const [fotos, setFotos] = useState<File[]>([])
   const [avisoFotos, setAvisoFotos] = useState('')
   const inputFotos = useRef<HTMLInputElement>(null)
   const vistas = useMemo(() => fotos.map((a) => URL.createObjectURL(a)), [fotos])
   useEffect(() => () => vistas.forEach((u) => URL.revokeObjectURL(u)), [vistas])
-
-  const borrador = useQuery({ queryKey: ['borrador'], queryFn: () => api<{ datos: { f: Form; paso: number } } | null>('/propiedades/borrador'), staleTime: 0, gcTime: 0 })
-  useEffect(() => {
-    if (borrador.isSuccess && !listo.current) {
-      listo.current = true
-      const d = borrador.data?.datos
-      if (d?.f) { setF({ ...VACIO, ...d.f }); setPaso(Math.min(d.paso || 1, TOTAL)); setRetomado(true) }
-    }
-  }, [borrador.isSuccess, borrador.data])
 
   const guardar = (nf: Form, np: number) => api('/propiedades/borrador', { method: 'PUT', body: JSON.stringify({ datos: { f: nf, paso: np } }) }).then(() => setGuardadoOk(true)).catch(() => {})
 
@@ -100,8 +101,6 @@ export function NuevaPropiedad() {
     guardar(f, paso + 1); setPaso(paso + 1); window.scrollTo({ top: 0 })
   }
   const atras = () => { setPaso(paso - 1); window.scrollTo({ top: 0 }) }
-
-  if (borrador.isLoading) return <Cargando />
 
   if (enviar.isSuccess) return (
     <Tarjeta className="mx-auto max-w-xl text-center">

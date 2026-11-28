@@ -1,10 +1,11 @@
+import { Suspense } from 'react'
 import { Bell, CalendarDays, FileText, HandCoins, House, LogOut, Search, UserRound, Users, ClipboardCheck, BarChart3, Building2, Wallet, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { NavLink, Outlet } from 'react-router-dom'
 import { api } from '../api'
-import { useAuth } from '../auth'
+import { useAuth } from '../useAuth'
 import type { Notificacion } from '../tipos'
-import { Logo } from './ui'
+import { Cargando, Logo } from './ui'
 
 type Enlace = { a: string; texto: string; icono: LucideIcon; permiso?: string }
 const INICIO: Enlace = { a: '/', texto: 'Inicio', icono: House }
@@ -84,7 +85,7 @@ export function Layout() {
             </nav>
           </div>
         </header>
-        <main className="mx-auto max-w-5xl px-4 py-8 pb-20 lg:px-10 lg:py-10"><Outlet /></main>
+        <main className="mx-auto max-w-5xl px-4 py-8 pb-20 lg:px-10 lg:py-10"><Suspense fallback={<Cargando />}><Outlet /></Suspense></main>
       </div>
     </div>
   )

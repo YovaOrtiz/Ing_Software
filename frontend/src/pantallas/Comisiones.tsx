@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
-import { useAuth } from '../auth'
+import { useAuth } from '../useAuth'
 import { Alerta, Boton, Campo, Cargando, Tarjeta } from '../componentes/ui'
 import { fecha } from '../estatus'
 import type { PanelComisiones } from '../tipos'
