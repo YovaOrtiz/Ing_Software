@@ -43,6 +43,11 @@ const hoy = new Date().toISOString().slice(0, 10);
 
 const dueno = await login('cliente');
 const gerente = await login('gerente.culiacan');
+// CU-03/04: el Gerente de Plaza confirma al asesor antes de que este vea la oferta.
+async function confirmarGerente(propiedadId) {
+  const pend = ((await api(gerente, 'GET', '/gerente/solicitudes')).j.solicitudes ?? []).filter((s) => s.propiedad.id === propiedadId);
+  for (const s of pend) await api(gerente, 'POST', `/gerente/solicitudes/${s.id}/confirmar`, {});
+}
 const asesor = await login('asesor1');
 const legal = await login('legal');
 const comercial = await login('comercial');
@@ -76,6 +81,7 @@ for (let i = 0; i < 10; i++) {
   const V = await crearPublicada('VENTA');
   const o1 = (await api(b1, 'POST', '/ofertas', form({ propiedadId: V, monto: 1300000 }))).j.id;
   const o2 = (await api(b2, 'POST', '/ofertas', form({ propiedadId: V, monto: 1400000 }))).j.id;
+  await confirmarGerente(V);
   await api(asesor, 'POST', `/asesor/ofertas/${o1}/decision`, { decision: 'CONTRAOFERTA', monto_contraoferta: 1350000 });
   const [x, y] = await Promise.all([
     api(asesor, 'POST', `/asesor/ofertas/${o2}/decision`, { decision: 'ACEPTAR' }),

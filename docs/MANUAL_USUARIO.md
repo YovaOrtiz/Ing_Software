@@ -32,7 +32,7 @@ En la pantalla de entrada toca **Registrarse**, escribe tu nombre, correo, telé
 6. **Fotos de tu propiedad:** en cada tarjeta de **Mis propiedades** está la sección *Fotografías*. Mientras el caso no esté publicado puedes **agregar o quitar fotos** cuando quieras; tu asesor recibe un aviso con tu primera foto. Cuando la propiedad ya está **publicada**, las fotos las cambia tu asesor: pídeselo a él.
 7. Tu asesor te contactará, hará una visita de valoración (la agenda la Secretaria; te llega un aviso y un recordatorio), y reunirá fotos y documentos. El Área Legal revisa los documentos.
 8. Si una propiedad queda **En pausa**, verás el motivo (por ejemplo, un documento rechazado) y qué hacer.
-9. Cuando llegue una oferta, te avisamos. **Tu asesor te la presenta y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
+9. Cuando llegue una oferta, **tu asesor te la presenta** (SAGI es intermediario: no recibes un aviso directo del cliente) **y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
 10. Al cerrar la operación ante el notario, recibes la confirmación.
 
 ### Buscar una propiedad
@@ -49,13 +49,14 @@ En la ficha toca **Contactar al asesor** (puedes dejarle un mensaje). Solo puede
 ### Hacer una oferta o solicitar una renta
 1. En la ficha toca **Hacer una oferta** (compra) o **Solicitar la renta**.
 2. Escribe tu monto. En una **renta** también debes subir tu **identificación, comprobante de ingresos y referencia** (el aval es opcional). El botón de enviar te dice qué falta. En una compra los documentos son opcionales. Se aceptan PDF, JPG o PNG de hasta 10 MB.
-3. En **Mi actividad → Mis ofertas** ves el estado:
+3. Si aún no tenías un asesor confirmado para esa propiedad, tu oferta pasa primero por el **Gerente de Plaza**, que te asigna uno; te avisamos con su nombre y teléfono, y él se la presenta al dueño.
+4. En **Mi actividad → Mis ofertas** ves el estado:
    - **Esperando respuesta del dueño.**
    - **El dueño te hizo una contraoferta:** puedes **Aceptar contraoferta**, **Mejorar mi oferta** (con un nuevo monto) o **Desistir**. Esto se puede repetir.
    - **Oferta aceptada:** tu asesor te guía en la formalización.
    - **No fue aceptada:** la propiedad sigue disponible y puedes ofertar de nuevo.
-4. Si ya aceptada la oferta decides no seguir, toca **Desistir** (antes de que se firme): la propiedad vuelve al catálogo.
-5. Tus documentos los ven solo tu asesor y su gerente; **el dueño de la propiedad no los ve**.
+5. Si ya aceptada la oferta decides no seguir, toca **Desistir** (antes de que se firme): la propiedad vuelve al catálogo.
+6. Tus documentos los ven solo tu asesor y su gerente; **el dueño de la propiedad no los ve**.
 
 ---
 
@@ -107,6 +108,8 @@ Solo ves solicitudes y asesores de **tu** plaza.
 
 ### Solicitudes
 Clientes que pidieron contacto por una propiedad de tu plaza. **Tú confirmas qué asesor los atiende** (el asesor de la propiedad u otro de tu plaza); hasta que confirmas, el asesor no se entera. Verás el mensaje del cliente y el semáforo de antigüedad.
+
+Aquí también llegan los clientes que **presentaron una oferta** sin haber pedido contacto antes (recibes el aviso *Nueva oferta por asignar* y el mensaje dice el monto). Hasta que confirmas, el asesor no ve la oferta. Al confirmar, el asesor de la propiedad recibe la oferta para presentársela al dueño. En estos casos **no se puede cambiar de asesor**: la negociación la lleva siempre el asesor de la propiedad.
 
 ---
 

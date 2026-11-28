@@ -52,6 +52,11 @@ function sumarMeses(f, k) {
 
 const dueno = await login('cliente');
 const gerente = await login('gerente.culiacan');
+// CU-03/04: el Gerente de Plaza confirma al asesor antes de que este vea la oferta.
+async function confirmarGerente(propiedadId) {
+  const pend = ((await api(gerente, 'GET', '/gerente/solicitudes')).j.solicitudes ?? []).filter((s) => s.propiedad.id === propiedadId);
+  for (const s of pend) await api(gerente, 'POST', `/gerente/solicitudes/${s.id}/confirmar`, {});
+}
 const asesor = await login('asesor1');
 const legal = await login('legal');
 const admin = await login('admin.propiedades');
@@ -78,6 +83,7 @@ async function operacion(tipo, comprador, monto, opciones = {}, cuerpoOp = { not
   const P = await crearPublicada(tipo, opciones);
   const docs = tipo === 'RENTA' ? { IDENTIFICACION: PDF(), COMPROBANTE_INGRESOS: PDF(), REFERENCIA: PDF() } : {};
   const o = (await api(comprador, 'POST', '/ofertas', form({ propiedadId: P, monto }, docs))).j.id;
+  await confirmarGerente(P);
   await api(asesor, 'POST', `/asesor/ofertas/${o}/decision`, { decision: 'ACEPTAR' });
   const r = await api(asesor, 'POST', `/asesor/ofertas/${o}/operacion`, cuerpoOp);
   if (r.s !== 201) throw new Error(`no se pudo iniciar la operación: ${JSON.stringify(r.j)}`);

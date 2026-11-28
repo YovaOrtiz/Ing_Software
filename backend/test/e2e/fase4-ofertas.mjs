@@ -65,6 +65,12 @@ async function crearPublicada(tipo) {
   if (r.s !== 200) throw new Error(`no se pudo publicar ${tipo}: ${JSON.stringify(r.j)}`);
   return id;
 }
+// CU-03/04: el Gerente de Plaza confirma al asesor antes de que este vea la oferta.
+async function confirmarGerente(propiedadId) {
+  const pend = ((await api(gerente, 'GET', '/gerente/solicitudes')).j.solicitudes ?? []).filter((s) => s.propiedad.id === propiedadId);
+  for (const s of pend) await api(gerente, 'POST', `/gerente/solicitudes/${s.id}/confirmar`, {});
+  return pend.length;
+}
 const ofertasAsesor = async () => (await api(asesor, 'GET', '/asesor/ofertas')).j;
 const buscarOferta = (lista, id) => lista.flatMap((g) => g.ofertas.map((o) => ({ ...o, prop: g.propiedad }))).find((o) => o.id === id);
 
@@ -77,6 +83,9 @@ const b4 = await registrar('Inquilina');
 console.log('— Venta —');
 const V = await crearPublicada('VENTA');
 ok(V > 0, `Propiedad en venta publicada (${V})`);
+// Los avisos se guardan con precisión de segundos y la lista trae solo los 50 últimos: se filtra por fecha.
+const t0 = new Date(Date.now() - 1000);
+const desde = (lista, t) => lista.filter((n) => new Date(n.fecha) >= t);
 
 let r = await api(b1, 'POST', '/ofertas', form({ propiedadId: V, monto: 1300000 }));
 ok(r.s === 201, `Cliente presenta oferta de compra sin documentos (${r.s})`);
@@ -94,6 +103,24 @@ r = await api(b1, 'POST', '/ofertas', form({ propiedadId: V, monto: -5 }));
 ok(r.s === 400, `Monto negativo se rechaza (${r.s})`);
 r = await api(b1, 'POST', '/ofertas', form({ propiedadId: V, monto: 100, extra: 'x' }));
 ok(r.s === 400 || r.s === 409, `Campos desconocidos no se aceptan (${r.s})`);
+
+// Intermediación (CU-03/04): la oferta pasa primero por el Gerente de Plaza
+ok(!(await ofertasAsesor()).some((g) => g.propiedad.id === V), 'Antes de que el Gerente confirme, el asesor no ve las ofertas');
+r = await api(asesor, 'POST', `/asesor/ofertas/${o1}/decision`, { decision: 'RECHAZAR' });
+ok(r.s === 404, `El asesor no decide sobre una oferta sin confirmar (${r.s})`);
+ok(desde(await avisos(dueno, 'Recibiste una oferta'), t0).length === 0, 'Al dueño no se le avisa directo: se la presenta su asesor (RF-18)');
+ok(desde(await avisos(gerente, 'Nueva oferta por asignar'), t0).length === 2, 'El Gerente recibe un aviso por cada oferta');
+{
+  const sol = ((await api(gerente, 'GET', '/gerente/solicitudes')).j.solicitudes ?? []).find((s) => s.propiedad.id === V);
+  const otro = ((await api(gerente, 'GET', '/gerente/solicitudes')).j.asesores ?? []).find((a) => a.id !== 1);
+  if (otro) {
+    r = await api(gerente, 'POST', `/gerente/solicitudes/${sol.id}/confirmar`, { asesorId: otro.id });
+    ok(r.s === 400, `Con una oferta, el Gerente no cambia al asesor de la propiedad (${r.s})`);
+  }
+}
+ok(desde(await avisos(asesor, 'Nueva oferta'), t0).length === 0, 'El asesor no recibe aviso de la oferta antes de la confirmación');
+ok((await confirmarGerente(V)) === 2, 'El Gerente confirma las 2 solicitudes que generaron las ofertas');
+ok(desde(await avisos(asesor, 'Nueva oferta'), t0).length === 2, 'Tras confirmar, el asesor recibe un aviso por oferta');
 
 let lista = await ofertasAsesor();
 const grupo = lista.find((g) => g.propiedad.id === V);
@@ -261,6 +288,7 @@ ok(r.s === 400 && /ingresos/.test(JSON.stringify(r.j)) && !/Referencia/.test(JSO
 r = await api(b4, 'POST', '/ofertas', form({ propiedadId: R, monto: 9000 }, { IDENTIFICACION: PDF(), COMPROBANTE_INGRESOS: PDF(), REFERENCIA: PDF(), AVAL: PDF() }));
 ok(r.s === 201, `Con los documentos requeridos se envía la solicitud de renta (${r.s})`);
 const oR = r.j.id;
+await confirmarGerente(R);
 r = await api(asesor, 'POST', `/asesor/ofertas/${oR}/decision`, { decision: 'ACEPTAR' });
 ok(r.s === 200, `Se acepta la solicitud de renta (${r.s})`);
 r = await api(asesor, 'POST', `/asesor/ofertas/${oR}/operacion`, { notarioId: 2 });
@@ -301,6 +329,7 @@ ok(r.s === 404 || r.s === 409, `Una oferta cancelada ya no admite decisiones (${
 // Deja una oferta pendiente para probar el recordatorio de 48 h (ext. 10a) desde la base
 r = await api(b3, 'POST', '/ofertas', form({ propiedadId: R, monto: 8000 }, { IDENTIFICACION: PDF(), COMPROBANTE_INGRESOS: PDF(), REFERENCIA: PDF() }));
 ok(r.s === 201, `Deja una oferta pendiente para el recordatorio (${r.s})`);
+await confirmarGerente(R);
 
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nTodo en orden');
 console.log(JSON.stringify({ V, R, o1, o2, OP }));

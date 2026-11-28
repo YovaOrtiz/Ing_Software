@@ -362,7 +362,7 @@ El script base queda intacto. Lo que el diseño no cubría se agrega en `db/migr
 | DI-06 | `publicarPropiedad` | Asesor | Solo con documentos aprobados → `PUBLICADA` |
 | DI-07 | `buscarPropiedades` | Cliente | Consulta con filtros combinados |
 | DI-08 | `solicitarContacto` | Cliente | Crea SolicitudContacto y avisa al Gerente; tras su confirmación o reasignación se avisa al Asesor |
-| DI-09 | `presentarOferta` | Cliente | Crea Oferta `PENDIENTE`; en renta se bloquea si faltan documentos |
+| DI-09 | `presentarOferta` | Cliente | Crea Oferta `PENDIENTE`; en renta se bloquea si faltan documentos. Si el Gerente aún no confirmó al asesor para ese cliente, crea la SolicitudContacto y avisa al Gerente; el Asesor la ve tras la confirmación. No se avisa al Dueño: el Asesor se la transmite (RF-18) |
 | DI-10 | `registrarDecision` | Asesor (por el Dueño) | `ACEPTADA` (propiedad a `EN_NEGOCIACION`), `RECHAZADA` o `CONTRAOFERTA`; se notifica la respuesta al Cliente |
 | DI-11 | `formalizarOperacion` | Asesor | Crea Operación, 2 Comisiones, PagoRenta si hay administración; propiedad `VENDIDA`/`RENTADA` |
 | DI-12 | `iniciarSolicitudCredito` | Asesor | Crea SolicitudCredito vía adaptador y registra folio externo |

@@ -8,6 +8,12 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { estadoSolicitud, horasDesde, semaforo } from '../reglas';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
+const dinero = (n: number) =>
+  new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+    maximumFractionDigits: 0,
+  }).format(n);
 
 const NO_ENCONTRADA = 'No encontramos esa solicitud.';
 
@@ -231,8 +237,23 @@ export class ContactoService {
       if (s.confirmada_por_gerente)
         throw new ConflictException('Esta solicitud ya fue confirmada.');
 
+      // Ofertas del cliente por esta propiedad que esperaban la confirmación del Gerente.
+      const ofertas = await tx.oferta.findMany({
+        where: {
+          cliente_id: s.cliente_id,
+          propiedad_id: s.propiedad_id,
+          activa: 1,
+        },
+        select: { monto: true, tipo: true },
+      });
+
       let destino = s.asesor_id;
       if (asesorId && asesorId !== s.asesor_id) {
+        // La negociación la lleva siempre el asesor de la propiedad (decisión del equipo).
+        if (ofertas.length)
+          throw new BadRequestException(
+            'Este cliente ya presentó una oferta: la atiende el asesor de la propiedad. Confírmalo sin cambiar de asesor.',
+          );
         const nuevo = await tx.asesor.findUnique({ where: { id: asesorId } });
         if (!nuevo || nuevo.plaza_id !== s.propiedad.plaza_id)
           throw new BadRequestException('Elige un asesor de tu plaza.');
@@ -261,6 +282,14 @@ export class ContactoService {
         'SISTEMA',
         tx,
       );
+      for (const o of ofertas)
+        await this.notif.enviar(
+          [a.usuario_id],
+          'Nueva oferta',
+          `${s.cliente.nombre} presentó una ${o.tipo === 'VENTA' ? 'oferta de compra' : 'solicitud de renta'} por ${dinero(Number(o.monto))} para la propiedad en ${lugar}. Transmítela al dueño.`,
+          'SISTEMA',
+          tx,
+        );
       await this.notif.enviar(
         [s.cliente.usuario_id],
         'Un asesor te va a contactar',
