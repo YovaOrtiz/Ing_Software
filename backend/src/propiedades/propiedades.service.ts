@@ -14,7 +14,9 @@ import {
   ESTATUS_ASIGNABLES,
   ESTATUS_FOTOS_DUENO,
   MAX_FOTOS,
+  NOMBRE_DOCUMENTO,
   estatusTrasAsignar,
+  textoMotivoReasignacion,
   horasDesde,
   puedeRecibirCaso,
   semaforo,
@@ -267,6 +269,11 @@ export class PropiedadesService {
         include: {
           cliente: { select: { nombre: true } },
           asesor: { select: { id: true, nombre: true } },
+          cambio_estatus: {
+            orderBy: { fecha: 'desc' },
+            take: 1,
+            select: { fecha: true },
+          },
         },
       }),
       this.prisma.asesor.findMany({
@@ -274,7 +281,7 @@ export class PropiedadesService {
         orderBy: { nombre: 'asc' },
       }),
     ]);
-    const mapa = ({ cliente, ...p }: (typeof props)[number]) => ({
+    const mapa = ({ cliente, cambio_estatus, ...p }: (typeof props)[number]) => ({
       id: p.id,
       direccion: p.direccion,
       colonia: p.colonia,
@@ -286,6 +293,7 @@ export class PropiedadesService {
       fecha_registro: p.fecha_registro,
       dueno: cliente.nombre,
       asesor: p.asesor,
+      actualizada: cambio_estatus[0]?.fecha ?? p.fecha_registro,
     });
     const ahora = new Date();
     return {
@@ -312,6 +320,127 @@ export class PropiedadesService {
     };
   }
 
+  // ---------- Detalle para el Gerente: la solicitud completa y el trabajo de cada asesor ----------
+  private async plazasDelGerente(usuarioId: number) {
+    const g = await this.gerente(usuarioId);
+    const plazas = await this.prisma.plaza.findMany({
+      where: { gerente_id: g.id },
+      select: { id: true },
+    });
+    return plazas.map((p) => p.id);
+  }
+
+  /** Lo mismo que ve el asesor de su caso (dueño con contacto, ficha, fotos, documentos) más el historial completo. */
+  async detallePropiedadGerente(usuarioId: number, id: number) {
+    const plazaIds = await this.plazasDelGerente(usuarioId);
+    const p = await this.prisma.propiedad.findFirst({
+      where: { id, plaza_id: { in: plazaIds } },
+      include: {
+        cliente: { select: { nombre: true, telefono: true, correo: true } },
+        asesor: {
+          select: { id: true, nombre: true, telefono: true, correo: true },
+        },
+        plaza: { select: { nombre: true } },
+        fotografia: {
+          orderBy: { id: 'asc' },
+          select: { id: true, descripcion: true },
+        },
+        documento: {
+          orderBy: { id: 'asc' },
+          select: { id: true, tipo: true, estatus: true },
+        },
+        cambio_estatus: {
+          orderBy: [{ fecha: 'asc' }, { id: 'asc' }],
+          select: {
+            id: true,
+            fecha: true,
+            estatus_anterior: true,
+            estatus_nuevo: true,
+            motivo: true,
+            motivo_interno: true,
+          },
+        },
+      },
+    });
+    if (!p) throw new NotFoundException(NO_ENCONTRADA);
+    return {
+      id: p.id,
+      plaza: p.plaza?.nombre ?? null,
+      direccion: p.direccion,
+      colonia: p.colonia,
+      ciudad: p.ciudad,
+      tipo_inmueble: p.tipo_inmueble,
+      tipo_operacion: p.tipo_operacion,
+      con_administracion: p.con_administracion,
+      estatus: p.estatus,
+      precio: p.precio == null ? null : Number(p.precio),
+      monto_renta: p.monto_renta == null ? null : Number(p.monto_renta),
+      descripcion: p.descripcion,
+      condiciones: p.condiciones,
+      fecha_registro: p.fecha_registro,
+      fecha_publicacion: p.fecha_publicacion,
+      dueno: p.cliente,
+      asesor: p.asesor,
+      fotos: p.fotografia,
+      documentos: p.documento.map((d) => ({
+        id: d.id,
+        tipo: d.tipo,
+        nombre: NOMBRE_DOCUMENTO[d.tipo] ?? d.tipo,
+        estatus: d.estatus,
+      })),
+      historial: p.cambio_estatus,
+      puedeReasignar: (ESTATUS_ASIGNABLES as readonly string[]).includes(
+        p.estatus,
+      ),
+    };
+  }
+
+  /** Los casos de un asesor de la plaza: activos y concluidos, con el contacto del dueño. */
+  async detalleAsesorGerente(usuarioId: number, asesorId: number) {
+    const plazaIds = await this.plazasDelGerente(usuarioId);
+    const a = await this.prisma.asesor.findFirst({
+      where: { id: asesorId, plaza_id: { in: plazaIds } },
+    });
+    if (!a) throw new NotFoundException('No encontramos a ese asesor.');
+    const props = await this.prisma.propiedad.findMany({
+      where: { asesor_id: a.id },
+      orderBy: { fecha_registro: 'desc' },
+      include: {
+        cliente: { select: { nombre: true, telefono: true } },
+        cambio_estatus: {
+          orderBy: { fecha: 'desc' },
+          take: 1,
+          select: { fecha: true },
+        },
+      },
+    });
+    const FINALES = ['VENDIDA', 'RENTADA', 'CANCELADA'];
+    return {
+      asesor: {
+        id: a.id,
+        nombre: a.nombre,
+        telefono: a.telefono,
+        correo: a.correo,
+        carga_actual: a.carga_actual,
+        carga_maxima: a.carga_maxima,
+        saturado: a.carga_actual >= a.carga_maxima,
+      },
+      casos: props.map(({ cliente, cambio_estatus, ...p }) => ({
+        id: p.id,
+        direccion: p.direccion,
+        colonia: p.colonia,
+        ciudad: p.ciudad,
+        tipo_inmueble: p.tipo_inmueble,
+        tipo_operacion: p.tipo_operacion,
+        estatus: p.estatus,
+        fecha_registro: p.fecha_registro,
+        actualizada: cambio_estatus[0]?.fecha ?? p.fecha_registro,
+        dueno: cliente,
+        activo: !FINALES.includes(p.estatus),
+      })),
+    };
+  }
+
   // ---------- DI-02 asignarAsesor (también reasigna, ext. 4a) ----------
   async asignar(usuarioId: number, propiedadId: number, d: AsignarAsesorDto) {
     const g = await this.gerente(usuarioId);
@@ -329,6 +458,14 @@ export class PropiedadesService {
         );
       if (p.asesor_id === d.asesorId)
         throw new ConflictException('Ese asesor ya atiende esta propiedad.');
+
+      // Cambiar de asesor exige decir por qué; asignar por primera vez, no.
+      let motivoInterno: string | undefined;
+      if (p.asesor_id) {
+        const m = textoMotivoReasignacion(d.motivo, d.detalle);
+        if (!m.ok) throw new BadRequestException(m.error);
+        motivoInterno = m.texto;
+      }
 
       const nuevo = await tx.asesor.findUnique({ where: { id: d.asesorId } });
       if (!nuevo || nuevo.plaza_id !== p.plaza_id)
@@ -363,6 +500,7 @@ export class PropiedadesService {
         estatus,
         motivo,
         tx,
+        motivoInterno,
       );
 
       await this.notif.enviar(

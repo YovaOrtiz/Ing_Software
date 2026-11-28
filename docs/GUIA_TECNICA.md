@@ -59,6 +59,8 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | Lint y tipos | `npx eslint src` · `npx tsc --noEmit` · frontend: `npm run lint` · `npx tsc -b` | También corren en el CI |
 | De punta a punta por fase | `npm run e2e:fase2` … `e2e:fase5` | Necesitan backend y base corriendo; **crean datos de prueba** |
 | Fotos del dueño y del asesor | `npm run e2e:fotos` | 27 comprobaciones; borra sus datos y archivos |
+| Detalle del Gerente de Plaza | `npm run e2e:gerente` | 21 comprobaciones (aislamiento entre plazas incluido); borra sus datos |
+| Cambio de asesor con motivo | `npm run e2e:reasignacion` | 16 comprobaciones; restaura la carga de los asesores y borra sus datos |
 | Seguridad | `npm run e2e:seguridad` | Ver `backend/test/e2e/README.md` |
 
 ### Límites que afectan a las pruebas
@@ -97,7 +99,7 @@ El servidor **no arranca** con una configuración insegura (falta `APP_URL`, sec
 - Requiere un usuario con permisos de DDL. **No es el usuario de la aplicación.**
 - Probado: una base nueva construida con el ejecutor es idéntica a la de desarrollo (mismas columnas, índices, restricciones y 32 tablas y vistas).
 
-Para añadir un cambio: crea `db/migraciones/008_descripcion.sql` (empezando con `USE sagi;`), agrégalo al `docker-compose.yml` de desarrollo, actualiza `backend/prisma/schema.prisma` y corre `npx prisma generate`.
+Para añadir un cambio: crea `db/migraciones/010_descripcion.sql` (empezando con `USE sagi;`), agrégalo al `docker-compose.yml` de desarrollo, actualiza `backend/prisma/schema.prisma` y corre `npx prisma generate`.
 
 ### Usuario de la aplicación con permisos mínimos
 ```bash

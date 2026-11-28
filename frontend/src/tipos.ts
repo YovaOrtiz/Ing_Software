@@ -16,7 +16,23 @@ export interface AsesorPlaza { id: number; nombre: string; carga_actual: number;
 export interface PropiedadPlaza {
   id: number; direccion: string; colonia: string | null; ciudad: string; tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion
   estatus: Estatus; fecha_registro: string; dueno: string; asesor: { id: number; nombre: string } | null
-  horas?: number; semaforo?: 'VERDE' | 'AMARILLO' | 'ROJO'
+  horas?: number; semaforo?: 'VERDE' | 'AMARILLO' | 'ROJO'; actualizada: string
+}
+export interface Contacto { nombre: string; telefono: string; correo: string }
+export interface DetallePropiedadGerente {
+  id: number; plaza: string | null; direccion: string; colonia: string | null; ciudad: string
+  tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; con_administracion: boolean; estatus: Estatus
+  precio: number | null; monto_renta: number | null; descripcion: string | null; condiciones: string | null
+  fecha_registro: string; fecha_publicacion: string | null
+  dueno: Contacto; asesor: (Contacto & { id: number }) | null
+  fotos: { id: number; descripcion: string | null }[]
+  documentos: { id: number; tipo: string; nombre: string; estatus: EstatusDocumento }[]
+  historial: (Cambio & { motivo_interno: string | null })[]; puedeReasignar: boolean
+}
+export interface DetalleAsesorGerente {
+  asesor: AsesorPlaza & { telefono: string; correo: string }
+  casos: { id: number; direccion: string; colonia: string | null; ciudad: string; tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion
+    estatus: Estatus; fecha_registro: string; actualizada: string; dueno: { nombre: string; telefono: string }; activo: boolean }[]
 }
 export interface PanelGerente { plazas: string[]; solicitudes: PropiedadPlaza[]; propiedades: PropiedadPlaza[]; asesores: AsesorPlaza[] }
 

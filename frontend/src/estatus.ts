@@ -40,6 +40,12 @@ export const TEXTO_INMUEBLE: Record<TipoInmueble, string> = {
 }
 export const TEXTO_OPERACION: Record<TipoOperacion, string> = { VENTA: 'En venta', RENTA: 'En renta' }
 
+/** Por qué el Gerente cambia de asesor una propiedad (información interna: no la ve el dueño). */
+export const MOTIVOS_REASIGNACION: Record<string, string> = {
+  VACACIONES: 'Vacaciones', INCAPACIDAD: 'Incapacidad', PERMISO: 'Permiso o ausencia',
+  CARGA_TRABAJO: 'Exceso de carga de trabajo', BAJA: 'Baja o salida del asesor', OTRO: 'Otro motivo',
+}
+
 export const dinero = (v: string | number | null) =>
   v == null ? null : new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(Number(v))
 

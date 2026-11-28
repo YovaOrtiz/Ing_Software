@@ -32,7 +32,7 @@ Reglas que garantiza la base:
 | `catalogo.consultar` | Buscar en el catálogo, ver fichas, búsquedas con alerta, «Mi actividad» |
 | `contacto.solicitar` | Pedir que un asesor lo contacte |
 | `ofertas.presentar` | Presentar ofertas y responder contraofertas |
-| `plaza.administrar` | Ver la plaza y asignar asesores |
+| `plaza.administrar` | Ver la plaza, abrir la solicitud completa de cada propiedad y los casos de cada asesor de su plaza, y asignar o reasignar asesores |
 | `solicitudes.confirmar` | Confirmar solicitudes de contacto de clientes |
 | `casos.atender` | Ver casos y visitas asignadas |
 | `valoracion.gestionar` | Valorar, subir fotos y documentos, pausar, publicar y editar fichas |
@@ -145,4 +145,4 @@ SELECT u.correo, r.codigo FROM usuario u JOIN rol r ON r.id=u.rol_id ORDER BY r.
 | Prueba | Qué demuestra |
 |---|---|
 | `npm run e2e:roles` | Crea un rol en la base, lo asigna, le agrega y le quita permisos, lo desactiva y confirma que no se puede borrar con usuarios. Todo sin reiniciar. |
-| `npm run e2e:seguridad` | 80 rutas × 8 roles × tokens falsos (975 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |
+| `npm run e2e:seguridad` | 82 rutas × 8 roles × tokens falsos (1001 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |

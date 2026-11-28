@@ -23,6 +23,7 @@ services:
       - ./migraciones/006_fase5.sql:/docker-entrypoint-initdb.d/07_006_fase5.sql:ro
       - ./migraciones/007_fase6.sql:/docker-entrypoint-initdb.d/08_007_fase6.sql:ro
       - ./migraciones/008_roles_permisos.sql:/docker-entrypoint-initdb.d/09_008_roles_permisos.sql:ro
+      - ./migraciones/009_motivo_reasignacion.sql:/docker-entrypoint-initdb.d/10_009_motivo_reasignacion.sql:ro
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_spanish_ci
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

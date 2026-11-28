@@ -73,4 +73,15 @@ export class AsignarAsesorDto {
   @IsOptional()
   @IsBoolean()
   forzar?: boolean;
+
+  /** Al CAMBIAR de asesor es obligatorio (vacaciones, incapacidad…); al asignar por primera vez no aplica. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  motivo?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  detalle?: string;
 }

@@ -20,6 +20,8 @@ import { Avisos } from './pantallas/Avisos'
 import { Casos } from './pantallas/Casos'
 import { Entrar, Registrarse } from './pantallas/Acceso'
 import { Gerente } from './pantallas/Gerente'
+import { GerenteAsesor } from './pantallas/GerenteAsesor'
+import { GerentePropiedad } from './pantallas/GerentePropiedad'
 import { MisPropiedades } from './pantallas/MisPropiedades'
 import { NuevaPropiedad } from './pantallas/NuevaPropiedad'
 import { Panel } from './pantallas/Panel'
@@ -57,7 +59,11 @@ export default function App() {
             <Route path="/buscar/:id" element={<FichaCatalogoPantalla />} />
             <Route path="/actividad" element={<Actividad />} />
           </Route>
-          <Route element={<ConPermiso permiso="plaza.administrar" />}><Route path="/gerente" element={<Gerente />} /></Route>
+          <Route element={<ConPermiso permiso="plaza.administrar" />}>
+            <Route path="/gerente" element={<Gerente />} />
+            <Route path="/gerente/propiedades/:id" element={<GerentePropiedad />} />
+            <Route path="/gerente/asesores/:id" element={<GerenteAsesor />} />
+          </Route>
           <Route element={<ConPermiso permiso="solicitudes.confirmar" />}><Route path="/solicitudes" element={<SolicitudesGerente />} /></Route>
           <Route element={<ConPermiso permiso="casos.atender" />}><Route path="/casos" element={<Casos />} /></Route>
           <Route element={<ConPermiso permiso="valoracion.gestionar" />}><Route path="/casos/:id" element={<FichaPropiedad />} /></Route>

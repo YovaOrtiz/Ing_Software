@@ -37,7 +37,7 @@ En la pantalla de entrada toca **Registrarse**, escribe tu nombre, correo, telé
 
 ### Buscar una propiedad
 1. Toca **Buscar** en el menú.
-2. Usa los filtros principales: **Quiero** (comprar o rentar), **Ciudad** y **Tipo de propiedad**. En **Más filtros** puedes poner un rango de precio y elegir propiedades administradas por SAGI.
+2. Usa los filtros principales: **Quiero** (comprar o rentar), **Ciudad** (aparecen siempre las ciudades donde SAGI tiene oficina, aunque aún no haya propiedades publicadas allí) y **Tipo de propiedad**. En **Más filtros** puedes poner un rango de precio y elegir propiedades administradas por SAGI.
 3. Toca una tarjeta para ver la ficha: fotos, precio, descripción y condiciones. Por tu privacidad y la del dueño, la dirección exacta y los datos del dueño solo los conoce tu asesor.
 4. Si no hay resultados, te sugerimos qué filtro quitar y cuántas propiedades aparecerían.
 5. **Avisarme de nuevas** guarda tu búsqueda: cuando se publique una propiedad que coincida, te llega un aviso. Se administran en *Mi actividad*.
@@ -99,7 +99,11 @@ Menú: *Inicio*, *Mi plaza*, *Solicitudes*.
 
 ### Mi plaza
 - **Por asignar:** solicitudes de dueños nuevos, con un **semáforo** de antigüedad (verde, amarillo, rojo a partir de 24 horas; pasadas 24 h se avisa a Gerencia Comercial). Elige un asesor —verás cuántos casos lleva cada uno— y toca **Asignar**. Si un asesor ya está en su carga máxima, debes marcar una casilla para asignarle el caso de todos modos.
-- **Todas las propiedades:** el seguimiento de tu plaza, con el estatus y avance de cada propiedad; desde ahí puedes **Reasignar** a otro asesor.
+- **Historial de solicitudes:** todas las solicitudes de tu plaza, de la más reciente a la más antigua, con su estatus, asesor, fecha de registro y última novedad. Se pueden **filtrar** por estatus o asesor y **buscar** por dirección, colonia o nombre del dueño. Desde ahí puedes **Reasignar** a otro asesor mientras el caso lo permita.
+- **Ver solicitud completa:** en cualquier solicitud (por asignar o del historial) abre su ficha con lo mismo que ve el asesor: datos del **dueño con teléfono y correo**, tipo de propiedad, precio o renta, descripción, condiciones, **fotografías**, estado de los **documentos legales** y el **historial de movimientos** (registro, asignaciones, reasignaciones, pausas y publicación). Desde ahí también puedes asignar o cambiar de asesor.
+- **Casos de un asesor:** toca la tarjeta de un asesor para ver su contacto, su carga y sus casos, en dos pestañas: **Casos activos** y **Concluidos** (vendidas, rentadas o canceladas). Cada caso lleva a la solicitud completa.
+- **Cambiar de asesor:** al elegir otro asesor para una propiedad que ya tiene uno, el sistema te pide **por qué** lo cambias: *Vacaciones, Incapacidad, Permiso o ausencia, Exceso de carga de trabajo, Baja o salida del asesor* u *Otro motivo* (este último obliga a escribir una explicación). Puedes añadir un detalle, por ejemplo las fechas. Sin motivo no se puede cambiar. El motivo queda en el historial de la propiedad, que ves en su ficha como **«Motivo del cambio»**. **Es información interna: el dueño no lo ve** (solo ve que su asesor cambió). La primera asignación no pide motivo.
+Solo ves solicitudes y asesores de **tu** plaza.
 
 ### Solicitudes
 Clientes que pidieron contacto por una propiedad de tu plaza. **Tú confirmas qué asesor los atiende** (el asesor de la propiedad u otro de tu plaza); hasta que confirmas, el asesor no se entera. Verás el mensaje del cliente y el semáforo de antigüedad.

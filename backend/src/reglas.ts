@@ -14,6 +14,31 @@ export const HORAS_ESCALAMIENTO = 24;
 /** Fotografías por propiedad y estatus en que el dueño aún puede subirlas o quitarlas.
  *  Ya publicada, solo el asesor cambia las fotos (lo que ve el catálogo lo cuida el asesor). */
 export const MAX_FOTOS = 20;
+
+/** Por qué el Gerente cambia de asesor una propiedad. Es información interna: no la ve el dueño. */
+export const MOTIVOS_REASIGNACION: Record<string, string> = {
+  VACACIONES: 'Vacaciones',
+  INCAPACIDAD: 'Incapacidad',
+  PERMISO: 'Permiso o ausencia',
+  CARGA_TRABAJO: 'Exceso de carga de trabajo',
+  BAJA: 'Baja o salida del asesor',
+  OTRO: 'Otro motivo',
+};
+
+/** Texto del motivo, o el mensaje de error si falta o no sirve. «Otro motivo» exige explicarlo. */
+export function textoMotivoReasignacion(
+  codigo: string | undefined,
+  detalle: string | undefined,
+): { ok: true; texto: string } | { ok: false; error: string } {
+  if (!codigo)
+    return { ok: false, error: 'Indica por qué cambias de asesor esta propiedad.' };
+  const base = MOTIVOS_REASIGNACION[codigo];
+  if (!base) return { ok: false, error: 'Elige un motivo de la lista.' };
+  const extra = detalle?.trim() ?? '';
+  if (codigo === 'OTRO' && extra.length < 3)
+    return { ok: false, error: 'Explica brevemente el motivo del cambio.' };
+  return { ok: true, texto: extra ? `${base}: ${extra}` : base };
+}
 export const ESTATUS_FOTOS_DUENO = ['REGISTRADA', 'ASIGNADA', 'VALORADA', 'EN_PAUSA'];
 export const HORAS_RECORDATORIO_BORRADOR = 24;
 

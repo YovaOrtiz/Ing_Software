@@ -67,6 +67,8 @@ model cambio_estatus {
   estatus_anterior String?   @db.VarChar(20)
   estatus_nuevo    String    @db.VarChar(20)
   motivo           String    @db.VarChar(255)
+  /// Razón interna de una reasignación (vacaciones, incapacidad…). No se muestra al dueño.
+  motivo_interno   String?   @db.VarChar(255)
   propiedad        propiedad @relation(fields: [propiedad_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_cambio_prop")
   usuario          usuario   @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_cambio_usuario")
 

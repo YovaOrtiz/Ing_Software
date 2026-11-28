@@ -21,6 +21,7 @@ import {
   horasDesde,
   puedeRecibirCaso,
   semaforo,
+  textoMotivoReasignacion,
 } from './reglas';
 
 describe('semaforo (IU-06)', () => {
@@ -593,5 +594,39 @@ describe('recordatorio de pago de renta (RNF-04)', () => {
     expect(necesitaRecordatorioPago('2026-03-12', '2026-03-10', true)).toBe(
       false,
     );
+  });
+});
+
+describe('textoMotivoReasignacion (cambio de asesor)', () => {
+  it('exige un motivo', () => {
+    expect(textoMotivoReasignacion(undefined, undefined)).toMatchObject({
+      ok: false,
+    });
+    expect(textoMotivoReasignacion('', 'x')).toMatchObject({ ok: false });
+  });
+  it('rechaza un motivo que no está en la lista', () => {
+    expect(textoMotivoReasignacion('PORQUE_SI', undefined)).toMatchObject({
+      ok: false,
+    });
+  });
+  it('acepta un motivo de la lista, con o sin detalle', () => {
+    expect(textoMotivoReasignacion('VACACIONES', undefined)).toEqual({
+      ok: true,
+      texto: 'Vacaciones',
+    });
+    expect(textoMotivoReasignacion('INCAPACIDAD', '  del 1 al 15  ')).toEqual({
+      ok: true,
+      texto: 'Incapacidad: del 1 al 15',
+    });
+  });
+  it('«Otro motivo» obliga a explicarlo', () => {
+    expect(textoMotivoReasignacion('OTRO', undefined)).toMatchObject({
+      ok: false,
+    });
+    expect(textoMotivoReasignacion('OTRO', ' a ')).toMatchObject({ ok: false });
+    expect(textoMotivoReasignacion('OTRO', 'Conflicto de agenda')).toEqual({
+      ok: true,
+      texto: 'Otro motivo: Conflicto de agenda',
+    });
   });
 });

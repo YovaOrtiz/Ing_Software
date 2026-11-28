@@ -308,6 +308,7 @@ export class ValoracionService {
       include: {
         cliente: { select: { usuario_id: true } },
         asesor: { select: { usuario_id: true, gerente_id: true } },
+        plaza: { select: { gerente_id: true } },
       },
     });
     if (!p) return false;
@@ -319,7 +320,10 @@ export class ValoracionService {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
       });
-      return !!g && p.asesor?.gerente_id === g.id;
+      // Gerente de la plaza de la propiedad (aunque aún no tenga asesor) o del asesor que la atiende.
+      return (
+        !!g && (p.plaza?.gerente_id === g.id || p.asesor?.gerente_id === g.id)
+      );
     }
     return false;
   }

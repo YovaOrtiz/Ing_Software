@@ -15,6 +15,7 @@ export class BitacoraEstatus {
     nuevo: string,
     motivo: string,
     db: Cliente = this.prisma,
+    motivoInterno?: string,
   ) {
     return db.cambio_estatus.create({
       data: {
@@ -23,6 +24,7 @@ export class BitacoraEstatus {
         estatus_anterior: anterior,
         estatus_nuevo: nuevo,
         motivo: motivo.slice(0, 255),
+        motivo_interno: motivoInterno?.slice(0, 255) ?? null,
       },
     });
   }

@@ -106,6 +106,24 @@ export class PropiedadesController {
     return this.s.panelGerente(u.sub);
   }
 
+  @Get('gerente/propiedades/:id')
+  @Permiso('plaza.administrar')
+  detallePropiedad(
+    @UsuarioActual() u: UsuarioToken,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.s.detallePropiedadGerente(u.sub, id);
+  }
+
+  @Get('gerente/asesores/:id')
+  @Permiso('plaza.administrar')
+  detalleAsesor(
+    @UsuarioActual() u: UsuarioToken,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.s.detalleAsesorGerente(u.sub, id);
+  }
+
   @Post('propiedades/:id/asignar')
   @Permiso('plaza.administrar')
   @HttpCode(200)

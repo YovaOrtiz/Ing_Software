@@ -44,7 +44,7 @@ SAGI es el sistema de la **inmobiliaria SAGI**. **Credix** es la financiera del 
 | Personas y acceso | `usuario`, `cliente`, `gerente_plaza`, `asesor`, `secretaria` | `usuario` guarda correo, contraseña (hash) y `rol_id`. Cada perfil (`cliente`, `asesor`…) es 1 a 1 con su usuario y guarda nombre y teléfono. |
 | Roles y permisos | `rol`, `permiso`, `rol_permiso` | Un rol es una fila; sus permisos están en `rol_permiso`. Se crean roles con un INSERT. Ver `ROLES_Y_PERMISOS.md`. |
 | Organización | `plaza` | Una plaza por ciudad (Culiacán, Mazatlán), con su gerente. |
-| Propiedad | `propiedad`, `fotografia`, `cambio_estatus`, `documento`, `historial_edicion`, `borrador_propiedad` | La ficha, sus fotos, su historial de estatus y de ediciones, los documentos legales y el borrador del registro. |
+| Propiedad | `propiedad`, `fotografia`, `cambio_estatus` (con el motivo interno de las reasignaciones, que no ve el dueño), `documento`, `historial_edicion`, `borrador_propiedad` | La ficha, sus fotos, su historial de estatus y de ediciones, los documentos legales y el borrador del registro. |
 | Agenda, contacto y avisos | `visita`, `solicitud_contacto`, `busqueda_guardada`, `notificacion` | Visitas de valoración, clientes que piden contacto, alertas de búsqueda y los avisos que ve cada usuario. |
 | Negociación y operación | `oferta`, `operacion`, `operacion_venta`, `operacion_arrendamiento`, `notario` | Ofertas y contraofertas, la operación que nace de una oferta aceptada (venta o renta) y el notario. |
 | Comisión y renta | `comision`, `configuracion_comision`, `pago_renta` | Comisión del asesor y de SAGI, porcentajes con vigencia y el calendario de cobros de rentas administradas. |
@@ -96,7 +96,7 @@ reglas.ts    →  funciones puras (sin base de datos) con las reglas del negocio
 | Carpeta | Qué hace | Rutas |
 |---|---|---|
 | `autenticacion` | Registro, entrada, renovación de sesión, salida, cambio de contraseña | 6 |
-| `propiedades` | Registro de la propiedad por el dueño, borrador, seguimiento, fotos del dueño (subir y quitar mientras no esté publicada) | 11 |
+| `propiedades` | Registro de la propiedad por el dueño, borrador, seguimiento, fotos del dueño (subir y quitar mientras no esté publicada), detalle de solicitud y de asesor para el gerente | 13 |
 | `valoracion` | Valoración, fotos, documentos, revisión legal, pausa, publicación y edición | 15 |
 | `agenda` | Visitas de valoración sin traslapes | 8 |
 | `catalogo` | Búsqueda con filtros, ficha pública, alertas de búsqueda | 7 |
@@ -109,7 +109,7 @@ reglas.ts    →  funciones puras (sin base de datos) con las reglas del negocio
 | `servicios` | Avisos (notificaciones) y bitácora de estatus | 3 |
 | `salud` | Comprobación de que el servidor vive (`/api/salud`) | 1 |
 
-Son **80 rutas** en total, todas bajo `/api`.
+Son **82 rutas** en total, todas bajo `/api`.
 
 ### 3.2 Qué pasa con cada petición
 
@@ -245,7 +245,7 @@ Variables obligatorias del backend: `DATABASE_URL`, `JWT_SECRET`, `APP_URL`. Sin
 |---|---|---|
 | Reglas de negocio | 102 pruebas unitarias (`npm test`) | 102 / 102 |
 | Flujos completos contra la API real | Scripts `e2e:fase2…5` en `backend/test/e2e/` | Ver `backend/test/e2e/README.md` |
-| Permisos | Todas las rutas × 8 roles × tokens falsos (975 comprobaciones) | 0 fallos |
+| Permisos | Todas las rutas × 8 roles × tokens falsos (1001 comprobaciones) | 0 fallos |
 | Roles en la base | Crear, cambiar y desactivar un rol solo con SQL (`npm run e2e:roles`) | 10 / 10 |
 | Aislamiento entre usuarios | 29 casos de acceso a datos ajenos | 0 fallos |
 | Accesibilidad | axe-core WCAG 2.1 AA en Chrome real | 0 hallazgos en lo auditado |

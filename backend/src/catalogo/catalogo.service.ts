@@ -14,6 +14,7 @@ import {
   TIPOS_DOC_OFERTA,
   coincideBusqueda,
   estadoSolicitud,
+  normalizarTexto,
   type PropiedadBuscable,
 } from '../reglas';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
@@ -154,14 +155,23 @@ export class CatalogoService {
       .sort((a, b) => b.cantidad - a.cantidad);
   }
 
+  /** Las ciudades donde SAGI tiene plaza (siempre) más las de propiedades publicadas, sin repetir. */
   async ciudades() {
-    const r = await this.prisma.propiedad.findMany({
-      where: { estatus: 'PUBLICADA' },
-      distinct: ['ciudad'],
-      select: { ciudad: true },
-      orderBy: { ciudad: 'asc' },
-    });
-    return r.map((x) => x.ciudad);
+    const [plazas, publicadas] = await Promise.all([
+      this.prisma.plaza.findMany({ select: { ciudad: true } }),
+      this.prisma.propiedad.findMany({
+        where: { estatus: 'PUBLICADA' },
+        distinct: ['ciudad'],
+        select: { ciudad: true },
+      }),
+    ]);
+    // Si coinciden (ignorando mayúsculas y acentos) gana la escritura oficial de la plaza.
+    const vistas = new Map<string, string>();
+    for (const { ciudad } of [...plazas, ...publicadas]) {
+      const clave = normalizarTexto(ciudad);
+      if (!vistas.has(clave)) vistas.set(clave, ciudad);
+    }
+    return [...vistas.values()].sort((a, b) => a.localeCompare(b, 'es'));
   }
 
   // ---------- Ficha (IU-05) ----------
