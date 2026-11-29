@@ -3,6 +3,7 @@
 |---|---|
 | [PROYECTO.md](PROYECTO.md) | Plan por fases, requisitos, decisiones y temas abiertos |
 | [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) | Cómo usar SAGI, por perfil |
+| [docs/MANUAL_PRUEBAS.md](docs/MANUAL_PRUEBAS.md) | Cómo probar a mano toda la aplicación, flujo por flujo |
 | [docs/GUIA_TECNICA.md](docs/GUIA_TECNICA.md) | Instalar, desplegar, respaldar y operar |
 | [docs/SEGURIDAD.md](docs/SEGURIDAD.md) | Revisión de seguridad (OWASP) y lista previa a publicar |
 | [backend/test/e2e/README.md](backend/test/e2e/README.md) | Pruebas de punta a punta, de seguridad y de carga |

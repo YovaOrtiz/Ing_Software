@@ -43,7 +43,7 @@ npm run e2e:seguridad
 
 ## Tareas programadas
 ```bash
-node test/e2e/tareas.cjs creditos|atrasos|pagos|ofertas|sinofertas
+node test/e2e/tareas.cjs creditos|atrasos|pagos|ofertas|sinofertas|escalar|borradores|visitas|todas
 ```
 Ejecuta la tarea real tres veces y muestra cuántos registros movió cada pasada: la primera debe mover algo y las demás `0`.
 
