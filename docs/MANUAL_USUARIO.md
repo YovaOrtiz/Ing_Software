@@ -109,7 +109,7 @@ Solo ves solicitudes y asesores de **tu** plaza.
 ### Solicitudes
 Clientes que pidieron contacto por una propiedad de tu plaza. **Tú confirmas qué asesor los atiende** (el asesor de la propiedad u otro de tu plaza); hasta que confirmas, el asesor no se entera. Verás el mensaje del cliente y el semáforo de antigüedad.
 
-Aquí también llegan los clientes que **presentaron una oferta** sin haber pedido contacto antes (recibes el aviso *Nueva oferta por asignar* y el mensaje dice el monto). Hasta que confirmas, el asesor no ve la oferta. Al confirmar, el asesor de la propiedad recibe la oferta para presentársela al dueño. En estos casos **no se puede cambiar de asesor**: la negociación la lleva siempre el asesor de la propiedad.
+Aquí también llegan los clientes que **presentaron una oferta** sin haber pedido contacto antes (recibes el aviso *Nueva oferta por asignar* y el mensaje dice el monto). Hasta que confirmas, el asesor no ve la oferta. Al confirmar, el asesor de la propiedad recibe la oferta para presentársela al dueño. En esta pantalla (**Solicitudes**) **no se puede elegir otro asesor** cuando el cliente ya presentó una oferta: la negociación la lleva el asesor de la propiedad. Si necesitas cambiar al asesor de la propiedad (por vacaciones, incapacidad, etc.), hazlo desde **Mi plaza**, indicando el motivo.
 
 ---
 
