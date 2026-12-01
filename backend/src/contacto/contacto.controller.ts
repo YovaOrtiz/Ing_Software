@@ -16,7 +16,7 @@ import {
   type UsuarioToken,
 } from '../autenticacion/roles';
 import { ContactoService } from './contacto.service';
-import { ConfirmarSolicitudDto, SolicitarContactoDto } from './dto';
+import { ReasignarSolicitudDto, SolicitarContactoDto } from './dto';
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -37,19 +37,19 @@ export class ContactoController {
 
   @Get('gerente/solicitudes')
   @Permiso('solicitudes.confirmar')
-  pendientes(@UsuarioActual() u: UsuarioToken) {
-    return this.s.pendientesGerente(u.sub);
+  solicitudes(@UsuarioActual() u: UsuarioToken) {
+    return this.s.solicitudesGerente(u.sub);
   }
 
-  @Post('gerente/solicitudes/:id/confirmar')
+  @Post('gerente/solicitudes/:id/reasignar')
   @Permiso('solicitudes.confirmar')
   @HttpCode(200)
-  confirmar(
+  reasignar(
     @UsuarioActual() u: UsuarioToken,
     @Param('id', ParseIntPipe) id: number,
-    @Body() d: ConfirmarSolicitudDto,
+    @Body() d: ReasignarSolicitudDto,
   ) {
-    return this.s.confirmar(u.sub, id, d.asesorId);
+    return this.s.reasignar(u.sub, id, d.asesorId);
   }
 
   @Get('asesor/interesados')

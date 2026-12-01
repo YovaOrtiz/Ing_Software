@@ -16,6 +16,7 @@ import {
   respuestasPosibles,
   coincideBusqueda,
   estadoSolicitud,
+  necesitaEscalarSolicitud,
   normalizarTexto,
   estatusTrasAsignar,
   horasDesde,
@@ -257,18 +258,52 @@ describe('búsquedas y alertas (RF-11, RF-13)', () => {
 });
 
 describe('estado de la solicitud de contacto (RF-12)', () => {
-  it('queda en revisión hasta que el Gerente confirma', () => {
-    expect(
-      estadoSolicitud({ confirmada_por_gerente: false, estatus: 'NUEVA' }),
-    ).toBe('EN_REVISION');
+  it('desde el inicio el Cliente ve a su asesor (ya no hay «en revisión»)', () => {
+    expect(estadoSolicitud({ estatus: 'NUEVA' })).toBe('ASESOR_ASIGNADO');
   });
-  it('tras confirmar, el Cliente ve a su asesor', () => {
+  it('cuando el asesor lo atiende o se cierra, el estado lo refleja', () => {
+    expect(estadoSolicitud({ estatus: 'ATENDIDA' })).toBe('ATENDIDA');
+    expect(estadoSolicitud({ estatus: 'CERRADA' })).toBe('CERRADA');
+  });
+});
+
+describe('escalamiento de una solicitud a las 24 h', () => {
+  const ahora = new Date('2026-12-01T12:00:00Z');
+  const hace = (h: number) => new Date(ahora.getTime() - h * 36e5);
+  const base = {
+    estatus: 'NUEVA',
+    fecha: hace(25),
+    escaladaEn: null,
+    conVisita: false,
+  };
+  it('avisa al Gerente cuando lleva 24 h o más en NUEVA sin visita', () => {
+    expect(necesitaEscalarSolicitud(base, ahora)).toBe(true);
+    expect(necesitaEscalarSolicitud({ ...base, fecha: hace(24) }, ahora)).toBe(
+      true,
+    );
+  });
+  it('no avisa antes de las 24 h', () => {
     expect(
-      estadoSolicitud({ confirmada_por_gerente: true, estatus: 'NUEVA' }),
-    ).toBe('ASESOR_ASIGNADO');
+      necesitaEscalarSolicitud({ ...base, fecha: hace(23.9) }, ahora),
+    ).toBe(false);
+  });
+  it('no avisa si ya hay una visita agendada', () => {
+    expect(necesitaEscalarSolicitud({ ...base, conVisita: true }, ahora)).toBe(
+      false,
+    );
+  });
+  it('avisa una sola vez', () => {
     expect(
-      estadoSolicitud({ confirmada_por_gerente: true, estatus: 'ATENDIDA' }),
-    ).toBe('ATENDIDA');
+      necesitaEscalarSolicitud({ ...base, escaladaEn: hace(1) }, ahora),
+    ).toBe(false);
+  });
+  it('no avisa si el asesor ya la atendió o está cerrada', () => {
+    expect(
+      necesitaEscalarSolicitud({ ...base, estatus: 'ATENDIDA' }, ahora),
+    ).toBe(false);
+    expect(
+      necesitaEscalarSolicitud({ ...base, estatus: 'CERRADA' }, ahora),
+    ).toBe(false);
   });
 });
 
@@ -642,11 +677,18 @@ describe('rechazo por ciudad sin plaza', () => {
     venta: { desde: 1_500_000, hasta: 4_000_000, total: 3 },
     renta: { desde: 12_000, hasta: 25_000, total: 2 },
   };
-  const maz: CoberturaPlaza = { ciudad: 'Mazatlán', nombre: 'Plaza Mazatlán', venta: null, renta: null };
+  const maz: CoberturaPlaza = {
+    ciudad: 'Mazatlán',
+    nombre: 'Plaza Mazatlán',
+    venta: null,
+    renta: null,
+  };
 
   it('lista las plazas con sus rangos de venta y de renta', () => {
     const t = textoCoberturaPlazas([cul, maz]);
-    expect(t).toContain('Culiacán (ventas de $1,500,000 a $4,000,000; rentas de $12,000 a $25,000)');
+    expect(t).toContain(
+      'Culiacán (ventas de $1,500,000 a $4,000,000; rentas de $12,000 a $25,000)',
+    );
     expect(t).toContain(' y Mazatlán');
   });
   it('sin propiedades publicadas solo dice la ciudad (no inventa rangos)', () => {
@@ -654,26 +696,52 @@ describe('rechazo por ciudad sin plaza', () => {
     expect(textoCoberturaPlazas([cul, maz])).not.toMatch(/Mazatlán \(/);
   });
   it('un solo precio se dice «por», no «de … a …»', () => {
-    const una: CoberturaPlaza = { ...cul, venta: { desde: 2_000_000, hasta: 2_000_000, total: 1 }, renta: null };
-    expect(textoCoberturaPlazas([una])).toBe('Culiacán (ventas por $2,000,000)');
+    const una: CoberturaPlaza = {
+      ...cul,
+      venta: { desde: 2_000_000, hasta: 2_000_000, total: 1 },
+      renta: null,
+    };
+    expect(textoCoberturaPlazas([una])).toBe(
+      'Culiacán (ventas por $2,000,000)',
+    );
   });
   it('sin plazas no truena', () => {
     expect(textoCoberturaPlazas([])).toMatch(/no tenemos plazas/);
   });
   it('el mensaje explica por qué, dónde sí hay plaza y qué hacer', () => {
-    const m = mensajeSinPlaza({ ciudad: 'Tijuana', direccion: 'Calle 1', cobertura: [cul, maz] });
+    const m = mensajeSinPlaza({
+      ciudad: 'Tijuana',
+      direccion: 'Calle 1',
+      cobertura: [cul, maz],
+    });
     expect(m).toContain('no está disponible');
     expect(m).toContain('no tiene plaza (oficina) en Tijuana');
     expect(m).toContain('Tenemos plaza en Culiacán');
     expect(m).toContain('vuelve a registrarla');
   });
   it('agrega la nota de Comercial y nunca pasa de 1000 caracteres', () => {
-    expect(mensajeSinPlaza({ ciudad: 'X', direccion: 'Y', cobertura: [maz], nota: ' Gracias por escribirnos ' })).toContain('Nota de SAGI: Gracias por escribirnos');
-    const largo = mensajeSinPlaza({ ciudad: 'X'.repeat(300), direccion: 'Y'.repeat(300), cobertura: Array(30).fill(cul), nota: 'N'.repeat(500) });
+    expect(
+      mensajeSinPlaza({
+        ciudad: 'X',
+        direccion: 'Y',
+        cobertura: [maz],
+        nota: ' Gracias por escribirnos ',
+      }),
+    ).toContain('Nota de SAGI: Gracias por escribirnos');
+    const largo = mensajeSinPlaza({
+      ciudad: 'X'.repeat(300),
+      direccion: 'Y'.repeat(300),
+      cobertura: Array(30).fill(cul),
+      nota: 'N'.repeat(500),
+    });
     expect(largo.length).toBeLessThanOrEqual(1000);
   });
   it('el motivo del historial cabe en 255 caracteres', () => {
-    expect(motivoRechazoSinPlaza('Tijuana')).toBe('Rechazada: SAGI aún no tiene plaza en «Tijuana»');
-    expect(motivoRechazoSinPlaza('X'.repeat(500)).length).toBeLessThanOrEqual(255);
+    expect(motivoRechazoSinPlaza('Tijuana')).toBe(
+      'Rechazada: SAGI aún no tiene plaza en «Tijuana»',
+    );
+    expect(motivoRechazoSinPlaza('X'.repeat(500)).length).toBeLessThanOrEqual(
+      255,
+    );
   });
 });

@@ -31,7 +31,10 @@ export function textoMotivoReasignacion(
   detalle: string | undefined,
 ): { ok: true; texto: string } | { ok: false; error: string } {
   if (!codigo)
-    return { ok: false, error: 'Indica por qué cambias de asesor esta propiedad.' };
+    return {
+      ok: false,
+      error: 'Indica por qué cambias de asesor esta propiedad.',
+    };
   const base = MOTIVOS_REASIGNACION[codigo];
   if (!base) return { ok: false, error: 'Elige un motivo de la lista.' };
   const extra = detalle?.trim() ?? '';
@@ -39,7 +42,12 @@ export function textoMotivoReasignacion(
     return { ok: false, error: 'Explica brevemente el motivo del cambio.' };
   return { ok: true, texto: extra ? `${base}: ${extra}` : base };
 }
-export const ESTATUS_FOTOS_DUENO = ['REGISTRADA', 'ASIGNADA', 'VALORADA', 'EN_PAUSA'];
+export const ESTATUS_FOTOS_DUENO = [
+  'REGISTRADA',
+  'ASIGNADA',
+  'VALORADA',
+  'EN_PAUSA',
+];
 export const HORAS_RECORDATORIO_BORRADOR = 24;
 
 export function horasDesde(fecha: Date, ahora = new Date()): number {
@@ -302,14 +310,31 @@ export function coincideBusqueda(
 
 export const TAM_PAGINA_CATALOGO = 12;
 
-/** Estado que ve el Cliente de su solicitud (el Gerente confirma antes de que el Asesor se entere). */
+/**
+ * Estado que ve el Cliente de su solicitud. Desde el primer momento ya tiene asesor: la solicitud va directo al
+ * asesor de la propiedad y el Gerente solo supervisa (ya no hay un estado «en revisión»).
+ */
 export function estadoSolicitud(s: {
-  confirmada_por_gerente: boolean;
   estatus: 'NUEVA' | 'ATENDIDA' | 'CERRADA';
-}): 'EN_REVISION' | 'ASESOR_ASIGNADO' | 'ATENDIDA' | 'CERRADA' {
-  if (!s.confirmada_por_gerente) return 'EN_REVISION';
-  if (s.estatus === 'NUEVA') return 'ASESOR_ASIGNADO';
-  return s.estatus;
+}): 'ASESOR_ASIGNADO' | 'ATENDIDA' | 'CERRADA' {
+  return s.estatus === 'NUEVA' ? 'ASESOR_ASIGNADO' : s.estatus;
+}
+
+/**
+ * Escalamiento a las 24 h: un cliente que pidió contacto y sigue en NUEVA, sin visita agendada, lleva HORAS_ESCALAMIENTO
+ * horas esperando. Se avisa una sola vez al Gerente de la plaza (`escaladaEn` ya trae la fecha si ya se avisó).
+ */
+export function necesitaEscalarSolicitud(
+  s: {
+    estatus: string;
+    fecha: Date;
+    escaladaEn: Date | null;
+    conVisita: boolean;
+  },
+  ahora = new Date(),
+): boolean {
+  if (s.estatus !== 'NUEVA' || s.conVisita || s.escaladaEn) return false;
+  return horasDesde(s.fecha, ahora) >= HORAS_ESCALAMIENTO;
 }
 
 // ---------------------------------------------------------------
@@ -550,7 +575,9 @@ const pesos = (n: number) =>
   }).format(n);
 
 const rango = (r: { desde: number; hasta: number }) =>
-  r.desde === r.hasta ? `por ${pesos(r.desde)}` : `de ${pesos(r.desde)} a ${pesos(r.hasta)}`;
+  r.desde === r.hasta
+    ? `por ${pesos(r.desde)}`
+    : `de ${pesos(r.desde)} a ${pesos(r.hasta)}`;
 
 /** «Culiacán (ventas de $… a $…; rentas de $… a $…) y Mazatlán»: solo menciona los rangos que existen. */
 export function textoCoberturaPlazas(c: CoberturaPlaza[]): string {

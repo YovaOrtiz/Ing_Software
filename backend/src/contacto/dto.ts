@@ -6,7 +6,10 @@ export class SolicitarContactoDto {
   @IsOptional() @IsString() @MaxLength(500) mensaje?: string;
 }
 
-export class ConfirmarSolicitudDto {
-  /** Si se omite, se confirma al asesor de la propiedad; si se envía otro, se reasigna. */
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) asesorId?: number;
+export class ReasignarSolicitudDto {
+  /** El asesor de su plaza que atenderá al cliente. */
+  @Type(() => Number)
+  @IsInt({ message: 'Elige un asesor.' })
+  @Min(1, { message: 'Elige un asesor.' })
+  asesorId!: number;
 }
