@@ -362,6 +362,8 @@ model solicitud_contacto {
   estatus                solicitud_contacto_estatus @default(NUEVA)
   confirmada_por_gerente Boolean                    @default(false)
   fecha_confirmacion     DateTime?                  @db.DateTime(0)
+  /// Cuándo se avisó al Gerente de que el cliente lleva 24 h sin visita agendada (una sola vez).
+  escalada_en            DateTime?                  @db.DateTime(0)
   asesor                 asesor                     @relation(fields: [asesor_id], references: [id], onUpdate: Restrict, map: "fk_sc_asesor")
   cliente                cliente                    @relation(fields: [cliente_id], references: [id], onUpdate: Restrict, map: "fk_sc_cliente")
   propiedad              propiedad                  @relation(fields: [propiedad_id], references: [id], onUpdate: Restrict, map: "fk_sc_prop")
