@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail, Phone } from 'lucide-react'
 import { api } from '../api'
 import { Alerta, Boton, Cargando, Insignia, Tarjeta, Vacio } from '../componentes/ui'
+import { EtiquetaOperacion } from '../componentes/EtiquetaOperacion'
 import { TEXTO_OPERACION, TEXTO_VISITA, fechaLarga, hace } from '../estatus'
 import type { Interesado } from '../tipos'
 
@@ -17,7 +18,10 @@ function Fila({ i }: { i: Interesado }) {
           <p className="text-base text-suave">{[i.propiedad.colonia, i.propiedad.ciudad].filter(Boolean).join(', ')} · {TEXTO_OPERACION[i.propiedad.tipo_operacion]}</p>
           <p className="text-sm text-suave">Pidió contacto {hace(i.fecha)}</p>
         </div>
-        <Insignia tono={i.estatus === 'NUEVA' ? 'aviso' : 'exito'}>{i.estatus === 'NUEVA' ? 'Por contactar' : 'Atendido'}</Insignia>
+        <div className="flex flex-col items-end gap-1">
+          <EtiquetaOperacion tipo={i.propiedad.tipo_operacion} />
+          <Insignia tono={i.estatus === 'NUEVA' ? 'aviso' : 'exito'}>{i.estatus === 'NUEVA' ? 'Por contactar' : 'Atendido'}</Insignia>
+        </div>
       </div>
       {i.mensaje && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-base">“{i.mensaje}”</p>}
       <div className="mt-3 flex flex-wrap gap-x-5">

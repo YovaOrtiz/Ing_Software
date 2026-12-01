@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Phone, UserRound } from 'lucide-react'
 import { api } from '../api'
+import { CalendarioMes } from '../componentes/CalendarioMes'
+import { EtiquetaOperacion } from '../componentes/EtiquetaOperacion'
 import { Alerta, Boton, Cargando, Insignia, Tarjeta, Vacio } from '../componentes/ui'
-import { HORAS_VISITA, TEXTO_INMUEBLE, TEXTO_OPERACION, TEXTO_VISITA, fechaLarga, hoyISO } from '../estatus'
-import type { AsesorAgenda, ClientePorAgendar, PorAgendar, VisitaDia } from '../tipos'
+import { mesDe, rangoCuadricula } from '../calendario'
+import { HORAS_VISITA, TEXTO_INMUEBLE, TEXTO_OPERACION, TEXTO_VISITA, fechaLarga, hoyISO, montoTexto } from '../estatus'
+import type { AsesorAgenda, ClientePorAgendar, PorAgendar, VisitaRango } from '../tipos'
 
 function SelectorHorario({ fecha, hora, onFecha, onHora, id }: { fecha: string; hora: string; onFecha: (v: string) => void; onHora: (v: string) => void; id: string }) {
   return (
@@ -35,7 +39,7 @@ function Agendar({ p, dia, onListo }: { p: PorAgendar; dia: string; onListo: () 
     <Tarjeta>
       <h3 className="text-lg font-semibold">{p.direccion}</h3>
       <p className="text-base text-suave">{[p.colonia, p.ciudad].filter(Boolean).join(', ')} · {TEXTO_INMUEBLE[p.tipo_inmueble]} · {TEXTO_OPERACION[p.tipo_operacion]}</p>
-      <p className="text-sm text-suave">Dueño: {p.cliente.nombre}</p>
+      <p className="text-sm text-suave">Dueño: {p.cliente.nombre}{p.asesor && <> · Asesor: <strong>{p.asesor.nombre}</strong></>}</p>
       <div className="mt-4 space-y-3">
         <SelectorHorario id={`ag-${p.id}`} fecha={fecha} hora={hora} onFecha={(v) => { setFecha(v); m.reset() }} onHora={(v) => { setHora(v); m.reset() }} />
         <Boton onClick={() => m.mutate()} disabled={!fecha || !hora} cargando={m.isPending}><CalendarCheck className="size-5" aria-hidden />Agendar visita de valoración</Boton>
@@ -61,8 +65,12 @@ function AgendarCliente({ c, dia, onListo }: { c: ClientePorAgendar; dia: string
           <p className="text-base">{c.propiedad.direccion}</p>
           <p className="text-base text-suave">{[c.propiedad.colonia, c.propiedad.ciudad].filter(Boolean).join(', ')} · {TEXTO_INMUEBLE[c.propiedad.tipo_inmueble]} · {TEXTO_OPERACION[c.propiedad.tipo_operacion]}</p>
         </div>
-        <Insignia tono={c.estatus === 'ATENDIDA' ? 'exito' : 'aviso'}>{c.estatus === 'ATENDIDA' ? 'Ya lo contactó el asesor' : 'Por contactar'}</Insignia>
+        <div className="flex flex-col items-end gap-1">
+          <EtiquetaOperacion tipo={c.propiedad.tipo_operacion} />
+          <Insignia tono={c.estatus === 'ATENDIDA' ? 'exito' : 'aviso'}>{c.estatus === 'ATENDIDA' ? 'Ya lo contactó el asesor' : 'Por contactar'}</Insignia>
+        </div>
       </div>
+      <p className="mt-2 text-base">Asesor: <strong>{c.asesor.nombre}</strong>{montoTexto(c.propiedad) && <> · {c.propiedad.tipo_operacion === 'RENTA' ? 'Renta publicada' : 'Precio publicado'}: {montoTexto(c.propiedad)}</>}</p>
       {c.mensaje && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-base">“{c.mensaje}”</p>}
       <a href={`tel:${c.cliente.telefono}`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-marca-700 underline"><Phone className="size-4" aria-hidden />{c.cliente.telefono}</a>
       <div className="mt-3 space-y-3">
@@ -74,9 +82,9 @@ function AgendarCliente({ c, dia, onListo }: { c: ClientePorAgendar; dia: string
   )
 }
 
-function FilaVisita({ v, dia, onCambio }: { v: VisitaDia; dia: string; onCambio: () => void }) {
+function FilaVisita({ v, todos, onCambio }: { v: VisitaRango; todos: boolean; onCambio: () => void }) {
   const [reprog, setReprog] = useState(false)
-  const [fecha, setFecha] = useState(dia)
+  const [fecha, setFecha] = useState(v.fecha)
   const [hora, setHora] = useState('')
   const accion = useMutation({
     mutationFn: (a: 'confirmar' | 'cancelar') => api(`/visitas/${v.id}/${a}`, { method: 'PATCH' }),
@@ -94,6 +102,7 @@ function FilaVisita({ v, dia, onCambio }: { v: VisitaDia; dia: string; onCambio:
           <p className="text-xl font-bold">{v.hora}</p>
           <p className="text-base font-semibold">{v.propiedad.direccion}</p>
           <p className="text-base text-suave">{[v.propiedad.colonia, v.propiedad.ciudad].filter(Boolean).join(', ')}</p>
+          {todos && <p className="mt-1 text-base">Asesor: <strong>{v.asesor.nombre}</strong></p>}
         </div>
         <div className="flex flex-col items-end gap-1">
           <Insignia tono={v.estatus === 'CONFIRMADA' ? 'exito' : 'aviso'}>{TEXTO_VISITA[v.estatus]}</Insignia>
@@ -122,71 +131,79 @@ function FilaVisita({ v, dia, onCambio }: { v: VisitaDia; dia: string; onCambio:
 
 export function Agenda() {
   const qc = useQueryClient()
-  const [asesorId, setAsesorId] = useState('')
-  const [dia, setDia] = useState(hoyISO())
+  const hoy = hoyISO()
+  const [params, setParams] = useSearchParams()
+  // /agenda?asesor=N: el aviso «Cliente por agendar» abre la Agenda con el asesor de ese cliente ya elegido.
+  const asesorId = /^\d+$/.test(params.get('asesor') ?? '') ? params.get('asesor')! : ''
+  const elegirAsesor = (v: string) => setParams(v ? { asesor: v } : {}, { replace: true })
+  const [dia, setDiaEstado] = useState(hoy)
+  const [mes, setMes] = useState(mesDe(hoy))
+  const setDia = (d: string) => { setDiaEstado(d); setMes(mesDe(d)) }
+  const cambiarMes = (m: string) => { setMes(m); setDiaEstado(m === mesDe(hoy) ? hoy : `${m}-01`) }
+  const { desde, hasta } = rangoCuadricula(mes)
+  const todos = !asesorId
+  const filtro = asesorId ? `&asesorId=${asesorId}` : ''
+
   const asesores = useQuery({ queryKey: ['agenda', 'asesores'], queryFn: () => api<AsesorAgenda[]>('/agenda/asesores') })
   const visitas = useQuery({
-    queryKey: ['agenda', 'visitas', asesorId, dia], enabled: !!asesorId,
-    queryFn: () => api<VisitaDia[]>(`/agenda/visitas?asesorId=${asesorId}&fecha=${dia}`),
+    queryKey: ['agenda', 'rango', desde, hasta, asesorId],
+    queryFn: () => api<VisitaRango[]>(`/agenda/visitas-rango?desde=${desde}&hasta=${hasta}${filtro}`),
+    placeholderData: (anterior) => anterior,
   })
   const pendientes = useQuery({
-    queryKey: ['agenda', 'por-agendar', asesorId], enabled: !!asesorId,
-    queryFn: () => api<PorAgendar[]>(`/agenda/por-agendar?asesorId=${asesorId}`),
+    queryKey: ['agenda', 'por-agendar', asesorId],
+    queryFn: () => api<PorAgendar[]>(`/agenda/por-agendar${asesorId ? `?asesorId=${asesorId}` : ''}`),
   })
   const clientes = useQuery({
-    queryKey: ['agenda', 'clientes-por-agendar', asesorId], enabled: !!asesorId,
-    queryFn: () => api<ClientePorAgendar[]>(`/agenda/clientes-por-agendar?asesorId=${asesorId}`),
+    queryKey: ['agenda', 'clientes-por-agendar', asesorId],
+    queryFn: () => api<ClientePorAgendar[]>(`/agenda/clientes-por-agendar${asesorId ? `?asesorId=${asesorId}` : ''}`),
   })
   const refrescar = () => qc.invalidateQueries({ queryKey: ['agenda'] })
 
   if (asesores.isLoading) return <Cargando />
   if (asesores.isError) return <Alerta>{(asesores.error as Error).message}</Alerta>
+  const delDia = (visitas.data ?? []).filter((v) => v.fecha === dia)
+  const pasado = dia < hoy
+  // Los días pasados se ven, pero no se agenda en ellos: los formularios proponen hoy.
+  const diaParaAgendar = pasado ? hoy : dia
   return (
     <>
       <h1 className="text-2xl font-bold">Agenda de asesores</h1>
-      <p className="mt-1 text-base text-suave">Elige un asesor para ver su día y agendar las visitas de valoración y las de los clientes. Si el horario se traslapa, te avisamos antes de guardar.</p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor="asesor" className="mb-1.5 block text-base font-medium">Asesor</label>
-          <select id="asesor" value={asesorId} onChange={(e) => setAsesorId(e.target.value)} className="min-h-12 w-full rounded-xl border border-borde bg-white px-3 text-base">
-            <option value="">Elige un asesor…</option>
-            {asesores.data?.map((a) => <option key={a.id} value={a.id}>{a.nombre} — {a.plaza.nombre}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="dia" className="mb-1.5 block text-base font-medium">Día a consultar</label>
-          <input id="dia" type="date" value={dia} onChange={(e) => e.target.value && setDia(e.target.value)} className="min-h-12 w-full rounded-xl border border-borde bg-white px-3 text-base" />
-        </div>
+      <p className="mt-1 text-base text-suave">Mira el mes de un vistazo, toca un día para ver sus visitas y agenda las valoraciones y las visitas de los clientes. Si el horario se traslapa, te avisamos antes de guardar.</p>
+      <div className="mt-5 max-w-md">
+        <label htmlFor="asesor" className="mb-1.5 block text-base font-medium">Asesor</label>
+        <select id="asesor" value={asesorId} onChange={(e) => elegirAsesor(e.target.value)} className="min-h-12 w-full rounded-xl border border-borde bg-white px-3 text-base">
+          <option value="">Todos los asesores</option>
+          {asesores.data?.map((a) => <option key={a.id} value={a.id}>{a.nombre} — {a.plaza.nombre}</option>)}
+        </select>
       </div>
 
-      {!asesorId && <div className="mt-6"><Vacio titulo="Elige un asesor" texto="Aquí aparecerán sus visitas del día y las propiedades que esperan una cita." /></div>}
+      <CalendarioMes mes={mes} dia={dia} hoy={hoy} visitas={visitas.data ?? []} todos={todos} cargando={visitas.isFetching} onMes={cambiarMes} onDia={setDia} />
+      {visitas.isError && <div className="mt-3"><Alerta>{(visitas.error as Error).message}</Alerta></div>}
 
-      {asesorId && (
-        <>
-          <h2 className="mt-8 text-xl font-bold capitalize">{fechaLarga(dia)}</h2>
-          <div className="mt-3 space-y-4">
-            {visitas.isLoading && <Cargando />}
-            {visitas.isError && <Alerta>{(visitas.error as Error).message}</Alerta>}
-            {visitas.data?.length === 0 && <Vacio titulo="Sin visitas este día" texto="El asesor tiene el día libre. Puedes agendar una abajo." />}
-            {visitas.data?.map((v) => <FilaVisita key={v.id} v={v} dia={dia} onCambio={refrescar} />)}
-          </div>
+      <h2 className="mt-8 text-xl font-bold capitalize">{fechaLarga(dia)}{dia === hoy && ' · hoy'}</h2>
+      {pasado && <p className="mt-1 text-base text-suave" role="status">Es un día pasado: puedes consultarlo, pero no agendar en él.</p>}
+      <div className="mt-3 space-y-4">
+        {visitas.isLoading && <Cargando />}
+        {!visitas.isLoading && delDia.length === 0 && <Vacio titulo="Sin visitas este día" texto={pasado ? 'No hubo visitas agendadas este día.' : todos ? 'Ningún asesor tiene visitas este día. Puedes agendar una abajo.' : 'El asesor tiene el día libre. Puedes agendar una abajo.'} />}
+        {delDia.map((v) => <FilaVisita key={v.id} v={v} todos={todos} onCambio={refrescar} />)}
+      </div>
 
-          <h2 className="mt-8 text-xl font-bold">Esperan una cita ({pendientes.data?.length ?? 0})</h2>
-          <div className="mt-3 space-y-4">
-            {pendientes.isLoading && <Cargando />}
-            {pendientes.data?.length === 0 && <Vacio titulo="Todo agendado" texto="Este asesor no tiene propiedades recién asignadas sin cita." />}
-            {pendientes.data?.map((p) => <Agendar key={p.id} p={p} dia={dia} onListo={refrescar} />)}
-          </div>
+      <h2 className="mt-8 text-xl font-bold">Clientes por agendar ({clientes.data?.length ?? 0})</h2>
+      <p className="mt-1 text-base text-suave">{todos ? 'Clientes de todos los asesores que esperan su visita.' : 'Clientes de este asesor que esperan su visita.'} Al agendar se usa el asesor de cada solicitud.</p>
+      <div className="mt-3 space-y-4">
+        {clientes.isLoading && <Cargando />}
+        {clientes.isError && <Alerta>{(clientes.error as Error).message}</Alerta>}
+        {clientes.data?.length === 0 && <Vacio titulo="Sin clientes por agendar" texto="Cuando un cliente pida contacto o presente una oferta o solicitud de renta, aparecerá aquí para agendar su visita." />}
+        {clientes.data?.map((c) => <AgendarCliente key={`${c.id}-${diaParaAgendar}`} c={c} dia={diaParaAgendar} onListo={refrescar} />)}
+      </div>
 
-          <h2 className="mt-8 text-xl font-bold">Clientes por agendar ({clientes.data?.length ?? 0})</h2>
-          <div className="mt-3 space-y-4">
-            {clientes.isLoading && <Cargando />}
-            {clientes.isError && <Alerta>{(clientes.error as Error).message}</Alerta>}
-            {clientes.data?.length === 0 && <Vacio titulo="Sin clientes por agendar" texto="Cuando un cliente pida contacto con este asesor, aparecerá aquí para agendar su visita." />}
-            {clientes.data?.map((c) => <AgendarCliente key={c.id} c={c} dia={dia} onListo={refrescar} />)}
-          </div>
-        </>
-      )}
+      <h2 className="mt-8 text-xl font-bold">Esperan una cita de valoración ({pendientes.data?.length ?? 0})</h2>
+      <div className="mt-3 space-y-4">
+        {pendientes.isLoading && <Cargando />}
+        {pendientes.data?.length === 0 && <Vacio titulo="Todo agendado" texto="No hay propiedades recién asignadas sin cita." />}
+        {pendientes.data?.map((p) => <Agendar key={`${p.id}-${diaParaAgendar}`} p={p} dia={diaParaAgendar} onListo={refrescar} />)}
+      </div>
     </>
   )
 }

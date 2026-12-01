@@ -66,14 +66,18 @@ export interface VisitaDia {
   propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string }
   dueno: { nombre: string; telefono: string }; contacto: ContactoVisita
 }
+/** Visita del calendario (de un rango de fechas): trae su día y el asesor, para ver a todos a la vez. */
+export interface VisitaRango extends VisitaDia { fecha: string; asesor: { id: number; nombre: string } }
 export interface ClientePorAgendar {
   id: number; fecha: string; mensaje: string | null; estatus: 'NUEVA' | 'ATENDIDA'
   cliente: { nombre: string; telefono: string }
-  propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string; tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion }
+  asesor: { id: number; nombre: string }
+  propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string; tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; precio: number | null; monto_renta: number | null }
 }
 export interface PorAgendar {
   id: number; direccion: string; colonia: string | null; ciudad: string
   tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; cliente: { nombre: string }
+  asesor: { id: number; nombre: string } | null
 }
 export interface VisitaAsesor {
   id: number; fecha: string; hora: string; estatus: EstatusVisita; motivo: 'VALORACION' | 'VISITA_CLIENTE'

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, CircleAlert, CircleCheck, Clock } from 'lucide-react'
 import { api } from '../api'
+import { EtiquetaOperacion } from '../componentes/EtiquetaOperacion'
 import { Alerta, Boton, Cargando, Insignia, Tarjeta, Vacio } from '../componentes/ui'
 import { TEXTO_OPERACION, TEXTO_VISITA, fechaLarga, hace } from '../estatus'
 import type { AsesorPlaza, PanelSolicitudes, SolicitudGerente } from '../tipos'
@@ -53,7 +54,10 @@ function Fila({ s, asesores }: { s: SolicitudGerente; asesores: AsesorPlaza[] })
           <p className="text-base text-suave">{[s.propiedad.colonia, s.propiedad.ciudad].filter(Boolean).join(', ')} · {TEXTO_OPERACION[s.propiedad.tipo_operacion]}</p>
           <p className="text-sm text-suave">Solicitó {hace(s.fecha)} · Lo atiende <strong>{s.asesor.nombre}</strong></p>
         </div>
-        <Estado s={s} />
+        <div className="flex flex-col items-end gap-1">
+          <EtiquetaOperacion tipo={s.propiedad.tipo_operacion} />
+          <Estado s={s} />
+        </div>
       </div>
       {s.mensaje && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-base">“{s.mensaje}”</p>}
       {s.visita && <p className="mt-3 text-base"><strong>Visita:</strong> <span className="capitalize">{fechaLarga(s.visita.fecha)}</span> a las {s.visita.hora}</p>}

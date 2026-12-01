@@ -615,7 +615,7 @@ export class OfertasService {
           await this.notif.enviar(
             [o.cliente.usuario_id],
             'El dueño te hizo una contraoferta',
-            `Para la propiedad en ${lugar} el dueño propone ${dinero(montoContra!)}. Puedes aceptarla, mejorar tu oferta o desistir.`,
+            `Para la propiedad en ${lugar} el dueño propone ${dinero(montoContra)}. Puedes aceptarla, mejorar tu oferta o desistir.`,
             'SISTEMA',
             tx,
             ENLACE.miActividad,
