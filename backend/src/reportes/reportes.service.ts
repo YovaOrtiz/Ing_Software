@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { DIAS_SIN_OFERTAS, ahoraLocal, sumarDias } from '../reglas';
+import {
+  DIAS_SIN_OFERTAS,
+  ahoraLocal,
+  sumarDias,
+  HORAS_ESCALAMIENTO,
+} from '../reglas';
 
 const n = (d: { toString(): string } | number | null | undefined) =>
   d == null ? 0 : Number(d);
@@ -29,7 +34,7 @@ export class ReportesService {
       atrasos,
       sinOfertas,
       sinAsignar,
-      solicitudesPendientes,
+      solicitudesSinVisita,
     ] = await Promise.all([
       this.prisma.propiedad.groupBy({
         by: ['estatus'],
@@ -83,9 +88,17 @@ export class ReportesService {
       this.prisma.propiedad.count({
         where: { estatus: 'REGISTRADA', asesor_id: null },
       }),
-      this.prisma.solicitud_contacto.count({
-        where: { confirmada_por_gerente: false },
-      }),
+      // Clientes que pidieron contacto, siguen en NUEVA y llevan HORAS_ESCALAMIENTO h sin una visita agendada
+      // (la misma condición con la que se avisa al Gerente).
+      this.prisma.$queryRaw<{ n: bigint }[]>`
+        SELECT COUNT(*) AS n FROM solicitud_contacto s
+        WHERE s.estatus = 'NUEVA'
+          AND s.fecha <= ${new Date(Date.now() - HORAS_ESCALAMIENTO * 36e5)}
+          AND NOT EXISTS (
+            SELECT 1 FROM visita v
+            WHERE v.cliente_id = s.cliente_id AND v.propiedad_id = s.propiedad_id
+              AND v.motivo = 'VISITA_CLIENTE' AND v.estatus IN ('PROGRAMADA', 'CONFIRMADA', 'REPROGRAMADA'))
+      `.then((r) => Number(r[0]?.n ?? 0)),
     ]);
 
     // Serie mensual: todos los meses del periodo aparecen, aunque no haya operaciones.
@@ -154,7 +167,7 @@ export class ReportesService {
         pagosAtrasados: atrasos._count._all,
         adeudo: n(atrasos._sum.monto),
       },
-      alertas: { sinOfertas, sinAsignar, solicitudesPendientes },
+      alertas: { sinOfertas, sinAsignar, solicitudesSinVisita },
     };
   }
 }

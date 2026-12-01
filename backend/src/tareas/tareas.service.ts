@@ -14,6 +14,7 @@ import {
   ahoraLocal,
   necesitaAvisoSinOfertas,
   sumarDias,
+  necesitaEscalarSolicitud,
 } from '../reglas';
 
 @Injectable()
@@ -32,6 +33,7 @@ export class TareasService {
   async cadaHora() {
     await this.recordarBorradores();
     await this.escalarSinAsignar();
+    await this.escalarSolicitudes();
     // RF-14: recordatorio de cita al Dueño o Cliente cuando falta menos de un día.
     await this.agenda.recordarVisitas();
     // Ext. 10a: oferta sin respuesta del Dueño → recordatorio al Asesor.
@@ -101,6 +103,76 @@ export class TareasService {
     }
     this.log.log(`${props.length} propiedad(es) escalada(s)`);
     return props.length;
+  }
+
+  /**
+   * Un cliente que pidió contacto y lleva HORAS_ESCALAMIENTO h en NUEVA sin visita agendada: se avisa UNA sola vez al
+   * Gerente de la plaza (`escalada_en` guarda cuándo). El Gerente supervisa; ya no confirma.
+   */
+  async escalarSolicitudes(ahora = new Date()) {
+    const limite = new Date(ahora.getTime() - HORAS_ESCALAMIENTO * 36e5);
+    const candidatas = await this.prisma.solicitud_contacto.findMany({
+      where: { estatus: 'NUEVA', escalada_en: null, fecha: { lte: limite } },
+      include: {
+        cliente: { select: { nombre: true } },
+        asesor: { select: { nombre: true } },
+        propiedad: {
+          select: {
+            colonia: true,
+            ciudad: true,
+            plaza: {
+              select: { gerente_plaza: { select: { usuario_id: true } } },
+            },
+          },
+        },
+      },
+    });
+    let n = 0;
+    for (const s of candidatas) {
+      const conVisita =
+        (await this.prisma.visita.count({
+          where: {
+            cliente_id: s.cliente_id,
+            propiedad_id: s.propiedad_id,
+            motivo: 'VISITA_CLIENTE',
+            estatus: { in: ['PROGRAMADA', 'CONFIRMADA', 'REPROGRAMADA'] },
+          },
+        })) > 0;
+      if (
+        !necesitaEscalarSolicitud(
+          {
+            estatus: s.estatus,
+            fecha: s.fecha,
+            escaladaEn: s.escalada_en,
+            conVisita,
+          },
+          ahora,
+        )
+      )
+        continue;
+      const gerente = s.propiedad.plaza?.gerente_plaza.usuario_id;
+      if (!gerente) continue; // sin plaza no hay a quién avisar
+      // Condición en el UPDATE: si dos ejecuciones coinciden, solo una avisa.
+      const r = await this.prisma.solicitud_contacto.updateMany({
+        where: { id: s.id, escalada_en: null },
+        data: { escalada_en: ahora },
+      });
+      if (!r.count) continue;
+      const lugar = [s.propiedad.colonia, s.propiedad.ciudad]
+        .filter(Boolean)
+        .join(', ');
+      await this.notif.enviar(
+        [gerente],
+        'Cliente sin visita agendada por más de 24 horas',
+        `${s.cliente.nombre} pidió contacto por la propiedad en ${lugar} (asesor: ${s.asesor.nombre}) y lleva más de 24 h sin visita agendada.`,
+        'SISTEMA',
+        undefined,
+        ENLACE.solicitudes,
+      );
+      n++;
+    }
+    if (n) this.log.log(`${n} solicitud(es) sin visita escalada(s)`);
+    return n;
   }
 
   /** RF-10: propiedad publicada sin ninguna oferta tras 60 días → aviso al Asesor y al Gerente (se repite cada 60 días). */

@@ -199,5 +199,5 @@ export interface ResumenReportes {
   comisiones: { credix: number; asesores: number }
   porMes: { mes: string; operaciones: number; credix: number; asesores: number }[]
   rentas: { pagosAtrasados: number; adeudo: number }
-  alertas: { sinOfertas: number; sinAsignar: number; solicitudesPendientes: number }
+  alertas: { sinOfertas: number; sinAsignar: number; solicitudesSinVisita: number }
 }

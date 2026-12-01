@@ -32,7 +32,7 @@ export function Reportes() {
       <h2 className="mt-6 text-xl font-bold">Lo que requiere atención</h2>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Dato titulo="Sin asesor asignado" valor={r.alertas.sinAsignar} aviso={r.alertas.sinAsignar > 0} />
-        <Dato titulo="Solicitudes sin confirmar" valor={r.alertas.solicitudesPendientes} aviso={r.alertas.solicitudesPendientes > 0} />
+        <Dato titulo="Clientes sin visita agendada (24+ h)" valor={r.alertas.solicitudesSinVisita} aviso={r.alertas.solicitudesSinVisita > 0} />
         <Dato titulo="Publicadas sin ofertas (60+ días)" valor={r.alertas.sinOfertas} aviso={r.alertas.sinOfertas > 0} />
         <Dato titulo="Pagos de renta atrasados" valor={`${r.rentas.pagosAtrasados} · ${peso(r.rentas.adeudo)}`} aviso={r.rentas.pagosAtrasados > 0} />
       </dl>
