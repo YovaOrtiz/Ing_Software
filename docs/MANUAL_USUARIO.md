@@ -144,9 +144,8 @@ La revisión llega **agrupada por propiedad**: una tarjeta por cada propiedad qu
 
 Menú: *Inicio*, *Sin plaza*, *Reportes*, *Comisiones*, *Avisos*.
 - **Avisos:** aquí llegan los **escalamientos** (por ejemplo, una propiedad sin asesor por más de 24 horas, o de una ciudad sin plaza).
-- **Sin plaza:** las propiedades que un dueño registró en una ciudad donde SAGI **no tiene plaza** (oficina). Arriba ves dónde sí tenemos plaza y el rango de precios de venta y renta publicado en cada una. De cada solicitud ves la propiedad, la ciudad que escribió el dueño y sus datos de contacto, y puedes:
+- **Sin plaza:** las propiedades que un dueño registró en una ciudad donde SAGI **no tiene plaza** (oficina). Arriba ves dónde sí tenemos plaza y el rango de precios de venta y renta publicado en cada una. De cada solicitud ves la propiedad, la ciudad que escribió el dueño y sus datos de contacto, y la única acción es:
   - **Rechazar: no tenemos plaza.** Antes de enviar ves el **mensaje exacto** que recibirá el dueño: que su propiedad no está disponible porque no hay plaza en esa ciudad, en qué ciudades sí tenemos plaza (con los rangos de venta y renta) y que puede volver a registrarla si estaba en una de ellas. Puedes agregar una **nota** de hasta 200 caracteres. La propiedad queda **Rechazada**: el dueño la ve así en *Mis propiedades*, y deja de escalarse.
-  - **Asignar a una plaza.** Úsalo cuando el dueño solo **escribió mal la ciudad** (por ejemplo «CLN» en lugar de Culiacán). La propiedad pasa a esa plaza, le avisa a su gerente para que asigne asesor y se lo notifica al dueño.
   Una solicitud solo se responde una vez.
 - **Reportes:** propiedades por estatus y por plaza, ofertas, operaciones, comisiones por mes, y lo que requiere atención (sin asesor, clientes sin visita agendada por 24 horas o más, propiedades sin ofertas por 60 días, rentas atrasadas). Solo cifras generales.
 - **Comisiones:** define los **porcentajes** del asesor y de SAGI (máximo 25 % cada uno). Los cambios aplican **desde hoy** a las operaciones que se formalicen; las ya cerradas conservan los suyos.

@@ -474,11 +474,8 @@ Automático: `cd backend && npm run e2e:contacto` (77 comprobaciones: contacto d
 | 8 | Comercial | En la de `Tijuana`: **Rechazar: no tenemos plaza** | Muestra «Esto es lo que recibirá el dueño» con el mensaje completo | ☐ |
 | 9 | Comercial | Escribe una nota («Pronto abriremos en tu ciudad») → **Enviar rechazo** | La solicitud sale de la lista | ☐ |
 | 10 | Dueño | Avisos y **Mis propiedades** | Aviso **«Tu propiedad no está disponible»** (no hay plaza en Tijuana, dónde sí hay, rangos, la nota). La propiedad figura **Rechazada**, sin línea de tiempo, con las ciudades donde sí hay plaza y el botón *Registrar otra propiedad* | ☐ |
-| 11 | Comercial | En la de `CLN`: **Asignar a una plaza** → *Plaza Culiacán* → **Asignar a esa plaza** | La solicitud sale de la lista | ☐ |
-| 12 | Gerente **Culiacán** | Avisos y Mi plaza | Aviso «Nueva propiedad por asignar» y la propiedad en *Por asignar* (ya con ciudad *Culiacán*). El de Mazatlán no la ve | ☐ |
-| 13 | Dueño | Avisos | Aviso **«Ya atendemos tu propiedad»** | ☐ |
-| 14 | Gerente, asesor o dueño | Escribe `http://localhost:5173/sin-plaza` | Lo regresa al inicio (solo Comercial tiene ese permiso) | ☐ |
-| 15 | Terminal | Adelanta la fecha de la rechazada (30 h) y corre `node test/e2e/tareas.cjs escalar` | **No** la escala: lo rechazado deja de avisarse | ☐ |
+| 11 | Gerente, asesor o dueño | Escribe `http://localhost:5173/sin-plaza` | Lo regresa al inicio (solo Comercial tiene ese permiso) | ☐ |
+| 12 | Terminal | Adelanta la fecha de la rechazada (30 h) y corre `node test/e2e/tareas.cjs escalar` | **No** la escala: lo rechazado deja de avisarse | ☐ |
 
 Automático: `cd backend && npm run e2e:sinplaza`.
 
