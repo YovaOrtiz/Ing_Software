@@ -210,6 +210,12 @@ const cuantos = (usuario_id, asunto) => p.notificacion.count({ where: { usuario_
     ok(e2[0] === 0 || !(await p.notificacion.count({ where: { usuario_id: uRoberto, fecha: { gte: INICIO }, asunto: 'Cliente sin visita agendada por más de 24 horas', mensaje: { contains: c5.nombre }, id: { gt: avE[0].id } } })), 'Con visita agendada ya no se escala');
     const rep2 = (await api(tComercial, 'GET', '/reportes/resumen')).json.alertas.solicitudesSinVisita;
     ok(rep2 === base, `Y deja de contar en Reportes (${rep} → ${rep2})`);
+
+    // ============ 6. Todos los avisos de este flujo llevan enlace y su destinatario puede abrirlo ============
+    try {
+      const out = execFileSync('node', [`${R}/test/e2e/avisos-enlaces.cjs`], { cwd: R, env: { ...process.env, MINUTOS: '3' }, encoding: 'utf8' });
+      ok(/Todas las comprobaciones pasaron/.test(out), `Escáner de avisos: todos los avisos de este flujo llevan enlace y su destinatario puede abrirlo (${(out.match(/Avisos revisados[^\n]*/) ?? [''])[0]})`);
+    } catch (e) { ok(false, `Escáner de avisos: ${String(e.stdout ?? e.message).split('\n').filter((l) => /✘/.test(l)).join(' | ')}`); }
   } catch (e) { console.error('✘ Error inesperado:', e); fallos++; }
   finally {
     await p.visita.deleteMany({ where: { OR: [{ cliente_id: { in: clientes } }, { propiedad_id: { in: props } }] } });

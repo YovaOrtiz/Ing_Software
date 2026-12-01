@@ -113,7 +113,6 @@ r = await api(comprador, 'GET', '/documentos/1/archivo');
 ok(r.s === 404 || r.s === 403, `El cliente NO ve documentos legales (${r.s})`);
 
 // ---- Solicitud de contacto ----
-const avisosAsesorAntes = (await avisos(asesor)).filter((n) => n.asunto === 'Un cliente quiere contactarte').length;
 r = await api(dueno, 'POST', '/solicitudes', { propiedadId });
 ok(r.s === 409, `No puedes pedir contacto por tu propia propiedad (${r.s})`);
 r = await api(comprador, 'POST', '/solicitudes', { propiedadId, mensaje: 'Me interesa, ¿puedo verla el sábado?' });
@@ -131,7 +130,8 @@ ok(mia?.estado === 'ASESOR_ASIGNADO' && !!mia.asesor?.telefono, 'El cliente ve a
 r = await api(asesor, 'GET', '/asesor/interesados');
 const inter = r.j.find((s) => s.propiedad.id === propiedadId);
 ok(!!inter && inter.cliente.telefono === '6671234567' && inter.mensaje?.includes('sábado'), 'El asesor ve de inmediato al cliente, su teléfono y su mensaje (sin esperar al Gerente)');
-ok((await avisos(asesor)).filter((n) => n.asunto === 'Un cliente quiere contactarte').length === avisosAsesorAntes + 1, 'El asesor recibió su aviso (uno solo)');
+// (otro cliente también pidió contacto en este flujo y su aviso también llega de inmediato: se cuenta solo el de esta compradora)
+ok((await avisos(asesor)).filter((n) => n.asunto === 'Un cliente quiere contactarte' && n.mensaje?.includes('Compradora')).length === 1, 'El asesor recibió el aviso de esta compradora (uno solo)');
 
 r = await api(gerente, 'GET', '/gerente/solicitudes');
 const pend = r.j.solicitudes?.find((s) => s.cliente.nombre.startsWith('Compradora'));
