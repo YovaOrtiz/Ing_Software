@@ -7,6 +7,7 @@ import {
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { AlmacenService } from '../archivos/almacen.service';
+import { PlazasService } from '../plazas/plazas.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
@@ -33,6 +34,7 @@ export class PropiedadesService {
     private notif: ServicioNotificaciones,
     private bitacora: BitacoraEstatus,
     private almacen: AlmacenService,
+    private plazas: PlazasService,
   ) {}
 
   // ---------- Perfiles por usuario ----------
@@ -188,9 +190,14 @@ export class PropiedadesService {
         },
       },
     });
+    // Si alguna fue rechazada por ciudad sin plaza, se le dice dónde sí tenemos (siempre al día).
+    const infoPlazas = props.some((x) => x.estatus === 'RECHAZADA')
+      ? await this.plazas.textoCobertura()
+      : null;
     return props.map(({ asesor, cambio_estatus, fotografia, ...p }) => ({
       ...p,
       asesor,
+      infoPlazas: p.estatus === 'RECHAZADA' ? infoPlazas : null,
       fotos: fotografia,
       puedeEditarFotos: ESTATUS_FOTOS_DUENO.includes(p.estatus),
       historial: cambio_estatus,

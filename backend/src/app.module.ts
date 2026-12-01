@@ -9,6 +9,8 @@ import { ServiciosModule } from './servicios/servicios.module';
 import { NotificacionesController } from './servicios/notificaciones.controller';
 import { PropiedadesController } from './propiedades/propiedades.controller';
 import { PropiedadesService } from './propiedades/propiedades.service';
+import { PlazasController } from './plazas/plazas.controller';
+import { PlazasService } from './plazas/plazas.service';
 import { TareasService } from './tareas/tareas.service';
 import { AgendaController } from './agenda/agenda.controller';
 import { AgendaService } from './agenda/agenda.service';
@@ -46,6 +48,7 @@ import { ValoracionService } from './valoracion/valoracion.service';
   ],
   controllers: [
     PropiedadesController,
+    PlazasController,
     NotificacionesController,
     AgendaController,
     ValoracionController,
@@ -60,6 +63,7 @@ import { ValoracionService } from './valoracion/valoracion.service';
   ],
   providers: [
     PropiedadesService,
+    PlazasService,
     AgendaService,
     AlmacenService,
     ValoracionService,

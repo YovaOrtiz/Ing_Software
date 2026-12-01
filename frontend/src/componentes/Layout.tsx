@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Bell, CalendarDays, FileText, HandCoins, House, LogOut, Search, UserRound, Users, ClipboardCheck, BarChart3, Building2, Wallet, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarDays, FileText, HandCoins, House, LogOut, Search, UserRound, Users, ClipboardCheck, BarChart3, Building2, Wallet, MapPinOff, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { NavLink, Outlet } from 'react-router-dom'
 import { api } from '../api'
@@ -21,6 +21,7 @@ const ENLACES: Enlace[] = [
   { a: '/ofertas', texto: 'Ofertas', icono: HandCoins, permiso: 'ofertas.gestionar' },
   { a: '/gerente', texto: 'Mi plaza', icono: Building2, permiso: 'plaza.administrar' },
   { a: '/solicitudes', texto: 'Solicitudes', icono: ClipboardCheck, permiso: 'solicitudes.confirmar' },
+  { a: '/sin-plaza', texto: 'Sin plaza', icono: MapPinOff, permiso: 'plazas.resolver' },
   { a: '/agenda', texto: 'Agenda', icono: CalendarDays, permiso: 'agenda.gestionar' },
   { a: '/legal', texto: 'Revisión', icono: FileText, permiso: 'legal.revisar' },
   { a: '/contratos', texto: 'Contratos', icono: FileText, permiso: 'contratos.administrar' },

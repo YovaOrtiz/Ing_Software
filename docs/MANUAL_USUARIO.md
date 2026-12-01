@@ -32,8 +32,9 @@ En la pantalla de entrada toca **Registrarse**, escribe tu nombre, correo, telé
 6. **Fotos de tu propiedad:** en cada tarjeta de **Mis propiedades** está la sección *Fotografías*. Mientras el caso no esté publicado puedes **agregar o quitar fotos** cuando quieras; tu asesor recibe un aviso con tu primera foto. Cuando la propiedad ya está **publicada**, las fotos las cambia tu asesor: pídeselo a él.
 7. Tu asesor te contactará, hará una visita de valoración (la agenda la Secretaria; te llega un aviso y un recordatorio), y reunirá fotos y documentos. El Área Legal revisa los documentos.
 8. Si una propiedad queda **En pausa**, verás el motivo (por ejemplo, un documento rechazado) y qué hacer.
-9. Cuando llegue una oferta, **tu asesor te la presenta** (SAGI es intermediario: no recibes un aviso directo del cliente) **y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
-10. Al cerrar la operación ante el notario, recibes la confirmación.
+9. **Si tu ciudad no tiene plaza:** al terminar el registro te avisamos que aún no tenemos oficina ahí, y en *Mis propiedades* dice que **Gerencia Comercial revisará tu caso**. Si la ciudad estaba mal escrita, la asignan a la plaza correcta. Si de verdad no tenemos plaza, tu propiedad queda **Rechazada** y recibes un aviso que explica por qué, en qué ciudades sí tenemos plaza y los rangos de venta y renta; puedes registrar otra propiedad en una de ellas.
+10. Cuando llegue una oferta, **tu asesor te la presenta** (SAGI es intermediario: no recibes un aviso directo del cliente) **y registra tu respuesta**: tú decides si aceptas, rechazas o haces una contraoferta.
+11. Al cerrar la operación ante el notario, recibes la confirmación.
 
 ### Buscar una propiedad
 1. Toca **Buscar** en el menú.
@@ -136,8 +137,12 @@ La lista muestra los documentos pendientes, los más antiguos primero. Cada uno 
 
 ## 6. Gerencia Comercial
 
-Menú: *Inicio*, *Reportes*, *Comisiones*, *Avisos*.
+Menú: *Inicio*, *Sin plaza*, *Reportes*, *Comisiones*, *Avisos*.
 - **Avisos:** aquí llegan los **escalamientos** (por ejemplo, una propiedad sin asesor por más de 24 horas, o de una ciudad sin plaza).
+- **Sin plaza:** las propiedades que un dueño registró en una ciudad donde SAGI **no tiene plaza** (oficina). Arriba ves dónde sí tenemos plaza y el rango de precios de venta y renta publicado en cada una. De cada solicitud ves la propiedad, la ciudad que escribió el dueño y sus datos de contacto, y puedes:
+  - **Rechazar: no tenemos plaza.** Antes de enviar ves el **mensaje exacto** que recibirá el dueño: que su propiedad no está disponible porque no hay plaza en esa ciudad, en qué ciudades sí tenemos plaza (con los rangos de venta y renta) y que puede volver a registrarla si estaba en una de ellas. Puedes agregar una **nota** de hasta 200 caracteres. La propiedad queda **Rechazada**: el dueño la ve así en *Mis propiedades*, y deja de escalarse.
+  - **Asignar a una plaza.** Úsalo cuando el dueño solo **escribió mal la ciudad** (por ejemplo «CLN» en lugar de Culiacán). La propiedad pasa a esa plaza, le avisa a su gerente para que asigne asesor y se lo notifica al dueño.
+  Una solicitud solo se responde una vez.
 - **Reportes:** propiedades por estatus y por plaza, ofertas, operaciones, comisiones por mes, y lo que requiere atención (sin asesor, solicitudes sin confirmar, propiedades sin ofertas por 60 días, rentas atrasadas). Solo cifras generales.
 - **Comisiones:** define los **porcentajes** del asesor y de SAGI (máximo 25 % cada uno). Los cambios aplican **desde hoy** a las operaciones que se formalicen; las ya cerradas conservan los suyos.
 
@@ -178,3 +183,4 @@ Menú: *Inicio*, *Reportes*, *Comisiones*. Son pantallas de **consulta**: los re
 | Publicada | Aparece en el catálogo |
 | En negociación | Hay una oferta aceptada y se prepara la formalización |
 | Vendida / Rentada | La operación se firmó ante el notario |
+| Rechazada | SAGI no tiene plaza (oficina) en la ciudad de la propiedad; el dueño recibió el aviso con dónde sí hay plaza |

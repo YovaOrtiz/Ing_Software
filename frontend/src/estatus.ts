@@ -11,12 +11,13 @@ export const TEXTO_ESTATUS: Record<Estatus, string> = {
   VENDIDA: 'Vendida',
   RENTADA: 'Rentada',
   CANCELADA: 'Cancelada',
+  RECHAZADA: 'Rechazada',
 }
 
 /** Lo que ve el personal de SAGI. */
 export const TEXTO_ESTATUS_INTERNO: Record<Estatus, string> = {
   REGISTRADA: 'Por asignar', ASIGNADA: 'Asignada', VALORADA: 'Valorada', EN_PAUSA: 'En pausa', PUBLICADA: 'Publicada',
-  EN_NEGOCIACION: 'En negociación', VENDIDA: 'Vendida', RENTADA: 'Rentada', CANCELADA: 'Cancelada',
+  EN_NEGOCIACION: 'En negociación', VENDIDA: 'Vendida', RENTADA: 'Rentada', CANCELADA: 'Cancelada', RECHAZADA: 'Rechazada',
 }
 
 export const PASOS: { clave: Estatus[]; titulo: string }[] = [

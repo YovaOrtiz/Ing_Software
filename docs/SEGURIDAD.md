@@ -8,7 +8,7 @@ Las pruebas viven en `backend/test/e2e/` (ver su `README.md`) y se pueden repeti
 
 | # | Riesgo | Estado | Evidencia principal |
 |---|---|---|---|
-| A01 | Control de acceso roto | ✅ Sin hallazgos abiertos | Matriz automática: **82 rutas × 8 roles + 5 tipos de token falso = 1001 comprobaciones, 0 fallos**. Aislamiento entre usuarios del mismo rol: **29 casos, 0 fallos** |
+| A01 | Control de acceso roto | ✅ Sin hallazgos abiertos | Matriz automática: **85 rutas × 8 roles + 5 tipos de token falso = 1040 comprobaciones, 0 fallos**. Aislamiento entre usuarios del mismo rol: **29 casos, 0 fallos** |
 | A02 | Fallos criptográficos | ✅ con riesgos residuales | argon2id, tokens hasheados, JWT con algoritmo fijo, secretos validados al arrancar |
 | A03 | Inyección | ✅ | Consultas parametrizadas, validación con lista blanca, 7 entradas hostiles probadas |
 | A04 | Diseño inseguro | ✅ | Invariantes de negocio respaldados por la base de datos; 10 carreras y 3 rondas de 8 contendientes sin un solo 500 |
@@ -39,7 +39,7 @@ Las pruebas viven en `backend/test/e2e/` (ver su `README.md`) y se pueden repeti
 ## Evidencia por riesgo
 
 ### A01 · Control de acceso
-- **Matriz automática de rutas** (`seguridad-permisos.cjs`): enumera todas las rutas del backend leyendo los decoradores, y prueba cada una con los 8 roles, sin sesión, con token basura, con firma ajena, expirado y con `alg: none`. Resultado: 82 rutas, 77 protegidas; las 5 públicas son exactamente registro, login, refresh, logout y `GET /api/salud` (que no devuelve datos). Las únicas rutas sin restricción de rol son los avisos, el perfil propio y el cambio de contraseña propio (que exige la contraseña actual); todas actúan solo sobre el usuario del token.
+- **Matriz automática de rutas** (`seguridad-permisos.cjs`): enumera todas las rutas del backend leyendo los decoradores, y prueba cada una con los 8 roles, sin sesión, con token basura, con firma ajena, expirado y con `alg: none`. Resultado: 85 rutas, 80 protegidas; las 5 públicas son exactamente registro, login, refresh, logout y `GET /api/salud` (que no devuelve datos). Las únicas rutas sin restricción de rol son los avisos, el perfil propio y el cambio de contraseña propio (que exige la contraseña actual); todas actúan solo sobre el usuario del token.
 - **Motivo de un cambio de asesor** (vacaciones, incapacidad…): puede ser un dato personal del asesor. Se guarda en una columna aparte (`cambio_estatus.motivo_interno`, migración 009) que solo devuelve la ficha del Gerente de Plaza; el endpoint del dueño no la selecciona (comprobado con `e2e:reasignacion`: el dueño no la recibe).
 - **Aislamiento entre usuarios** (`seguridad-aislamiento.cjs`): un asesor, un gerente de otra plaza y un cliente sin relación intentan leer o modificar operaciones, ofertas, créditos, propiedades y documentos ajenos. 29 de 29 responden 403/404.
 - **Restricción 2.4**: el catálogo no expone dirección exacta ni datos del dueño (probado en las pruebas de la Fase 3).

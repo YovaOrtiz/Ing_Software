@@ -1,4 +1,4 @@
-export type Estatus = 'REGISTRADA' | 'ASIGNADA' | 'VALORADA' | 'EN_PAUSA' | 'PUBLICADA' | 'EN_NEGOCIACION' | 'VENDIDA' | 'RENTADA' | 'CANCELADA'
+export type Estatus = 'REGISTRADA' | 'ASIGNADA' | 'VALORADA' | 'EN_PAUSA' | 'PUBLICADA' | 'EN_NEGOCIACION' | 'VENDIDA' | 'RENTADA' | 'CANCELADA' | 'RECHAZADA'
 export type TipoOperacion = 'VENTA' | 'RENTA'
 export type TipoInmueble = 'CASA' | 'DEPARTAMENTO' | 'TERRENO' | 'LOCAL' | 'OFICINA' | 'BODEGA'
 
@@ -10,6 +10,18 @@ export interface MiPropiedad {
   precio: string | null; monto_renta: string | null; estatus: Estatus; fecha_registro: string
   asesor: { nombre: string; telefono: string } | null; historial: Cambio[]
   fotos: { id: number; descripcion: string | null }[]; puedeEditarFotos: boolean
+  /** Sin plaza = la ciudad no tiene oficina de SAGI. `infoPlazas` solo viene si fue rechazada. */
+  plaza_id: number | null; infoPlazas: string | null
+}
+
+export interface SolicitudSinPlaza {
+  id: number; direccion: string; colonia: string | null; ciudad: string
+  tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; con_administracion: boolean
+  fecha_registro: string; horas: number; dueno: Contacto; mensaje: string
+}
+export interface PanelSinPlaza {
+  plazas: { id: number; nombre: string; ciudad: string }[]
+  cobertura: string; solicitudes: SolicitudSinPlaza[]
 }
 
 export interface AsesorPlaza { id: number; nombre: string; carga_actual: number; carga_maxima: number; saturado: boolean }

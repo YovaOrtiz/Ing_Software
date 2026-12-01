@@ -60,6 +60,7 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | De punta a punta por fase | `npm run e2e:fase2` … `e2e:fase5` | Necesitan backend y base corriendo; **crean datos de prueba** |
 | Fotos del dueño y del asesor | `npm run e2e:fotos` | 27 comprobaciones; borra sus datos y archivos |
 | Detalle del Gerente de Plaza | `npm run e2e:gerente` | 21 comprobaciones (aislamiento entre plazas incluido); borra sus datos |
+| Ciudades sin plaza (rechazar o asignar) | `npm run e2e:sinplaza` | 33 comprobaciones; usa datos propios |
 | Un asesor cambia de plaza | `npm run e2e:asesor` | 14 comprobaciones; la regresa a su plaza al terminar |
 | Cambio de gerente de una plaza | `npm run e2e:plaza` | 15 comprobaciones; intercambia gerentes y **siempre** los regresa |
 | Cambio de asesor con motivo | `npm run e2e:reasignacion` | 16 comprobaciones; restaura la carga de los asesores y borra sus datos |

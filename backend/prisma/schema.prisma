@@ -584,6 +584,8 @@ enum propiedad_estatus {
   VENDIDA
   RENTADA
   CANCELADA
+  /// Gerencia Comercial la rechazó: SAGI no tiene plaza en esa ciudad.
+  RECHAZADA
 }
 
 /// Un rol es una fila: se crea con un INSERT (o el script crear-rol) y sus permisos con rol_permiso.

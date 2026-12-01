@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ClipboardCheck, FileCheck2, HandCoins, Home, Search, UserCheck, Users, type LucideIcon } from 'lucide-react'
+import { Building2, CalendarDays, ClipboardCheck, FileCheck2, HandCoins, Home, MapPinOff, Search, UserCheck, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../useAuth'
 import { Tarjeta } from '../componentes/ui'
@@ -19,6 +19,7 @@ const OPCIONES: Opcion[] = [
   { icono: CalendarDays, titulo: 'Agenda de asesores', texto: 'Agenda visitas y confirma con los clientes.', a: '/agenda', permiso: 'agenda.gestionar' },
   { icono: FileCheck2, titulo: 'Revisión documental', texto: 'Aprueba o rechaza la documentación legal de las propiedades.', a: '/legal', permiso: 'legal.revisar' },
   { icono: Building2, titulo: 'Rentas con administración', texto: 'Contratos que SAGI administra, sus cobros mensuales y los pagos atrasados.', a: '/contratos', permiso: 'contratos.administrar' },
+  { icono: MapPinOff, titulo: 'Solicitudes sin plaza', texto: 'Propiedades registradas en ciudades donde aún no tenemos oficina: recházalas con aviso al dueño o asígnalas a una plaza.', a: '/sin-plaza', permiso: 'plazas.resolver' },
   { icono: Building2, titulo: 'Reportes', texto: 'Propiedades, operaciones, ingresos y lo que requiere atención.', a: '/reportes', permiso: 'reportes.ver' },
   { icono: HandCoins, titulo: 'Porcentajes de comisión', texto: 'Define lo que gana el asesor y SAGI en cada operación.', a: '/comisiones', permiso: 'comisiones.definir' },
   { icono: HandCoins, titulo: 'Porcentajes de comisión', texto: 'Consulta los porcentajes vigentes y su historial.', a: '/comisiones', permiso: 'comisiones.consultar', ocultaSi: 'comisiones.definir' },

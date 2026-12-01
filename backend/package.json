@@ -30,7 +30,8 @@
     "e2e:gerente": "node test/e2e/gerente-detalle.cjs",
     "e2e:reasignacion": "node test/e2e/reasignacion-motivo.cjs",
     "e2e:plaza": "node test/e2e/plaza-gerente.cjs",
-    "e2e:asesor": "node test/e2e/asesor-plaza.cjs"
+    "e2e:asesor": "node test/e2e/asesor-plaza.cjs",
+    "e2e:sinplaza": "node test/e2e/sin-plaza.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

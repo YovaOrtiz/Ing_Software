@@ -105,11 +105,12 @@ reglas.ts    →  funciones puras (sin base de datos) con las reglas del negocio
 | `operaciones` | Expediente, notario, formalización, comisiones, posponer y cancelar | 10 |
 | `creditos` | Solicitud de crédito a la financiera | 4 |
 | `rentas` | Cobros mensuales y pagos | 3 |
+| `plazas` | Gerencia Comercial responde las propiedades de ciudades sin plaza: las rechaza (aviso al dueño) o las asigna a una plaza | 3 |
 | `reportes` | Cifras para Gerencia Comercial y Dirección | 1 |
 | `servicios` | Avisos (notificaciones) y bitácora de estatus | 3 |
 | `salud` | Comprobación de que el servidor vive (`/api/salud`) | 1 |
 
-Son **82 rutas** en total, todas bajo `/api`.
+Son **85 rutas** en total, todas bajo `/api`.
 
 ### 3.2 Qué pasa con cada petición
 
@@ -245,7 +246,7 @@ Variables obligatorias del backend: `DATABASE_URL`, `JWT_SECRET`, `APP_URL`. Sin
 |---|---|---|
 | Reglas de negocio | 102 pruebas unitarias (`npm test`) | 102 / 102 |
 | Flujos completos contra la API real | Scripts `e2e:fase2…5` en `backend/test/e2e/` | Ver `backend/test/e2e/README.md` |
-| Permisos | Todas las rutas × 8 roles × tokens falsos (1001 comprobaciones) | 0 fallos |
+| Permisos | Todas las rutas × 8 roles × tokens falsos (1040 comprobaciones) | 0 fallos |
 | Roles en la base | Crear, cambiar y desactivar un rol solo con SQL (`npm run e2e:roles`) | 10 / 10 |
 | Aislamiento entre usuarios | 29 casos de acceso a datos ajenos | 0 fallos |
 | Accesibilidad | axe-core WCAG 2.1 AA en Chrome real | 0 hallazgos en lo auditado |

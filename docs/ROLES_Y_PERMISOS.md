@@ -24,7 +24,7 @@ Reglas que garantiza la base:
 - Un usuario con `activo = 0` tampoco.
 - Los 8 roles originales están marcados `de_sistema = 1`.
 
-## 2. Catálogo de permisos (19)
+## 2. Catálogo de permisos (20)
 
 | Permiso | Qué abre |
 |---|---|
@@ -32,6 +32,7 @@ Reglas que garantiza la base:
 | `catalogo.consultar` | Buscar en el catálogo, ver fichas, búsquedas con alerta, «Mi actividad» |
 | `contacto.solicitar` | Pedir que un asesor lo contacte |
 | `ofertas.presentar` | Presentar ofertas y responder contraofertas |
+| `plazas.resolver` | Responder las propiedades registradas en ciudades **sin plaza**: rechazarlas (con aviso al dueño) o asignarlas a una plaza existente. Lo tiene Gerencia Comercial |
 | `plaza.administrar` | Ver la plaza, abrir la solicitud completa de cada propiedad y los casos de cada asesor de su plaza, y asignar o reasignar asesores |
 | `solicitudes.confirmar` | Confirmar solicitudes de contacto de clientes |
 | `casos.atender` | Ver casos y visitas asignadas |
@@ -59,7 +60,7 @@ Lista actualizada: `SELECT codigo, descripcion FROM permiso;` o `npm run rol:cre
 | `GERENTE_PLAZA` | plaza.administrar, solicitudes.confirmar, archivos.ver |
 | `SECRETARIA` | agenda.gestionar |
 | `AREA_LEGAL` | legal.revisar, archivos.ver |
-| `GERENCIA_COMERCIAL` | comisiones.consultar, comisiones.definir, reportes.ver |
+| `GERENCIA_COMERCIAL` | comisiones.consultar, comisiones.definir, plazas.resolver, reportes.ver |
 | `GERENCIA_ADMIN_PROPIEDADES` | contratos.administrar |
 | `DIRECCION_GENERAL` | comisiones.consultar, reportes.ver |
 
@@ -145,4 +146,4 @@ SELECT u.correo, r.codigo FROM usuario u JOIN rol r ON r.id=u.rol_id ORDER BY r.
 | Prueba | Qué demuestra |
 |---|---|
 | `npm run e2e:roles` | Crea un rol en la base, lo asigna, le agrega y le quita permisos, lo desactiva y confirma que no se puede borrar con usuarios. Todo sin reiniciar. |
-| `npm run e2e:seguridad` | 82 rutas × 8 roles × tokens falsos (1001 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |
+| `npm run e2e:seguridad` | 85 rutas × 8 roles × tokens falsos (1040 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |

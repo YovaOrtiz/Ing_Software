@@ -533,3 +533,55 @@ export function necesitaRecordatorioPago(
   const faltan = diasEntre(hoy, fechaLimite);
   return faltan >= 0 && faltan <= DIAS_RECORDATORIO_PAGO;
 }
+
+/** Dónde tiene plaza SAGI y a qué precios se vende y se renta ahí (según lo publicado). */
+export interface CoberturaPlaza {
+  ciudad: string;
+  nombre: string;
+  venta: { desde: number; hasta: number; total: number } | null;
+  renta: { desde: number; hasta: number; total: number } | null;
+}
+
+const pesos = (n: number) =>
+  new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+    maximumFractionDigits: 0,
+  }).format(n);
+
+const rango = (r: { desde: number; hasta: number }) =>
+  r.desde === r.hasta ? `por ${pesos(r.desde)}` : `de ${pesos(r.desde)} a ${pesos(r.hasta)}`;
+
+/** «Culiacán (ventas de $… a $…; rentas de $… a $…) y Mazatlán»: solo menciona los rangos que existen. */
+export function textoCoberturaPlazas(c: CoberturaPlaza[]): string {
+  if (!c.length) return 'Por ahora no tenemos plazas registradas';
+  const una = (x: CoberturaPlaza) => {
+    const partes: string[] = [];
+    if (x.venta) partes.push(`ventas ${rango(x.venta)}`);
+    if (x.renta) partes.push(`rentas ${rango(x.renta)}`);
+    return partes.length ? `${x.ciudad} (${partes.join('; ')})` : x.ciudad;
+  };
+  const lista = c.map(una);
+  return lista.length === 1
+    ? lista[0]
+    : `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}`;
+}
+
+/** Mensaje que recibe el dueño cuando Gerencia Comercial rechaza una propiedad de una ciudad sin plaza. */
+export function mensajeSinPlaza(d: {
+  ciudad: string;
+  direccion: string;
+  cobertura: CoberturaPlaza[];
+  nota?: string;
+}): string {
+  const nota = d.nota?.trim().slice(0, 200);
+  const base =
+    `Tu propiedad en ${d.direccion}, ${d.ciudad} no está disponible: por ahora SAGI no tiene plaza (oficina) en ${d.ciudad}. ` +
+    `Tenemos plaza en ${textoCoberturaPlazas(d.cobertura)}. ` +
+    `Si tu propiedad está en una de esas ciudades, vuelve a registrarla escribiendo bien la ciudad.`;
+  return (nota ? `${base} Nota de SAGI: ${nota}` : base).slice(0, 1000);
+}
+
+/** Motivo corto que queda en el historial de la propiedad (máx. 255 caracteres). */
+export const motivoRechazoSinPlaza = (ciudad: string) =>
+  `Rechazada: SAGI aún no tiene plaza en «${ciudad}»`.slice(0, 255);

@@ -49,7 +49,7 @@ Todas terminan en `@sagi.test`. **Cada una tiene su propia contraseña** en `bac
 | `asesor3@` (Daniela Ruiz) | Asesor, Mazatlán | ídem |
 | `secretaria@` | Secretaria | Inicio · Agenda · Avisos |
 | `legal@` | Área Legal | Inicio · Revisión · Avisos |
-| `comercial@` | Gerencia Comercial | Inicio · Reportes · Comisiones · Avisos |
+| `comercial@` | Gerencia Comercial | Inicio · Sin plaza · Reportes · Comisiones · Avisos |
 | `admin.propiedades@` | Gerencia Admin. de Propiedades | Inicio · Contratos · Avisos |
 | `direccion@` | Dirección General | Inicio · Reportes · Comisiones · Avisos |
 
@@ -437,11 +437,22 @@ Con la propiedad `Calle Prueba 101` (o cualquiera *Asignada* con un asesor):
 | 1 | Dueño | Registra una propiedad con ciudad `mazatlan` (sin acento, minúsculas) | Se registra | ☐ |
 | 2 | Gerente **Mazatlán** | Mi plaza | La ve en *Por asignar*; puede asignarla a **Daniela Ruiz** (la única de su plaza) | ☐ |
 | 3 | Gerente **Culiacán** | Mi plaza | **No** la ve | ☐ |
-| 4 | Dueño | Registra una propiedad con ciudad `CLN` (o `Tijuana`) | En la pantalla final: «Aún no tenemos oficina en esa ciudad…» | ☐ |
-| 5 | Comercial | Avisos | Aviso **«Propiedad en una ciudad sin plaza»** | ☐ |
-| 6 | Ambos gerentes | Mi plaza | **Ninguno** la ve | ☐ |
+| 4 | Dueño | Registra una propiedad en **venta** con ciudad `Tijuana` y otra en **renta** con ciudad `CLN` | En la pantalla final: «Aún no tenemos oficina en esa ciudad…». En *Mis propiedades* dicen que Gerencia Comercial las revisará | ☐ |
+| 5 | Comercial | Avisos | Dos avisos **«Propiedad en una ciudad sin plaza»** | ☐ |
+| 6 | Ambos gerentes | Mi plaza | **Ninguno** las ve | ☐ |
+| 7 | Comercial | Menú **Sin plaza** | Arriba: «Hoy tenemos plaza en: Culiacán … y Mazatlán» (con los rangos de venta y renta si hay publicadas). Aparecen las dos solicitudes, con el contacto del dueño | ☐ |
+| 8 | Comercial | En la de `Tijuana`: **Rechazar: no tenemos plaza** | Muestra «Esto es lo que recibirá el dueño» con el mensaje completo | ☐ |
+| 9 | Comercial | Escribe una nota («Pronto abriremos en tu ciudad») → **Enviar rechazo** | La solicitud sale de la lista | ☐ |
+| 10 | Dueño | Avisos y **Mis propiedades** | Aviso **«Tu propiedad no está disponible»** (no hay plaza en Tijuana, dónde sí hay, rangos, la nota). La propiedad figura **Rechazada**, sin línea de tiempo, con las ciudades donde sí hay plaza y el botón *Registrar otra propiedad* | ☐ |
+| 11 | Comercial | En la de `CLN`: **Asignar a una plaza** → *Plaza Culiacán* → **Asignar a esa plaza** | La solicitud sale de la lista | ☐ |
+| 12 | Gerente **Culiacán** | Avisos y Mi plaza | Aviso «Nueva propiedad por asignar» y la propiedad en *Por asignar* (ya con ciudad *Culiacán*). El de Mazatlán no la ve | ☐ |
+| 13 | Dueño | Avisos | Aviso **«Ya atendemos tu propiedad»** | ☐ |
+| 14 | Gerente, asesor o dueño | Escribe `http://localhost:5173/sin-plaza` | Lo regresa al inicio (solo Comercial tiene ese permiso) | ☐ |
+| 15 | Terminal | Adelanta la fecha de la rechazada (30 h) y corre `node test/e2e/tareas.cjs escalar` | **No** la escala: lo rechazado deja de avisarse | ☐ |
 
-> **Limitación conocida:** Gerencia Comercial recibe el aviso, pero hoy **no tiene una pantalla** para asignar la plaza; eso se resuelve creando la plaza/gerente desde la línea de comandos (`crear-usuario`, ver [GUIA_TECNICA](GUIA_TECNICA.md)). Anótalo como mejora si lo necesitas.
+Automático: `cd backend && npm run e2e:sinplaza`.
+
+> Si de verdad se abre una plaza nueva (por ejemplo Tijuana), se crea con su gerente desde la línea de comandos (`crear-usuario`, ver [GUIA_TECNICA](GUIA_TECNICA.md)) y después se asignan las propiedades pendientes desde **Sin plaza**.
 
 ---
 
@@ -623,8 +634,9 @@ npx jest                                              # 106 pruebas unitarias (r
 | `npm run e2e:reasignacion` | Cambio de asesor con motivo | 16 comprobaciones | No |
 | `npm run e2e:plaza` | Cambio de gerente de una plaza: los asesores no se mueven | 15 comprobaciones | No (regresa a los gerentes) |
 | `npm run e2e:asesor` | Un asesor se muda de plaza | 14 comprobaciones | No (la regresa a su plaza) |
+| `npm run e2e:sinplaza` | Gerencia Comercial rechaza o asigna las propiedades de ciudades sin plaza | 33 comprobaciones | No |
 | `npm run e2e:roles` | Crear un rol solo en la base | todo ✔ | No |
-| `BASE=http://localhost:3000/api node test/e2e/seguridad-permisos.cjs` | Todas las rutas × todos los perfiles × tokens falsos | **82 rutas, 1001 comprobaciones, `"fallos": []`** | No |
+| `BASE=http://localhost:3000/api node test/e2e/seguridad-permisos.cjs` | Todas las rutas × todos los perfiles × tokens falsos | **85 rutas, 1040 comprobaciones, `"fallos": []`** | No |
 | `npm run e2e:fase2` … `e2e:fase5` | Los flujos completos (valoración, catálogo, ofertas y formalización, crédito y rentas) | fase3: 47 · fase4: 100 · fase5: 58, todo ✔ | **Sí** (propiedades, ofertas, operaciones de ejemplo) |
 | `node test/e2e/estres-carrera.mjs` | Aceptaciones simultáneas: solo una gana | «Todo en orden» | Sí |
 | `PORT=3001 node dist/src/main.js` en una terminal y `node test/e2e/seguridad-aislamiento.cjs` en otra | Un usuario no toca datos ajenos. **Necesita un backend en el puerto 3001** y **datos de las fases 4 y 5** | `"fallos": []` | No |

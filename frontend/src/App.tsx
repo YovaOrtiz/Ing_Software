@@ -29,6 +29,7 @@ const Ofertas = perezosa(() => import('./pantallas/Ofertas'), 'Ofertas')
 const Operacion = perezosa(() => import('./pantallas/Operacion'), 'Operacion')
 const Avisos = perezosa(() => import('./pantallas/Avisos'), 'Avisos')
 const Casos = perezosa(() => import('./pantallas/Casos'), 'Casos')
+const SinPlaza = perezosa(() => import('./pantallas/SinPlaza'), 'SinPlaza')
 const Gerente = perezosa(() => import('./pantallas/Gerente'), 'Gerente')
 const GerenteAsesor = perezosa(() => import('./pantallas/GerenteAsesor'), 'GerenteAsesor')
 const GerentePropiedad = perezosa(() => import('./pantallas/GerentePropiedad'), 'GerentePropiedad')
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="/gerente/propiedades/:id" element={<GerentePropiedad />} />
             <Route path="/gerente/asesores/:id" element={<GerenteAsesor />} />
           </Route>
+          <Route element={<ConPermiso permiso="plazas.resolver" />}><Route path="/sin-plaza" element={<SinPlaza />} /></Route>
           <Route element={<ConPermiso permiso="solicitudes.confirmar" />}><Route path="/solicitudes" element={<SolicitudesGerente />} /></Route>
           <Route element={<ConPermiso permiso="casos.atender" />}><Route path="/casos" element={<Casos />} /></Route>
           <Route element={<ConPermiso permiso="valoracion.gestionar" />}><Route path="/casos/:id" element={<FichaPropiedad />} /></Route>
