@@ -96,7 +96,6 @@ async function main() {
           data: {
             usuario_id: u.id,
             plaza_id: plaza.id,
-            gerente_id: plaza.gerente_id,
             nombre: a.nombre.trim(),
             telefono: a.telefono,
             correo,

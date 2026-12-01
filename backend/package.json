@@ -28,7 +28,9 @@
     "e2e:roles": "node test/e2e/roles-dinamicos.cjs",
     "e2e:fotos": "node test/e2e/fotos-dueno.cjs",
     "e2e:gerente": "node test/e2e/gerente-detalle.cjs",
-    "e2e:reasignacion": "node test/e2e/reasignacion-motivo.cjs"
+    "e2e:reasignacion": "node test/e2e/reasignacion-motivo.cjs",
+    "e2e:plaza": "node test/e2e/plaza-gerente.cjs",
+    "e2e:asesor": "node test/e2e/asesor-plaza.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

@@ -60,6 +60,8 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | De punta a punta por fase | `npm run e2e:fase2` … `e2e:fase5` | Necesitan backend y base corriendo; **crean datos de prueba** |
 | Fotos del dueño y del asesor | `npm run e2e:fotos` | 27 comprobaciones; borra sus datos y archivos |
 | Detalle del Gerente de Plaza | `npm run e2e:gerente` | 21 comprobaciones (aislamiento entre plazas incluido); borra sus datos |
+| Un asesor cambia de plaza | `npm run e2e:asesor` | 14 comprobaciones; la regresa a su plaza al terminar |
+| Cambio de gerente de una plaza | `npm run e2e:plaza` | 15 comprobaciones; intercambia gerentes y **siempre** los regresa |
 | Cambio de asesor con motivo | `npm run e2e:reasignacion` | 16 comprobaciones; restaura la carga de los asesores y borra sus datos |
 | Seguridad | `npm run e2e:seguridad` | Ver `backend/test/e2e/README.md` |
 
@@ -99,7 +101,47 @@ El servidor **no arranca** con una configuración insegura (falta `APP_URL`, sec
 - Requiere un usuario con permisos de DDL. **No es el usuario de la aplicación.**
 - Probado: una base nueva construida con el ejecutor es idéntica a la de desarrollo (mismas columnas, índices, restricciones y 32 tablas y vistas).
 
-Para añadir un cambio: crea `db/migraciones/010_descripcion.sql` (empezando con `USE sagi;`), agrégalo al `docker-compose.yml` de desarrollo, actualiza `backend/prisma/schema.prisma` y corre `npx prisma generate`.
+Para añadir un cambio: crea `db/migraciones/012_descripcion.sql` (empezando con `USE sagi;`), agrégalo al `docker-compose.yml` de desarrollo, actualiza `backend/prisma/schema.prisma` y corre `npx prisma generate`.
+
+### Cambiar de gerente una plaza
+
+Los asesores **pertenecen a la plaza** (`asesor.plaza_id`), no a la persona del gerente. El gerente de un asesor es siempre `plaza.gerente_id` de su plaza, así que cambiar de gerente es **solo la tabla `plaza`**, y los asesores no se mueven. Entra a la base desde `db/`:
+
+```bash
+cd db && docker compose exec mariadb sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" sagi'
+```
+
+```sql
+-- Intercambiar a los gerentes de Culiacán y Mazatlán (una plaza no puede quedar sin gerente)
+START TRANSACTION;
+UPDATE plaza SET gerente_id = (SELECT id FROM gerente_plaza WHERE correo = 'gerente.culiacan@sagi.test') WHERE ciudad = 'Mazatlán';
+UPDATE plaza SET gerente_id = (SELECT id FROM gerente_plaza WHERE correo = 'gerente.mazatlan@sagi.test') WHERE ciudad = 'Culiacán';
+COMMIT;
+```
+
+Cada gerente pasa a ver solo la plaza que ahora lleva, con los asesores de esa plaza; los avisos (cierres, propiedades sin ofertas) y el acceso a archivos siguen al gerente **actual** de la plaza. Está probado con `npm run e2e:plaza`. Para mover una **propiedad** de ciudad ver [MANUAL_PRUEBAS](MANUAL_PRUEBAS.md) (escenario 17).
+
+### Mover un asesor a otra plaza
+
+Un asesor puede cambiar de ciudad (por ejemplo de Mazatlán a Culiacán): **solo cambia `asesor.plaza_id`**. Su gerente pasa a ser el de la plaza nueva automáticamente, y desde ese momento se le asignan propiedades de la plaza nueva y ya no de la anterior.
+
+**Antes de moverlo, no debe tener casos abiertos.** Un caso abierto es una propiedad suya que no está vendida, rentada ni cancelada. Esos casos pertenecen a la plaza vieja: si se queda con ellos, trabajaría casas de otra plaza y los avisos de esas casas llegarían al gerente de la plaza nueva. Revisa:
+
+```sql
+SELECT a.nombre, a.carga_actual,
+       (SELECT COUNT(*) FROM propiedad p WHERE p.asesor_id = a.id AND p.estatus NOT IN ('VENDIDA','RENTADA','CANCELADA')) AS casos_abiertos
+FROM asesor a WHERE a.correo = 'asesor3@sagi.test';
+```
+
+- Si `casos_abiertos` es **0**, muévelo:
+```sql
+UPDATE asesor
+SET plaza_id = (SELECT id FROM plaza WHERE ciudad = 'Culiacán')
+WHERE correo = 'asesor3@sagi.test';
+```
+- Si tiene casos, **reasígnalos primero con la aplicación**: el gerente de su plaza actual entra a *Mi plaza → Historial de solicitudes* y usa **Cambiar de asesor** en cada uno (motivo, por ejemplo, *Otro motivo: cambio de plaza*). Así se conserva el estatus de cada caso, se ajustan las cargas y queda en el historial. Cuando `casos_abiertos` sea 0, haz el `UPDATE`.
+
+Probado con `npm run e2e:asesor`.
 
 ### Usuario de la aplicación con permisos mínimos
 ```bash

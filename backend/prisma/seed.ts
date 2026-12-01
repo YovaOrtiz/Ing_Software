@@ -41,14 +41,14 @@ async function main() {
 
   // Asesores
   const asesores = [
-    { correo: 'asesor1@sagi.test', nombre: 'Laura Pérez', plaza: plazaC.id, gerente: gc.id },
-    { correo: 'asesor2@sagi.test', nombre: 'Miguel Ángel Soto', plaza: plazaC.id, gerente: gc.id },
-    { correo: 'asesor3@sagi.test', nombre: 'Daniela Ruiz', plaza: plazaM.id, gerente: gm.id },
+    { correo: 'asesor1@sagi.test', nombre: 'Laura Pérez', plaza: plazaC.id },
+    { correo: 'asesor2@sagi.test', nombre: 'Miguel Ángel Soto', plaza: plazaC.id },
+    { correo: 'asesor3@sagi.test', nombre: 'Daniela Ruiz', plaza: plazaM.id },
   ];
   for (const a of asesores) {
     const u = await usuario(a.correo, 'ASESOR');
     await prisma.asesor.upsert({ where: { usuario_id: u.id }, update: {},
-      create: { usuario_id: u.id, plaza_id: a.plaza, gerente_id: a.gerente, nombre: a.nombre, telefono: tel, correo: a.correo, carga_maxima: 10 } });
+      create: { usuario_id: u.id, plaza_id: a.plaza, nombre: a.nombre, telefono: tel, correo: a.correo, carga_maxima: 10 } });
   }
 
   // Secretaria y roles sin datos propios

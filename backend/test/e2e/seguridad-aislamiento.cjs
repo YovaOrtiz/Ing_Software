@@ -12,14 +12,14 @@ const BASE = 'http://localhost:3001/api';
   const p = app.get(PrismaService);
 
   // Recursos reales (de las pruebas anteriores) y sus dueños legítimos
-  const op = await p.operacion.findFirst({ where: { documento: { some: {} }, oferta: { documento: { some: {} } } }, orderBy: { id: 'desc' }, include: { oferta: { include: { documento: true } }, documento: true, propiedad: { include: { documento: true, asesor: true } }, asesor: true } });
+  const op = await p.operacion.findFirst({ where: { documento: { some: {} }, oferta: { documento: { some: {} } } }, orderBy: { id: 'desc' }, include: { oferta: { include: { documento: true } }, documento: true, propiedad: { include: { documento: true, asesor: true } }, asesor: { include: { plaza: true } } } });
   const credito = await p.solicitud_credito.findFirst({ orderBy: { id: 'desc' }, include: { operacion_venta: { include: { operacion: true } } } });
   const solicitud = await p.solicitud_contacto.findFirst({ where: { confirmada_por_gerente: true }, orderBy: { id: 'desc' }, include: { propiedad: { include: { plaza: true } }, asesor: true } });
   const ofertaPend = await p.oferta.findFirst({ where: { estatus: 'PENDIENTE' }, orderBy: { id: 'desc' }, include: { propiedad: true } });
 
   // Intrusos: mismo rol, pero sin relación con esos datos
   const asesorX = await p.asesor.findFirst({ where: { id: { not: op.asesor_id } }, include: { usuario: true } });
-  const gerenteX = await p.gerente_plaza.findFirst({ where: { id: { not: op.asesor.gerente_id } } });
+  const gerenteX = await p.gerente_plaza.findFirst({ where: { id: { not: op.asesor.plaza.gerente_id } } });
   const clienteX = await p.cliente.findFirst({ where: { id: { notIn: [op.oferta.cliente_id, op.propiedad.dueno_id] }, propiedad: { none: {} }, oferta: { none: {} } } });
   const usuarioDe = async (id) => (await p.usuario.findUnique({ where: { id } }));
   await app.close();

@@ -80,7 +80,13 @@ export class OperacionesService {
         operacion_arrendamiento: true,
         comision: true,
         documento: { orderBy: { id: 'asc' } },
-        asesor: { select: { gerente_plaza: { select: { usuario_id: true } } } },
+        asesor: {
+          select: {
+            plaza: {
+              select: { gerente_plaza: { select: { usuario_id: true } } },
+            },
+          },
+        },
       },
     });
     if (!op) throw new NotFoundException(NO_ENCONTRADA);
@@ -97,7 +103,7 @@ export class OperacionesService {
 
   private partes(op: Awaited<ReturnType<OperacionesService['propia']>>) {
     return {
-      gerente: [op.asesor.gerente_plaza.usuario_id],
+      gerente: [op.asesor.plaza.gerente_plaza.usuario_id],
       cliente: [op.oferta.cliente.usuario_id],
       dueno: [op.propiedad.cliente.usuario_id],
       lugar: [op.propiedad.colonia, op.propiedad.ciudad]

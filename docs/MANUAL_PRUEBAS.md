@@ -21,7 +21,7 @@ Desde la carpeta del proyecto, en tres terminales:
 ```bash
 # Terminal 1 · base de datos (Docker Desktop debe estar abierto)
 cd db && docker compose up -d
-./migrar.sh --estado          # deben salir TODAS «aplicada» (hasta la 010)
+./migrar.sh --estado          # deben salir TODAS «aplicada» (hasta la 011)
 
 # Terminal 2 · backend  →  http://localhost:3000/api
 cd backend && npx prisma db seed          # solo la primera vez (crea las cuentas de prueba)
@@ -544,6 +544,67 @@ Modos: `escalar` · `borradores` · `ofertas` · `sinofertas` · `creditos` · `
 | 5 | Apaga el backend (`Ctrl+C`) y navega | Mensaje de error entendible, no se rompe la página | ☐ |
 | 6 | Instalar como app (icono de instalar en la barra de Chrome) | Se instala y abre | ☐ |
 
+### Escenario 17 · Cambiar de gerente una plaza y de ciudad una propiedad
+
+Lo que se hace **en la base de datos** (entrando desde la carpeta `db`, ver [GUIA_TECNICA](GUIA_TECNICA.md)). **Regla del sistema:** el asesor pertenece a la **plaza**; el gerente de un asesor es siempre el de su plaza. Tabla `plaza`, campo `gerente_id`.
+
+| # | Acción | Esperado | |
+|---|---|---|---|
+| 1 | Anota quién lleva cada plaza: `bd -e "select p.ciudad, g.nombre from plaza p join gerente_plaza g on g.id=p.gerente_id"` | Culiacán: Roberto · Mazatlán: Lucía | ☐ |
+| 2 | **Intercambia** a los gerentes (los tres comandos `UPDATE` de la GUIA_TECNICA, «Cambiar de gerente una plaza») | Sin errores | ☐ |
+| 3 | Entra con `gerente.culiacan@` (Roberto) → **Mi plaza** | Ahora ve **Plaza Mazatlán** y solo a **Daniela Ruiz** | ☐ |
+| 4 | Entra con `gerente.mazatlan@` (Lucía) → **Mi plaza** | Ahora ve **Plaza Culiacán** con **Laura y Miguel** | ☐ |
+| 5 | Comprueba en la base que los asesores **no se movieron**: `bd -e "select nombre, plaza_id from asesor"` | Laura y Miguel siguen en la plaza 1; Daniela en la 2 | ☐ |
+| 6 | Con una propiedad de Culiacán, abre su solicitud completa con cada gerente | La abre **Lucía** (gerente actual de Culiacán); a Roberto le da «no encontramos» | ☐ |
+| 7 | **Regresa** a los gerentes a su plaza original (los mismos `UPDATE` con los correos al revés) | Todo como al inicio | ☐ |
+| 8 | **Cambiar una propiedad de ciudad** (por equivocación), con el bloque de abajo | La ve el gerente de la ciudad nueva en *Por asignar* y el de la anterior ya no | ☐ |
+
+**Mover a un asesor a otra plaza** (ejemplo: Daniela, de Mazatlán a Culiacán). Es solo `asesor.plaza_id`:
+
+| # | Acción | Esperado | |
+|---|---|---|---|
+| A | Revisa que **no tenga casos abiertos** (consulta de [GUIA_TECNICA](GUIA_TECNICA.md), «Mover un asesor a otra plaza»). Si tiene, el gerente los reasigna antes desde *Mi plaza → Cambiar de asesor* | `casos_abiertos` = 0 | ☐ |
+| B | `bd -e "update asesor set plaza_id=(select id from plaza where ciudad='Culiacán') where correo='asesor3@sagi.test'"` | Sin errores | ☐ |
+| C | Gerente de Culiacán → **Mi plaza** | Ve a Daniela entre sus asesores; el gerente de Mazatlán ya no | ☐ |
+| D | Gerente de Culiacán asigna una casa de Culiacán a Daniela | Se asigna; Daniela la ve en *Mis casos* | ☐ |
+| E | Gerente de Mazatlán intenta asignarle una casa de Mazatlán | **No deja**: «Elige un asesor de tu plaza» | ☐ |
+| F | **Regrésala** a Mazatlán con el mismo `UPDATE` (ciudad `Mazatlán`) | Todo como al inicio | ☐ |
+
+Automático: `cd backend && npm run e2e:asesor`.
+
+**Mover una propiedad de ciudad** (ejemplo: de Culiacán a Mazatlán). Cambia **`ciudad`** y **`plaza_id`** de la tabla `propiedad`, siempre juntas. Primero busca la casa y mira su `asesor_id`:
+
+```sql
+SELECT id, direccion, ciudad, plaza_id, asesor_id, estatus FROM propiedad WHERE direccion LIKE '%parte de la dirección%';
+```
+
+*Sin asesor (`asesor_id` vacío):*
+```sql
+UPDATE propiedad
+SET ciudad = 'Mazatlán', plaza_id = (SELECT id FROM plaza WHERE ciudad = 'Mazatlán')
+WHERE id = 123;                       -- el id real
+```
+
+*Con asesor:* hay que soltarlo, porque un asesor de Culiacán no puede atender una casa de Mazatlán, y devolverle el lugar en su carga:
+```sql
+START TRANSACTION;
+UPDATE asesor SET carga_actual = GREATEST(carga_actual - 1, 0)
+WHERE id = (SELECT asesor_id FROM propiedad WHERE id = 123);
+UPDATE propiedad
+SET ciudad = 'Mazatlán', plaza_id = (SELECT id FROM plaza WHERE ciudad = 'Mazatlán'),
+    asesor_id = NULL, estatus = 'REGISTRADA', escalada_en = NULL
+WHERE id = 123;
+INSERT INTO cambio_estatus (propiedad_id, usuario_id, estatus_anterior, estatus_nuevo, motivo)
+VALUES (123, (SELECT id FROM usuario WHERE correo = 'comercial@sagi.test'),
+        'ASIGNADA', 'REGISTRADA', 'Cambio de plaza de Culiacán a Mazatlán');
+COMMIT;
+```
+Haz siempre primero el `SELECT` con el mismo `WHERE` (debe salir **una sola fila**) y un respaldo con `db/respaldo.sh`. Si algo sale mal antes del `COMMIT`, escribe `ROLLBACK;`.
+
+Automático (gerentes): `cd backend && npm run e2e:plaza` (hace el intercambio, comprueba todo y **siempre** regresa a cada gerente a su plaza).
+
+---
+
 ---
 
 ## 4. Pruebas automáticas (complemento)
@@ -560,6 +621,8 @@ npx jest                                              # 106 pruebas unitarias (r
 | `npm run e2e:fotos` | Fotos del dueño y del asesor | 27 comprobaciones | No (se limpia) |
 | `npm run e2e:gerente` | Panel del gerente, aislamiento entre plazas | 21 comprobaciones | No |
 | `npm run e2e:reasignacion` | Cambio de asesor con motivo | 16 comprobaciones | No |
+| `npm run e2e:plaza` | Cambio de gerente de una plaza: los asesores no se mueven | 15 comprobaciones | No (regresa a los gerentes) |
+| `npm run e2e:asesor` | Un asesor se muda de plaza | 14 comprobaciones | No (la regresa a su plaza) |
 | `npm run e2e:roles` | Crear un rol solo en la base | todo ✔ | No |
 | `BASE=http://localhost:3000/api node test/e2e/seguridad-permisos.cjs` | Todas las rutas × todos los perfiles × tokens falsos | **82 rutas, 1001 comprobaciones, `"fallos": []`** | No |
 | `npm run e2e:fase2` … `e2e:fase5` | Los flujos completos (valoración, catálogo, ofertas y formalización, crédito y rentas) | fase3: 47 · fase4: 100 · fase5: 58, todo ✔ | **Sí** (propiedades, ofertas, operaciones de ejemplo) |

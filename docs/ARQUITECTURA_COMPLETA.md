@@ -43,7 +43,7 @@ SAGI es el sistema de la **inmobiliaria SAGI**. **Credix** es la financiera del 
 |---|---|---|
 | Personas y acceso | `usuario`, `cliente`, `gerente_plaza`, `asesor`, `secretaria` | `usuario` guarda correo, contraseña (hash) y `rol_id`. Cada perfil (`cliente`, `asesor`…) es 1 a 1 con su usuario y guarda nombre y teléfono. |
 | Roles y permisos | `rol`, `permiso`, `rol_permiso` | Un rol es una fila; sus permisos están en `rol_permiso`. Se crean roles con un INSERT. Ver `ROLES_Y_PERMISOS.md`. |
-| Organización | `plaza` | Una plaza por ciudad (Culiacán, Mazatlán), con su gerente. |
+| Organización | `plaza` | Una plaza por ciudad (Culiacán, Mazatlán), con su gerente (`plaza.gerente_id`). **Los asesores pertenecen a la plaza** (`asesor.plaza_id`): su gerente es siempre el de su plaza, no se guarda en el asesor (migración 011). Un gerente puede cambiar de plaza sin llevarse a los asesores. |
 | Propiedad | `propiedad`, `fotografia`, `cambio_estatus` (con el motivo interno de las reasignaciones, que no ve el dueño), `documento`, `historial_edicion`, `borrador_propiedad` | La ficha, sus fotos, su historial de estatus y de ediciones, los documentos legales y el borrador del registro. |
 | Agenda, contacto y avisos | `visita`, `solicitud_contacto`, `busqueda_guardada`, `notificacion` | Visitas de valoración, clientes que piden contacto, alertas de búsqueda y los avisos que ve cada usuario. |
 | Negociación y operación | `oferta`, `operacion`, `operacion_venta`, `operacion_arrendamiento`, `notario` | Ofertas y contraofertas, la operación que nace de una oferta aceptada (venta o renta) y el notario. |

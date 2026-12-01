@@ -307,7 +307,12 @@ export class ValoracionService {
       where: { id: propiedadId },
       include: {
         cliente: { select: { usuario_id: true } },
-        asesor: { select: { usuario_id: true, gerente_id: true } },
+        asesor: {
+          select: {
+            usuario_id: true,
+            plaza: { select: { gerente_id: true } },
+          },
+        },
         plaza: { select: { gerente_id: true } },
       },
     });
@@ -320,9 +325,10 @@ export class ValoracionService {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
       });
-      // Gerente de la plaza de la propiedad (aunque aún no tenga asesor) o del asesor que la atiende.
+      // Gerente de la plaza de la propiedad (aunque aún no tenga asesor) o de la plaza del asesor que la atiende.
       return (
-        !!g && (p.plaza?.gerente_id === g.id || p.asesor?.gerente_id === g.id)
+        !!g &&
+        (p.plaza?.gerente_id === g.id || p.asesor?.plaza.gerente_id === g.id)
       );
     }
     return false;
@@ -347,12 +353,17 @@ export class ValoracionService {
     if (d.propiedad_id) return this.puedeVer(usuarioId, acceso, d.propiedad_id);
     const partes = {
       cliente: { select: { usuario_id: true } },
-      asesor: { select: { usuario_id: true, gerente_id: true } },
+      asesor: {
+        select: {
+          usuario_id: true,
+          plaza: { select: { gerente_id: true } },
+        },
+      },
     };
     let ofertante: number | null = null;
     let propiedad: {
       cliente: { usuario_id: number };
-      asesor: { usuario_id: number; gerente_id: number } | null;
+      asesor: { usuario_id: number; plaza: { gerente_id: number } } | null;
     } | null = null;
     const expediente = !!d.operacion_id;
     if (d.oferta_id) {
@@ -388,7 +399,7 @@ export class ValoracionService {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
       });
-      return !!g && propiedad.asesor?.gerente_id === g.id;
+      return !!g && propiedad.asesor?.plaza.gerente_id === g.id;
     }
     return false;
   }

@@ -109,7 +109,9 @@ export class TareasService {
         asesor: {
           select: {
             usuario_id: true,
-            gerente_plaza: { select: { usuario_id: true } },
+            plaza: {
+              select: { gerente_plaza: { select: { usuario_id: true } } },
+            },
           },
         },
       },
@@ -133,7 +135,7 @@ export class TareasService {
       });
       if (!r.count) continue;
       await this.notif.enviar(
-        [p.asesor.usuario_id, p.asesor.gerente_plaza.usuario_id],
+        [p.asesor.usuario_id, p.asesor.plaza.gerente_plaza.usuario_id],
         'Propiedad sin ofertas',
         `La propiedad en ${p.direccion}, ${p.ciudad} lleva más de ${DIAS_SIN_OFERTAS} días publicada sin recibir ofertas. Conviene revisar el precio, las fotos o la difusión.`,
       );

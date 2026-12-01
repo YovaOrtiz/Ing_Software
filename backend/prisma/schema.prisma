@@ -10,14 +10,13 @@ datasource db {
 model asesor {
   id                 Int                  @id @default(autoincrement())
   usuario_id         Int                  @unique(map: "usuario_id")
+  /// El asesor pertenece a una PLAZA; su gerente es el de esa plaza (plaza.gerente_id), no se guarda aquí.
   plaza_id           Int
-  gerente_id         Int
   nombre             String               @db.VarChar(120)
   telefono           String               @db.VarChar(20)
   correo             String               @db.VarChar(120)
   carga_actual       Int                  @default(0)
   carga_maxima       Int
-  gerente_plaza      gerente_plaza        @relation(fields: [gerente_id], references: [id], onUpdate: Restrict, map: "fk_asesor_gerente")
   plaza              plaza                @relation(fields: [plaza_id], references: [id], onUpdate: Restrict, map: "fk_asesor_plaza")
   usuario            usuario              @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_asesor_usuario")
   comision           comision[]
@@ -26,7 +25,6 @@ model asesor {
   solicitud_contacto solicitud_contacto[]
   visita             visita[]
 
-  @@index([gerente_id], map: "fk_asesor_gerente")
   @@index([plaza_id], map: "fk_asesor_plaza")
 }
 
@@ -150,7 +148,6 @@ model gerente_plaza {
   nombre     String   @db.VarChar(120)
   telefono   String   @db.VarChar(20)
   correo     String   @db.VarChar(120)
-  asesor     asesor[]
   usuario    usuario  @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_gerente_usuario")
   plaza      plaza[]
 }

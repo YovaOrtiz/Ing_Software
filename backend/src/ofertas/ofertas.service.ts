@@ -66,16 +66,18 @@ export class OfertasService {
     return a;
   }
 
-  /** Usuario del Gerente de Plaza del asesor (para avisarle). */
+  /** Usuario del Gerente de la plaza del asesor (para avisarle): el asesor pertenece a la plaza. */
   private async usuarioGerente(
     asesorId: number,
     db: Pick<PrismaService, 'asesor'> = this.prisma,
   ) {
     const a = await db.asesor.findUnique({
       where: { id: asesorId },
-      select: { gerente_plaza: { select: { usuario_id: true } } },
+      select: {
+        plaza: { select: { gerente_plaza: { select: { usuario_id: true } } } },
+      },
     });
-    return a ? [a.gerente_plaza.usuario_id] : [];
+    return a ? [a.plaza.gerente_plaza.usuario_id] : [];
   }
 
   /**
