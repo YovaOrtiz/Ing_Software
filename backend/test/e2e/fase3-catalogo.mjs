@@ -124,32 +124,26 @@ ok(r.s === 409, `Segunda solicitud por la misma propiedad se rechaza (${r.s})`);
 const [x, y] = await Promise.all([1, 2].map(() => api(apagado, 'POST', '/solicitudes', { propiedadId })));
 ok([x.s, y.s].sort().join() === '201,409', `Dos solicitudes simultáneas: una se guarda y otra se rechaza (${x.s},${y.s})`);
 
+// Contacto directo: el asesor recibe la solicitud de inmediato; el Gerente supervisa, ya no confirma.
 r = await api(comprador, 'GET', '/solicitudes/mias');
 const mia = r.j.find((s) => s.propiedad.id === propiedadId);
-ok(mia?.estado === 'EN_REVISION' && mia.asesor === null, 'El cliente ve «en revisión» sin datos del asesor todavía');
+ok(mia?.estado === 'ASESOR_ASIGNADO' && !!mia.asesor?.telefono, 'El cliente ve a su asesor y su teléfono desde el primer momento (ya no hay «en revisión»)');
 r = await api(asesor, 'GET', '/asesor/interesados');
-ok(r.s === 200 && !r.j.some((s) => s.propiedad.id === propiedadId), 'El asesor aún NO ve la solicitud de esta propiedad (falta confirmar el Gerente)');
-ok((await avisos(asesor)).filter((n) => n.asunto === 'Un cliente quiere contactarte').length === avisosAsesorAntes, 'El asesor no recibió aviso antes de la confirmación');
+const inter = r.j.find((s) => s.propiedad.id === propiedadId);
+ok(!!inter && inter.cliente.telefono === '6671234567' && inter.mensaje?.includes('sábado'), 'El asesor ve de inmediato al cliente, su teléfono y su mensaje (sin esperar al Gerente)');
+ok((await avisos(asesor)).filter((n) => n.asunto === 'Un cliente quiere contactarte').length === avisosAsesorAntes + 1, 'El asesor recibió su aviso (uno solo)');
 
 r = await api(gerente, 'GET', '/gerente/solicitudes');
 const pend = r.j.solicitudes?.find((s) => s.cliente.nombre.startsWith('Compradora'));
-ok(r.s === 200 && !!pend && pend.semaforo === 'VERDE', 'El Gerente ve la solicitud pendiente con semáforo');
+ok(r.s === 200 && !!pend && pend.semaforo === 'VERDE' && pend.puedeReasignar === true, 'El Gerente ve la solicitud con su semáforo y puede reasignarla');
 r = await api(asesor, 'GET', '/gerente/solicitudes');
 ok(r.s === 403, `El Asesor no entra a las solicitudes del Gerente (${r.s})`);
-r = await api(gerente, 'POST', `/gerente/solicitudes/${pend.id}/confirmar`, { asesorId: 99999 });
+r = await api(gerente, 'POST', `/gerente/solicitudes/${pend.id}/reasignar`, { asesorId: 99999 });
 ok(r.s === 400, `Reasignar a un asesor inexistente se rechaza (${r.s})`);
+r = await api(gerente, 'POST', `/gerente/solicitudes/${pend.id}/reasignar`, { asesorId: pend.asesor.id });
+ok(r.s === 409, `Reasignar al mismo asesor se rechaza (${r.s})`);
 r = await api(gerente, 'POST', `/gerente/solicitudes/${pend.id}/confirmar`, {});
-ok(r.s === 200, `Gerente confirma al asesor (${r.s})`);
-r = await api(gerente, 'POST', `/gerente/solicitudes/${pend.id}/confirmar`, {});
-ok(r.s === 409, `Confirmar dos veces se rechaza (${r.s})`);
-
-r = await api(asesor, 'GET', '/asesor/interesados');
-const inter = r.j.find((s) => s.propiedad.id === propiedadId);
-ok(!!inter && inter.cliente.telefono === '6671234567' && inter.mensaje?.includes('sábado'), 'Tras confirmar, el asesor ve al cliente, su teléfono y su mensaje');
-ok((await avisos(asesor)).filter((n) => n.asunto === 'Un cliente quiere contactarte').length === avisosAsesorAntes + 1, 'El asesor recibió su aviso (uno solo)');
-r = await api(comprador, 'GET', '/solicitudes/mias');
-const mia2 = r.j.find((s) => s.propiedad.id === propiedadId);
-ok(mia2?.estado === 'ASESOR_ASIGNADO' && !!mia2.asesor?.telefono, 'El cliente ya ve a su asesor y su teléfono');
+ok(r.s === 404, `Ya no existe el paso de «confirmar» (${r.s})`);
 r = await api(asesor, 'PATCH', `/asesor/interesados/${inter.id}/atender`);
 ok(r.s === 200, `Asesor marca la solicitud como atendida (${r.s})`);
 r = await api(asesor, 'PATCH', `/asesor/interesados/${inter.id}/atender`);

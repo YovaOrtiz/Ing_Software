@@ -63,7 +63,7 @@ const BASE = 'http://localhost:3001/api';
     ['cliente ajeno', tClienteX, 'POST', `/ofertas/${op.oferta_id}/responder`, { accion: 'DESISTIR' }],
     ['cliente ajeno', tClienteX, 'POST', `/ofertas/${ofertaPend.id}/responder`, { accion: 'DESISTIR' }],
     // Gerente de otra plaza
-    ['gerente de otra plaza', tGerenteX, 'POST', `/gerente/solicitudes/${solicitud.id}/confirmar`, {}],
+    ['gerente de otra plaza', tGerenteX, 'POST', `/gerente/solicitudes/${solicitud.id}/reasignar`, { asesorId: asesorX.id }],
     ['gerente de otra plaza', tGerenteX, 'POST', `/propiedades/${op.propiedad_id}/asignar`, { asesorId: asesorX.id, forzar: true }],
     ['gerente de otra plaza', tGerenteX, 'GET', `/documentos/${docOferta}/archivo`],
     ['gerente de otra plaza', tGerenteX, 'GET', `/documentos/${docExp}/archivo`],
