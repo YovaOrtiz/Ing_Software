@@ -4,7 +4,7 @@ import { Bell, BellOff, Phone, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Alerta, Boton, Campo, Cargando, Insignia, Tarjeta, Vacio } from '../componentes/ui'
-import { TEXTO_ESTADO_SOLICITUD, TEXTO_INMUEBLE, TEXTO_OFERTA_CLIENTE, TEXTO_OPERACION, TEXTO_OPERACION_ESTATUS, dinero, hace } from '../estatus'
+import { TEXTO_ESTADO_SOLICITUD, TEXTO_INMUEBLE, TEXTO_OFERTA_CLIENTE, TEXTO_OPERACION, TEXTO_OPERACION_ESTATUS, TEXTO_VISITA, dinero, fechaLarga, hace } from '../estatus'
 import type { BusquedaGuardada, MiOferta, MiSolicitud } from '../tipos'
 
 function describir(b: BusquedaGuardada) {
@@ -64,12 +64,13 @@ function Solicitudes() {
               <Link to={`/buscar/${s.propiedad.id}`} className="text-lg font-semibold text-marca-700 underline">
                 {TEXTO_INMUEBLE[s.propiedad.tipo_inmueble]} · {TEXTO_OPERACION[s.propiedad.tipo_operacion]} en {[s.propiedad.colonia, s.propiedad.ciudad].filter(Boolean).join(', ')}
               </Link>
-              <Insignia tono={s.estado === 'EN_REVISION' ? 'aviso' : 'exito'}>{TEXTO_ESTADO_SOLICITUD[s.estado]}</Insignia>
+              <Insignia tono="exito">{TEXTO_ESTADO_SOLICITUD[s.estado]}</Insignia>
             </div>
             <p className="text-sm text-suave">Enviada {hace(s.fecha)}</p>
             {s.asesor && (
               <a href={`tel:${s.asesor.telefono}`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-marca-700 underline"><Phone className="size-4" aria-hidden />{s.asesor.nombre} · {s.asesor.telefono}</a>
             )}
+            {s.visita && <p className="mt-2 rounded-xl bg-marca-50 p-3 text-base"><strong>Tu visita:</strong> <span className="capitalize">{fechaLarga(s.visita.fecha)}</span> a las {s.visita.hora} · {TEXTO_VISITA[s.visita.estatus]}</p>}
           </Tarjeta>
         </li>
       ))}

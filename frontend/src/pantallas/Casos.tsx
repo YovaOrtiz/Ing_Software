@@ -43,7 +43,7 @@ export function Casos() {
                 <div className="min-w-0">
                   <p className="font-semibold capitalize">{fechaLarga(v.fecha)} · {v.hora}</p>
                   <p>{v.propiedad.direccion}, {v.propiedad.ciudad}</p>
-                  <p className="text-suave">{v.dueno.nombre} · {v.dueno.telefono} · {TEXTO_VISITA[v.estatus]}</p>
+                  <p className="text-suave">{v.contacto.rol === 'cliente' ? 'Cliente' : 'Dueño'}: {v.contacto.nombre} · {v.contacto.telefono} · {TEXTO_VISITA[v.estatus]}</p>
                 </div>
               </li>
             ))}

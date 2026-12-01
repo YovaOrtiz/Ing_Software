@@ -88,8 +88,7 @@ export const fechaLarga = (f: string) =>
   new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${f}T00:00:00Z`))
 
 export const TEXTO_ESTADO_SOLICITUD: Record<string, string> = {
-  EN_REVISION: 'En revisión',
-  ASESOR_ASIGNADO: 'Un asesor te va a contactar',
+  ASESOR_ASIGNADO: 'Tu asesor te va a contactar',
   ATENDIDA: 'Tu asesor ya te contactó',
   CERRADA: 'Cerrada',
 }

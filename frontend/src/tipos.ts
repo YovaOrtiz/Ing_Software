@@ -60,18 +60,25 @@ export type EstatusVisita = 'PROGRAMADA' | 'CONFIRMADA' | 'REPROGRAMADA' | 'REAL
 export type EstatusDocumento = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
 
 export interface AsesorAgenda { id: number; nombre: string; plaza: { nombre: string } }
+/** A quién se llama para confirmar: al dueño en una valoración, al cliente en su visita. */
+export interface ContactoVisita { nombre: string; telefono: string; rol: 'dueno' | 'cliente' }
 export interface VisitaDia {
   id: number; hora: string; estatus: EstatusVisita; motivo: 'VALORACION' | 'VISITA_CLIENTE'
   propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string }
-  dueno: { nombre: string; telefono: string }
+  dueno: { nombre: string; telefono: string }; contacto: ContactoVisita
+}
+export interface ClientePorAgendar {
+  id: number; fecha: string; mensaje: string | null; estatus: 'NUEVA' | 'ATENDIDA'
+  cliente: { nombre: string; telefono: string }
+  propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string; tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion }
 }
 export interface PorAgendar {
   id: number; direccion: string; colonia: string | null; ciudad: string
   tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; cliente: { nombre: string }
 }
 export interface VisitaAsesor {
-  id: number; fecha: string; hora: string; estatus: EstatusVisita
-  propiedad: { id: number; direccion: string; ciudad: string }; dueno: { nombre: string; telefono: string }
+  id: number; fecha: string; hora: string; estatus: EstatusVisita; motivo: 'VALORACION' | 'VISITA_CLIENTE'
+  propiedad: { id: number; direccion: string; ciudad: string }; dueno: { nombre: string; telefono: string }; contacto: ContactoVisita
 }
 
 export interface DocumentoFicha { id: number; tipo: string; nombre: string; estatus: EstatusDocumento; observaciones: string | null }
@@ -101,7 +108,9 @@ export interface TarjetaCatalogo {
 export interface Sugerencia { quitar: 'operacion' | 'ciudad' | 'tipo' | 'precio' | 'administracion'; texto: string; cantidad: number }
 export interface ResultadoCatalogo { total: number; pagina: number; paginas: number; items: TarjetaCatalogo[]; sugerencias: Sugerencia[] }
 
-export type EstadoSolicitud = 'EN_REVISION' | 'ASESOR_ASIGNADO' | 'ATENDIDA' | 'CERRADA'
+export type EstadoSolicitud = 'ASESOR_ASIGNADO' | 'ATENDIDA' | 'CERRADA'
+/** La visita que la Secretaria agendó a un cliente que pidió contacto. */
+export interface VisitaInfo { fecha: string; hora: string; estatus: EstatusVisita }
 export interface FichaCatalogo {
   id: number; tipo_operacion: TipoOperacion; tipo_inmueble: TipoInmueble; colonia: string | null; ciudad: string
   precio: number | null; monto_renta: number | null; con_administracion: boolean
@@ -119,17 +128,24 @@ export interface MiSolicitud {
   id: number; fecha: string; estado: EstadoSolicitud
   propiedad: { id: number; colonia: string | null; ciudad: string; tipo_inmueble: TipoInmueble; tipo_operacion: TipoOperacion; estatus: Estatus }
   asesor: { nombre: string; telefono: string } | null
+  visita: VisitaInfo | null
 }
+/** El Gerente supervisa: ve todas las solicitudes de su plaza y puede reasignar si `puedeReasignar`. */
 export interface SolicitudGerente {
-  id: number; fecha: string; mensaje: string | null; horas: number; semaforo: 'VERDE' | 'AMARILLO' | 'ROJO'
+  id: number; fecha: string; mensaje: string | null; horas: number
+  estatus: 'NUEVA' | 'ATENDIDA' | 'CERRADA'; estado: EstadoSolicitud
+  /** Solo mientras el cliente espera su visita (NUEVA y sin visita). */
+  semaforo: 'VERDE' | 'AMARILLO' | 'ROJO' | null
   cliente: { nombre: string; telefono: string }; asesor: { id: number; nombre: string }
   propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string; tipo_operacion: TipoOperacion }
+  visita: VisitaInfo | null; tieneOferta: boolean; puedeReasignar: boolean; noReasignable: string | null
 }
 export interface PanelSolicitudes { solicitudes: SolicitudGerente[]; asesores: AsesorPlaza[] }
 export interface Interesado {
   id: number; fecha: string; mensaje: string | null; estatus: 'NUEVA' | 'ATENDIDA'
   cliente: { nombre: string; telefono: string; correo: string }
   propiedad: { id: number; direccion: string; colonia: string | null; ciudad: string; tipo_operacion: TipoOperacion }
+  visita: VisitaInfo | null
 }
 
 // ---- Fase 4: ofertas, negociación y formalización ----
