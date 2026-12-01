@@ -12,6 +12,7 @@ import { FabricaFinanciera } from '../adaptadores/fabrica';
 import { PrismaService } from '../prisma/prisma.service';
 import { conReintento } from '../prisma/reintento';
 import { creditoEnTramite } from '../reglas';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
 const num = (d: Prisma.Decimal | number | null | undefined) =>
@@ -218,8 +219,11 @@ export class CreditosService {
         .filter(Boolean)
         .join(', ');
       const aprobada = r.estatus === 'APROBADA';
-      await this.notif.enviar(
-        [op.asesor.usuario_id, op.oferta.cliente.usuario_id],
+      await this.notif.enviarA(
+        [
+          { ids: [op.asesor.usuario_id], enlace: ENLACE.operacion(op.id) },
+          { ids: [op.oferta.cliente.usuario_id], enlace: ENLACE.miActividad },
+        ],
         aprobada
           ? 'Crédito hipotecario aprobado'
           : 'Crédito hipotecario rechazado',

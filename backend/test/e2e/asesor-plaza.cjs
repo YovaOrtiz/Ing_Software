@@ -68,6 +68,8 @@ const nombres = (xs) => xs.map((x) => x.nombre).sort().join(', ');
     ok((await llamar(tLucia, 'GET', `/gerente/asesores/${daniela.id}`)).s === 404, 'DESPUÉS · Lucía ya no puede abrirla (404)');
     const aviso = await p.notificacion.count({ where: { usuario_id: daniela.usuario_id, fecha: { gte: INICIO }, asunto: 'Tienes un caso nuevo' } });
     ok(aviso === 1, 'DESPUÉS · Daniela recibió el aviso «Tienes un caso nuevo»');
+    const enl = await p.notificacion.findFirst({ where: { usuario_id: daniela.usuario_id, fecha: { gte: INICIO }, asunto: 'Tienes un caso nuevo' } });
+    ok(enl?.enlace === `/casos/${casaCul.id}`, `El aviso lleva directo a su caso (${enl?.enlace})`);
   } catch (e) { console.error('✘ Error inesperado:', e); fallos++; }
   finally {
     if (original) {

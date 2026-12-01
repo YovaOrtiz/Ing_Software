@@ -20,6 +20,7 @@ import {
   type DocResumen,
 } from '../reglas';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 import type { ComisionConfigDto, IniciarOperacionDto } from './dto';
 
@@ -306,6 +307,9 @@ export class OperacionesService {
       legal,
       'Documento de expediente por revisar',
       `${NOMBRE_DOCUMENTO[tipo]} de la operación en ${op.propiedad.direccion}, ${op.propiedad.ciudad}.`,
+      'SISTEMA',
+      undefined,
+      ENLACE.legal(op.propiedad_id),
     );
     return { id: d.id };
   }
@@ -439,6 +443,7 @@ export class OperacionesService {
           `La propiedad en ${p.lugar} ya fue ${op.tipo === 'VENTA' ? 'vendida' : 'rentada'}, así que tu oferta se cerró. Revisa otras propiedades en el catálogo.`,
           'SISTEMA',
           tx,
+          ENLACE.buscar,
         );
       }
       await this.notif.enviar(
@@ -447,9 +452,13 @@ export class OperacionesService {
         `${op.tipo === 'VENTA' ? 'Venta' : 'Renta'} en ${p.lugar} por ${dinero(base)}. Comisión del asesor: ${dinero(c.asesor)}; SAGI: ${dinero(c.credix)}. El expediente quedó cerrado.`,
         'SISTEMA',
         tx,
+        ENLACE.gerentePropiedad(op.propiedad_id),
       );
-      await this.notif.enviar(
-        [...p.dueno, ...p.cliente],
+      await this.notif.enviarA(
+        [
+          { ids: p.dueno, enlace: ENLACE.misPropiedades },
+          { ids: p.cliente, enlace: ENLACE.miActividad },
+        ],
         'Operación formalizada',
         `La ${op.tipo === 'VENTA' ? 'venta' : 'renta'} de la propiedad en ${p.lugar} quedó formalizada ante notario. ¡Felicidades!`,
         'SISTEMA',
@@ -472,8 +481,11 @@ export class OperacionesService {
         throw new ConflictException(
           'Solo se pospone una operación en proceso.',
         );
-      await this.notif.enviar(
-        [...p.gerente, ...p.cliente],
+      await this.notif.enviarA(
+        [
+          { ids: p.gerente, enlace: ENLACE.gerentePropiedad(op.propiedad_id) },
+          { ids: p.cliente, enlace: ENLACE.miActividad },
+        ],
         'Cierre pospuesto',
         `Se pospuso el cierre de la operación en ${p.lugar}: ${motivo.trim()}`,
         'SISTEMA',
@@ -526,8 +538,12 @@ export class OperacionesService {
           `Operación cancelada: ${motivo.trim()}`,
           tx,
         );
-      await this.notif.enviar(
-        [...p.gerente, ...p.dueno, ...p.cliente],
+      await this.notif.enviarA(
+        [
+          { ids: p.gerente, enlace: ENLACE.gerentePropiedad(op.propiedad_id) },
+          { ids: p.dueno, enlace: ENLACE.misPropiedades },
+          { ids: p.cliente, enlace: ENLACE.miActividad },
+        ],
         'Operación cancelada',
         `Se canceló la operación en ${p.lugar}: ${motivo.trim()}. La propiedad vuelve a estar publicada.`,
         'SISTEMA',

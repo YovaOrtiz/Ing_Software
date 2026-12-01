@@ -78,6 +78,8 @@ const nombres = (xs) => xs.map((x) => x.nombre).sort().join(', ');
     ok((await get(tLucia, `/fotos/${fotoId}/archivo`)).s === 200 && (await get(tRoberto, `/fotos/${fotoId}/archivo`)).s === 404, 'DESPUÉS · los archivos siguen a la plaza: ahora los abre Lucía y no Roberto');
     const t2 = tarea('sinofertas');
     const dest2 = await avisos();
+    const enl = await p.notificacion.findMany({ where: { fecha: { gte: INICIO }, asunto: 'Propiedad sin ofertas', mensaje: { contains: `${SUFIJO}` } }, select: { usuario_id: true, enlace: true } });
+    ok(enl.find((x) => x.usuario_id === laura.usuario_id)?.enlace === `/casos/${b.id}` && enl.find((x) => x.usuario_id === uLucia)?.enlace === `/gerente/propiedades/${b.id}`, 'Cada quien recibe SU enlace: Laura va a su caso y el gerente a la propiedad de su plaza');
     ok(t2[0] >= 1 && dest2.includes(uLucia) && dest2.includes(laura.usuario_id) && !dest2.includes(uRoberto), 'DESPUÉS · el aviso «sin ofertas» le llega a Laura y a Lucía (el gerente ACTUAL de su plaza), no a Roberto');
   } catch (e) { console.error('✘ Error inesperado:', e); fallos++; }
   finally {

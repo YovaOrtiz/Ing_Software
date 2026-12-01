@@ -21,6 +21,7 @@ import {
   type DecisionDueno,
 } from '../reglas';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
 type Archivos = Record<string, Express.Multer.File[] | undefined> | undefined;
@@ -209,6 +210,7 @@ export class OfertasService {
             `${c.nombre} presentó una ${que} por ${dinero(monto)} para la propiedad en ${lugar}. Transmítela al dueño.`,
             'SISTEMA',
             tx,
+            ENLACE.ofertas,
           );
           await this.notif.enviar(
             [usuarioId],
@@ -216,6 +218,7 @@ export class OfertasService {
             `Enviamos tu ${que} por ${dinero(monto)}. Te avisaremos cuando el dueño responda.`,
             'SISTEMA',
             tx,
+            ENLACE.miActividad,
           );
         } else {
           await this.notif.enviar(
@@ -224,6 +227,7 @@ export class OfertasService {
             `${c.nombre} presentó una ${que} por ${dinero(monto)} para la propiedad en ${lugar}. Confirma al asesor en Solicitudes para que la presente al dueño.`,
             'SISTEMA',
             tx,
+            ENLACE.solicitudes,
           );
           await this.notif.enviar(
             [usuarioId],
@@ -231,6 +235,7 @@ export class OfertasService {
             `Enviamos tu ${que} por ${dinero(monto)}. En cuanto te asignemos un asesor te avisaremos con sus datos; él se la presentará al dueño.`,
             'SISTEMA',
             tx,
+            ENLACE.miActividad,
           );
         }
         return nueva;
@@ -357,6 +362,7 @@ export class OfertasService {
             `Nueva oferta por ${dinero(monto)} para la propiedad en ${lugar}. Transmítela al dueño.`,
             'SISTEMA',
             tx,
+            ENLACE.ofertas,
           );
           return { ok: true };
         }
@@ -377,8 +383,14 @@ export class OfertasService {
             usuarioId,
             'El cliente aceptó la contraoferta',
           );
-          await this.notif.enviar(
-            [...avisoAsesor, o.propiedad.cliente.usuario_id],
+          await this.notif.enviarA(
+            [
+              { ids: avisoAsesor, enlace: ENLACE.ofertas },
+              {
+                ids: [o.propiedad.cliente.usuario_id],
+                enlace: ENLACE.misPropiedades,
+              },
+            ],
             'Contraoferta aceptada',
             `El cliente aceptó la contraoferta de ${dinero(num(o.monto_contraoferta))} por la propiedad en ${lugar}. Sigue la formalización.`,
             'SISTEMA',
@@ -421,8 +433,15 @@ export class OfertasService {
         const gerente = o.propiedad.asesor_id
           ? await this.usuarioGerente(o.propiedad.asesor_id, tx)
           : [];
-        await this.notif.enviar(
-          [...avisoAsesor, ...gerente, o.propiedad.cliente.usuario_id],
+        await this.notif.enviarA(
+          [
+            { ids: avisoAsesor, enlace: ENLACE.ofertas },
+            { ids: gerente, enlace: ENLACE.gerentePropiedad(o.propiedad.id) },
+            {
+              ids: [o.propiedad.cliente.usuario_id],
+              enlace: ENLACE.misPropiedades,
+            },
+          ],
           'El cliente desistió de su oferta',
           `La oferta por la propiedad en ${lugar} fue retirada${o.estatus === 'ACEPTADA' ? '; la propiedad vuelve a estar publicada' : ''}.`,
           'SISTEMA',
@@ -632,6 +651,7 @@ export class OfertasService {
             `El dueño aceptó tu oferta de ${dinero(num(o.monto))} por la propiedad en ${lugar}. Tu asesor te guiará en la formalización.`,
             'SISTEMA',
             tx,
+            ENLACE.miActividad,
           );
         } else if (decision === 'RECHAZAR') {
           const r = await tx.oferta.updateMany({
@@ -648,6 +668,7 @@ export class OfertasService {
             `El dueño no aceptó tu oferta por la propiedad en ${lugar}. La propiedad sigue disponible: puedes presentar otra.`,
             'SISTEMA',
             tx,
+            ENLACE.miActividad,
           );
         } else {
           const r = await tx.oferta.updateMany({
@@ -664,6 +685,7 @@ export class OfertasService {
             `Para la propiedad en ${lugar} el dueño propone ${dinero(montoContra!)}. Puedes aceptarla, mejorar tu oferta o desistir.`,
             'SISTEMA',
             tx,
+            ENLACE.miActividad,
           );
         }
       });
@@ -712,6 +734,9 @@ export class OfertasService {
         [o.propiedad.asesor.usuario_id],
         'Oferta sin respuesta del dueño',
         `La oferta de ${dinero(num(o.monto))} por la propiedad en ${[o.propiedad.colonia, o.propiedad.ciudad].filter(Boolean).join(', ')} sigue pendiente. Da seguimiento al dueño.`,
+        'SISTEMA',
+        undefined,
+        ENLACE.ofertas,
       );
       await this.prisma.oferta.update({
         where: { id: o.id },

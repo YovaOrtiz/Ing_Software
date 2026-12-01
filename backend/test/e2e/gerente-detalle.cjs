@@ -34,6 +34,10 @@ const get = async (t, ruta) => { const r = await fetch(BASE + ruta, { headers: {
     const sub = await fetch(`${BASE}/propiedades/${propId}/fotos`, { method: 'POST', headers: { Authorization: `Bearer ${tCliente}` }, body: fd });
     const fotoId = (await sub.json()).id;
 
+    // Documentos con VERSIONES: la escritura se rechazó y se subió una corregida (aprobada); el predial está en revisión
+    const docs = [['ESCRITURA', 'RECHAZADO', 'Está ilegible'], ['ESCRITURA', 'APROBADO', null], ['PREDIAL', 'PENDIENTE', null]];
+    for (const [tipo, estatus, observaciones] of docs) await p.documento.create({ data: { propiedad_id: propId, tipo, estatus, observaciones, archivo_url: `x-${SUFIJO}-${tipo}-${estatus}.pdf` } });
+
     // 1. Contenido de la solicitud
     let r = await get(tCuli, `/gerente/propiedades/${propId}`);
     ok(r.s === 200, `El gerente de la plaza abre la solicitud (${r.s})`);
@@ -42,7 +46,11 @@ const get = async (t, ruta) => { const r = await fetch(BASE + ruta, { headers: {
     ok(r.json?.asesor === null && r.json?.puedeReasignar === true, 'Sin asesor: puede asignar');
     ok(r.json?.fotos?.length === 1 && r.json.fotos[0].id === fotoId, 'Ve las fotos que subió el dueño');
     ok(r.json?.historial?.length === 1 && r.json.historial[0].motivo === 'Solicitud registrada', 'Ve el historial de la solicitud');
-    ok(Array.isArray(r.json?.documentos), 'Ve el estado de los documentos');
+    const esc = r.json.documentos.find((d) => d.tipo === 'ESCRITURA'), pre = r.json.documentos.find((d) => d.tipo === 'PREDIAL');
+    ok(r.json.documentos.length === 2, `Una fila por documento: la escritura rechazada y la corregida salen como UNA (${r.json.documentos.length} filas)`);
+    ok(esc.estatus === 'APROBADO' && esc.versiones === 2 && esc.observaciones === null, 'La escritura muestra su versión vigente: Aprobada, de 2 versiones');
+    ok(esc.rechazoAnterior === 'Está ilegible', 'Y avisa que la versión anterior fue rechazada, con el motivo de Legal');
+    ok(pre.estatus === 'PENDIENTE' && pre.versiones === 1 && pre.rechazoAnterior === null, 'El predial en revisión se ve En revisión, sin historial de rechazo');
 
     // 2. Foto de una propiedad sin asesor (antes solo la veía el gerente del asesor)
     ok((await get(tCuli, `/fotos/${fotoId}/archivo`)).s === 200, 'El gerente abre la foto aunque la propiedad aún no tenga asesor');
@@ -79,6 +87,7 @@ const get = async (t, ruta) => { const r = await fetch(BASE + ruta, { headers: {
       const raiz = process.env.UPLOADS_DIR ?? path.join(R, 'uploads');
       for (const f of fotos) fs.rmSync(path.join(raiz, 'fotos', path.basename(f.url)), { force: true });
       await p.notificacion.deleteMany({ where: { mensaje: { contains: `${SUFIJO}` } } });
+      await p.documento.deleteMany({ where: { propiedad_id: propId } });
       await p.propiedad.delete({ where: { id: propId } }).catch((e) => console.error('No se pudo borrar la propiedad:', e.message));
     }
     await p.$disconnect();

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 import { CreditosService } from '../creditos/creditos.service';
 import { RentasService } from '../rentas/rentas.service';
@@ -56,6 +57,9 @@ export class TareasService {
         [b.usuario_id],
         'Tu registro quedó a medias',
         'Guardamos tu avance. Entra y termina de registrar tu propiedad en un par de minutos.',
+        'SISTEMA',
+        undefined,
+        ENLACE.registrarPropiedad,
       );
       await this.prisma.borrador_propiedad.update({
         where: { id: b.id },
@@ -86,6 +90,9 @@ export class TareasService {
         destinatarios,
         'Propiedad sin asesor por más de 24 horas',
         `La propiedad en ${p.direccion}, ${p.ciudad} lleva más de 24 h sin asignarse${p.plaza ? ` en ${p.plaza.nombre}` : ''}.`,
+        'SISTEMA',
+        undefined,
+        p.plaza ? ENLACE.reportes : ENLACE.sinPlaza,
       );
       await this.prisma.propiedad.update({
         where: { id: p.id },
@@ -134,8 +141,14 @@ export class TareasService {
         data: { aviso_sin_ofertas_en: new Date() },
       });
       if (!r.count) continue;
-      await this.notif.enviar(
-        [p.asesor.usuario_id, p.asesor.plaza.gerente_plaza.usuario_id],
+      await this.notif.enviarA(
+        [
+          { ids: [p.asesor.usuario_id], enlace: ENLACE.caso(p.id) },
+          {
+            ids: [p.asesor.plaza.gerente_plaza.usuario_id],
+            enlace: ENLACE.gerentePropiedad(p.id),
+          },
+        ],
         'Propiedad sin ofertas',
         `La propiedad en ${p.direccion}, ${p.ciudad} lleva más de ${DIAS_SIN_OFERTAS} días publicada sin recibir ofertas. Conviene revisar el precio, las fotos o la difusión.`,
       );

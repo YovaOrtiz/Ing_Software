@@ -17,6 +17,7 @@ import {
   normalizarTexto,
   type PropiedadBuscable,
 } from '../reglas';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 import type { ConsultaCatalogoDto, GuardarBusquedaDto } from './dto';
 
@@ -366,6 +367,9 @@ export class CatalogoService {
       [...usuarios],
       'Nueva propiedad que te puede interesar',
       `Se publicó ${p.tipo_operacion === 'VENTA' ? 'una propiedad en venta' : 'una propiedad en renta'} en ${[p.colonia, p.ciudad].filter(Boolean).join(', ')}${dinero ? ` por ${dinero}` : ''}. Búscala en el catálogo.`,
+      'SISTEMA',
+      undefined,
+      ENLACE.fichaCatalogo(p.id),
     );
     this.log.log(`${usuarios.size} alerta(s) por la propiedad ${p.id}`);
     return usuarios.size;

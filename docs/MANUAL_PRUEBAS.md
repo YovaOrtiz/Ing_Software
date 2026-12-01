@@ -191,9 +191,9 @@ Datos: *Casa, Calle Prueba 101, colonia Centro, **Culiacán**, precio esperado 2
 
 | # | Perfil | Dónde | Acción | Esperado | |
 |---|---|---|---|---|---|
-| 23 | Legal `legal@` | **Revisión** | Mira la lista | 3 documentos pendientes, del tipo «propiedad» | ☐ |
+| 23 | Legal `legal@` | **Revisión** | Mira la lista | **Una sola tarjeta** para `Calle Prueba 101`, con «3 documentos por revisar» y los tres adentro, en la sección «Documentos de la propiedad» | ☐ |
 | 24 | Legal | Cada documento | **Ver documento** | Se abre en pantalla | ☐ |
-| 25 | Legal | Cada documento | **Aprobar** (los tres) | La lista queda «Todo al día» | ☐ |
+| 25 | Legal | Cada documento | **Aprobar** (los tres) | La tarjeta desaparece y la lista queda «Todo al día» | ☐ |
 
 #### F · El asesor publica
 
@@ -357,7 +357,10 @@ Con la propiedad `Calle Prueba 101` (o cualquiera *Asignada* con un asesor):
 | 3 | Legal | Rechaza con la observación «Falta firma» | Documento *Rechazado* | ☐ |
 | 4 | Dueño y Asesor | Revisa | La propiedad queda **En pausa** con el motivo visible; el asesor recibió el mensaje de Legal | ☐ |
 | 5 | Asesor | Sube una versión nueva de la escritura → **Ya lo resolví: reanudar** | Sale de pausa | ☐ |
-| 6 | Legal | Aprueba todos | Se puede **Publicar propiedad** | ☐ |
+| 5a | Legal | Avisos | Aviso **«Documento corregido por revisar»** (uno solo). Al tocarlo abre la Revisión con **esa propiedad resaltada** | ☐ |
+| 5b | Legal | Revisión | Aparece **solo la versión nueva** de la escritura; la rechazada ya no está | ☐ |
+| 5c | Gerente | Ver solicitud completa → *Documentos legales* | **Una fila por documento**: la escritura figura *En revisión* con la nota «Versión corregida (en revisión): la anterior fue rechazada («Falta firma»)». **No** aparece el «Rechazado» viejo como otra fila | ☐ |
+| 6 | Legal | Aprueba todos | Se puede **Publicar propiedad**. El gerente ve las filas *Aprobadas* (la escritura con la nota de que la versión anterior se rechazó) | ☐ |
 | 7 | Asesor | En la propiedad *Publicada*: **Editar la ficha publicada** → cambia precio y descripción → **Guardar cambios** | Se guarda; **cada cambio queda en el historial** | ☐ |
 | 8 | Legal | Rechaza un documento **del expediente de una operación** | La propiedad **no** se pausa (solo los documentos de la propiedad pausan) | ☐ |
 | 9 | Legal | Revisa la lista | **No ve** los documentos financieros que los clientes adjuntan a sus ofertas | ☐ |
@@ -482,7 +485,21 @@ Automático: `cd backend && npm run e2e:sinplaza`.
 | 6 | Cualquiera | Cambiar contraseña bien hecha, con la misma cuenta abierta en **otra ventana** | Esta ventana **conserva** su sesión. La otra **ya no puede renovarla**: al recargar o pasados unos minutos pide entrar de nuevo | ☐ |
 | 7 | Cualquiera | **Salir** y usar el botón *Atrás* del navegador | No muestra datos privados; pide entrar | ☐ |
 | 8 | Cualquiera | **Avisos**: abrir y marcar leídos | El número rojo de la campana baja | ☐ |
-| 9 | Cualquiera | Refrescar la página (F5) con sesión activa | La sesión **se conserva** | ☐ |
+| 9 | Cualquiera | En **Avisos**, **toca un aviso nuevo** (no el botón «Marcar leído») | Te lleva a su pantalla y se marca como leído. Los avisos nuevos muestran «Abrir ›» | ☐ |
+| 10 | Cualquiera | Refrescar la página (F5) con sesión activa | La sesión **se conserva** | ☐ |
+| 11 | Dueño | Avisos «Recibimos tu propiedad», «Ya tienes asesor», «Tu propiedad ya está publicada» | Llevan a **Mis propiedades** | ☐ |
+| 12 | Dueño / Cliente | Avisos «Recibimos tu oferta», «¡Tu oferta fue aceptada!», «El dueño te hizo una contraoferta» | Llevan a **Mi actividad** | ☐ |
+| 13 | Gerente | Aviso «Nueva propiedad por asignar» | Abre **la solicitud completa de esa propiedad** (`/gerente/propiedades/…`) | ☐ |
+| 14 | Gerente | Avisos «Nueva solicitud de contacto» y «Nueva oferta por asignar» | Llevan a **Solicitudes** | ☐ |
+| 15 | Asesor | Aviso «Tienes un caso nuevo» | Abre **ese caso** (`/casos/…`), no la lista | ☐ |
+| 16 | Asesor | Avisos «Nueva oferta» y «Contraoferta aceptada» | Llevan a **Ofertas**; los de crédito, expediente o renta atrasada, a **la operación** | ☐ |
+| 17 | Legal | Aviso «Propiedad lista para revisión» | Abre **Revisión** con **la tarjeta de esa propiedad resaltada** | ☐ |
+| 18 | Legal | Abre ese aviso cuando la propiedad ya no tiene documentos por revisar | Muestra «Esa propiedad ya no tiene documentos por revisar» | ☐ |
+| 19 | Comercial | Avisos «Propiedad en una ciudad sin plaza» y «sin asesor por más de 24 horas» | Llevan a **Sin plaza** (o a **Reportes** si la propiedad sí tiene plaza) | ☐ |
+| 20 | Admin. Propiedades | Aviso «Renta atrasada» | Lleva a **Contratos** | ☐ |
+| 21 | Cualquiera | Un aviso **viejo, sin enlace** | Se ve solo como texto (sin «Abrir ›»); se puede marcar leído | ☐ |
+
+Automático: después de correr las fases, `cd backend && MINUTOS=240 npm run e2e:avisos` revisa que **todos** los avisos tengan enlace y que cada uno lleve a una pantalla que su destinatario pueda abrir.
 
 > **Cuidado:** si cambias la contraseña de una cuenta de prueba, deja de coincidir con `cuentas-desarrollo.json`. Cámbiala de vuelta o vuelve a correr el seed.
 
@@ -635,6 +652,8 @@ npx jest                                              # 106 pruebas unitarias (r
 | `npm run e2e:plaza` | Cambio de gerente de una plaza: los asesores no se mueven | 15 comprobaciones | No (regresa a los gerentes) |
 | `npm run e2e:asesor` | Un asesor se muda de plaza | 14 comprobaciones | No (la regresa a su plaza) |
 | `npm run e2e:sinplaza` | Gerencia Comercial rechaza o asigna las propiedades de ciudades sin plaza | 33 comprobaciones | No |
+| `npm run e2e:documento` | Legal rechaza un documento, el asesor sube la corregida, Legal la ve de nuevo y la aprueba; el gerente ve la versión vigente | 20 comprobaciones | No |
+| `MINUTOS=240 npm run e2e:avisos` | **Todos** los avisos creados tienen enlace y llevan a una pantalla que su destinatario puede abrir. Córrelo **después** de las fases 2 a 5 | 2 comprobaciones sobre cientos de avisos | No (solo lee) |
 | `npm run e2e:roles` | Crear un rol solo en la base | todo ✔ | No |
 | `BASE=http://localhost:3000/api node test/e2e/seguridad-permisos.cjs` | Todas las rutas × todos los perfiles × tokens falsos | **85 rutas, 1040 comprobaciones, `"fallos": []`** | No |
 | `npm run e2e:fase2` … `e2e:fase5` | Los flujos completos (valoración, catálogo, ofertas y formalización, crédito y rentas) | fase3: 47 · fase4: 100 · fase5: 58, todo ✔ | **Sí** (propiedades, ofertas, operaciones de ejemplo) |

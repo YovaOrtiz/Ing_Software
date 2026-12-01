@@ -22,6 +22,7 @@ import {
 } from '../reglas';
 import { CatalogoService } from '../catalogo/catalogo.service';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 import type { EditarFichaDto, ValoracionDto } from './dto';
 
@@ -208,6 +209,7 @@ export class ValoracionService {
           `${p.direccion}, ${p.ciudad}: ya fue valorada. Revisa su documentación cuando esté cargada.`,
           'SISTEMA',
           tx,
+          ENLACE.legal(p.id),
         );
       }
       return { ok: true };
@@ -286,6 +288,12 @@ export class ValoracionService {
     if (!ESTATUS_EDITABLES.includes(p.estatus))
       throw new ConflictException('Esta propiedad ya no admite documentos.');
     const { nombre } = await this.almacen.guardar('documentos', archivo);
+    // ¿Es la versión corregida de un documento que Legal rechazó? (la última versión de ese tipo está rechazada)
+    const ultima = await this.prisma.documento.findFirst({
+      where: { propiedad_id: id, tipo },
+      orderBy: { id: 'desc' },
+      select: { estatus: true },
+    });
     const d = await this.prisma.documento.create({
       data: {
         propiedad_id: id,
@@ -294,6 +302,17 @@ export class ValoracionService {
         estatus: 'PENDIENTE',
       },
     });
+    // Legal tiene que revisarlo de nuevo, y debe enterarse: un solo aviso, solo cuando reemplaza un rechazo
+    // (la primera carga no avisa por cada archivo; Legal ya recibió «Propiedad lista para revisión»).
+    if (ultima?.estatus === 'RECHAZADO')
+      await this.notif.enviar(
+        await this.notif.idsPorRol('AREA_LEGAL'),
+        'Documento corregido por revisar',
+        `${NOMBRE_DOCUMENTO[tipo] ?? tipo} de ${p.direccion}, ${p.ciudad}: el Asesor subió la versión corregida del documento que se rechazó.`,
+        'SISTEMA',
+        undefined,
+        ENLACE.legal(id),
+      );
     return { id: d.id };
   }
 
@@ -320,7 +339,8 @@ export class ValoracionService {
     if (acceso.permisos.has('legal.revisar')) return true;
     if (acceso.permisos.has('ofertas.presentar'))
       return p.cliente.usuario_id === usuarioId;
-    if (acceso.permisos.has('valoracion.gestionar')) return p.asesor?.usuario_id === usuarioId;
+    if (acceso.permisos.has('valoracion.gestionar'))
+      return p.asesor?.usuario_id === usuarioId;
     if (acceso.permisos.has('plaza.administrar')) {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
@@ -394,7 +414,8 @@ export class ValoracionService {
         ofertante === usuarioId ||
         (expediente && propiedad.cliente.usuario_id === usuarioId)
       );
-    if (acceso.permisos.has('valoracion.gestionar')) return propiedad.asesor?.usuario_id === usuarioId;
+    if (acceso.permisos.has('valoracion.gestionar'))
+      return propiedad.asesor?.usuario_id === usuarioId;
     if (acceso.permisos.has('plaza.administrar')) {
       const g = await this.prisma.gerente_plaza.findUnique({
         where: { usuario_id: usuarioId },
@@ -528,6 +549,7 @@ export class ValoracionService {
             `${nombre} de la operación en ${op.propiedad.direccion} fue rechazado: ${obs}`,
             'SISTEMA',
             tx,
+            ENLACE.operacion(op.id),
           );
         else if (
           evaluarDocumentacion(this.docs(op), DOCS_EXPEDIENTE_REQUERIDOS)
@@ -539,6 +561,7 @@ export class ValoracionService {
             `${op.propiedad.direccion}: el expediente está aprobado. Ya puedes formalizar la operación.`,
             'SISTEMA',
             tx,
+            ENLACE.operacion(op.id),
           );
         return { ok: true };
       }
@@ -574,6 +597,7 @@ export class ValoracionService {
           `${nombre} de ${p.direccion} fue rechazado: ${obs}`,
           'SISTEMA',
           tx,
+          ENLACE.caso(p.id),
         );
       } else if (evaluarDocumentacion(this.docs(p)).enRegla) {
         await this.notif.enviar(
@@ -582,6 +606,7 @@ export class ValoracionService {
           `${p.direccion}: toda la documentación está aprobada. Ya puedes publicarla.`,
           'SISTEMA',
           tx,
+          ENLACE.caso(p.id),
         );
       }
       return { ok: true };
@@ -613,6 +638,7 @@ export class ValoracionService {
         `Pausamos el proceso de ${p.direccion}: ${motivo.trim()}`,
         'SISTEMA',
         tx,
+        ENLACE.misPropiedades,
       );
     });
     return { ok: true };
@@ -649,7 +675,9 @@ export class ValoracionService {
       estatus: p.estatus,
       montoDefinido: this.montoDefinido(p),
       docs: this.docs(p),
-      fotos: await this.prisma.fotografia.count({ where: { propiedad_id: id } }),
+      fotos: await this.prisma.fotografia.count({
+        where: { propiedad_id: id },
+      }),
     });
     if (bloqueos.length)
       throw new ConflictException({
@@ -677,6 +705,7 @@ export class ValoracionService {
         `${p.direccion} ya aparece en el catálogo de SAGI.`,
         'SISTEMA',
         tx,
+        ENLACE.misPropiedades,
       );
       return true;
     });

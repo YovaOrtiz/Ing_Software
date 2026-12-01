@@ -15,6 +15,7 @@ import {
   necesitaRecordatorioPago,
   sumarDias,
 } from '../reglas';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
 const num = (d: Prisma.Decimal | number | null | undefined) =>
@@ -143,8 +144,11 @@ export class RentasService {
       const op = nuevos[0].operacion_arrendamiento.operacion;
       const lugar = [op.propiedad.direccion, op.propiedad.ciudad].join(', ');
       const total = nuevos.reduce((s, p) => s + Number(p.monto), 0);
-      await this.notif.enviar(
-        [op.asesor.usuario_id, ...administradores],
+      await this.notif.enviarA(
+        [
+          { ids: [op.asesor.usuario_id], enlace: ENLACE.operacion(op.id) },
+          { ids: administradores, enlace: ENLACE.contratos },
+        ],
         'Renta atrasada',
         `Renta sin pagar en ${lugar}: ${nuevos.map((p) => p.periodo).join(', ')} (${dinero(total)}).`,
       );
@@ -201,6 +205,8 @@ export class RentasService {
         'Tu renta vence pronto',
         `La renta de ${p.periodo} por ${dinero(Number(p.monto))} de ${op.propiedad.direccion}, ${op.propiedad.ciudad} vence el ${txt(p.fecha_limite)}.`,
         'CORREO',
+        undefined,
+        ENLACE.miActividad,
       );
       n++;
     }

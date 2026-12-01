@@ -8,6 +8,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { esPasado, ahoraLocal, hayTraslape, horaValida } from '../reglas';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
 const aFecha = (f: string) => new Date(`${f}T00:00:00.000Z`);
@@ -229,9 +230,23 @@ export class AgendaService {
     paraDueno: string,
     paraAsesor: string,
   ) {
-    await this.notif.enviar([p.cliente.usuario_id], asunto, paraDueno);
+    await this.notif.enviar(
+      [p.cliente.usuario_id],
+      asunto,
+      paraDueno,
+      'SISTEMA',
+      undefined,
+      ENLACE.misPropiedades,
+    );
     if (p.asesor)
-      await this.notif.enviar([p.asesor.usuario_id], asunto, paraAsesor);
+      await this.notif.enviar(
+        [p.asesor.usuario_id],
+        asunto,
+        paraAsesor,
+        'SISTEMA',
+        undefined,
+        ENLACE.casos,
+      );
   }
 
   private async cargarVisita(id: number) {

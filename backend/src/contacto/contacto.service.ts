@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { estadoSolicitud, horasDesde, semaforo } from '../reglas';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 const dinero = (n: number) =>
   new Intl.NumberFormat('es-MX', {
@@ -100,6 +101,7 @@ export class ContactoService {
             `${c.nombre} quiere contactar a un asesor por la propiedad en ${lugar}. Confirma al asesor o reasigna.`,
             'SISTEMA',
             tx,
+            ENLACE.solicitudes,
           );
         else
           await this.notif.enviar(
@@ -108,6 +110,7 @@ export class ContactoService {
             `${c.nombre} pidió contacto por la propiedad en ${lugar}.`,
             'SISTEMA',
             tx,
+            ENLACE.interesados,
           );
         await this.notif.enviar(
           [usuarioId],
@@ -115,6 +118,7 @@ export class ContactoService {
           `Tu solicitud por la propiedad en ${lugar} está en revisión. Te avisaremos cuando un asesor te contacte.`,
           'SISTEMA',
           tx,
+          ENLACE.miActividad,
         );
       });
     } catch (e) {
@@ -281,6 +285,7 @@ export class ContactoService {
         `${s.cliente.nombre} pidió información de la propiedad en ${lugar}. Contáctalo lo antes posible.`,
         'SISTEMA',
         tx,
+        ENLACE.interesados,
       );
       for (const o of ofertas)
         await this.notif.enviar(
@@ -289,6 +294,7 @@ export class ContactoService {
           `${s.cliente.nombre} presentó una ${o.tipo === 'VENTA' ? 'oferta de compra' : 'solicitud de renta'} por ${dinero(Number(o.monto))} para la propiedad en ${lugar}. Transmítela al dueño.`,
           'SISTEMA',
           tx,
+          ENLACE.ofertas,
         );
       await this.notif.enviar(
         [s.cliente.usuario_id],
@@ -296,6 +302,7 @@ export class ContactoService {
         `${a.nombre} atenderá tu solicitud por la propiedad en ${lugar}. Su teléfono: ${a.telefono}.`,
         'SISTEMA',
         tx,
+        ENLACE.miActividad,
       );
       return { ok: true, asesor: a.nombre };
     });

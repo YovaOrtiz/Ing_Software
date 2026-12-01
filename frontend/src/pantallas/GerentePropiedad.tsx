@@ -75,8 +75,13 @@ export function GerentePropiedad() {
         {p.documentos.length === 0
           ? <p className="text-base text-suave">Aún no se cargan documentos. El asesor los reúne después de la visita de valoración.</p>
           : <ul className="divide-y divide-borde text-base">{p.documentos.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-3 py-3">{d.nombre}
-                <Insignia tono={d.estatus === 'APROBADO' ? 'exito' : d.estatus === 'RECHAZADO' ? 'error' : 'aviso'}>{{ APROBADO: 'Aprobado', RECHAZADO: 'Rechazado', PENDIENTE: 'En revisión' }[d.estatus]}</Insignia></li>
+              <li key={d.id} className="py-3">
+                <div className="flex items-center justify-between gap-3">{d.nombre}
+                  <Insignia tono={d.estatus === 'APROBADO' ? 'exito' : d.estatus === 'RECHAZADO' ? 'error' : 'aviso'}>{{ APROBADO: 'Aprobado', RECHAZADO: 'Rechazado', PENDIENTE: 'En revisión' }[d.estatus]}</Insignia>
+                </div>
+                {d.estatus === 'RECHAZADO' && d.observaciones && <p className="mt-1 text-sm text-error">Legal pidió corregir: {d.observaciones}</p>}
+                {d.estatus !== 'RECHAZADO' && d.rechazoAnterior && <p className="mt-1 text-sm text-suave">Versión corregida{d.estatus === 'PENDIENTE' ? ' (en revisión)' : ''}: la anterior fue rechazada («{d.rechazoAnterior}»).</p>}
+              </li>
             ))}</ul>}
       </Seccion>
 

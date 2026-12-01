@@ -10,6 +10,7 @@ import { AlmacenService } from '../archivos/almacen.service';
 import { PlazasService } from '../plazas/plazas.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 import {
   ESTATUS_ASIGNABLES,
@@ -147,6 +148,7 @@ export class PropiedadesService {
           `Hay una propiedad en ${accion} en ${plaza.ciudad} esperando asesor: ${p.direccion}.`,
           'SISTEMA',
           tx,
+          ENLACE.gerentePropiedad(p.id),
         );
       } else {
         // Ext. 2a: no hay plaza para esa ciudad → Gerencia Comercial decide.
@@ -156,6 +158,7 @@ export class PropiedadesService {
           `Se registró una propiedad en "${ciudad}" y no existe una plaza para esa ciudad. Define la plaza responsable.`,
           'SISTEMA',
           tx,
+          ENLACE.sinPlaza,
         );
       }
       await this.notif.enviar(
@@ -164,6 +167,7 @@ export class PropiedadesService {
         'Ya la recibimos. Pronto te asignaremos un asesor que se pondrá en contacto contigo.',
         'SISTEMA',
         tx,
+        ENLACE.misPropiedades,
       );
       return { id: p.id, sinPlaza: !plaza };
     });
@@ -177,7 +181,10 @@ export class PropiedadesService {
       orderBy: { fecha_registro: 'desc' },
       include: {
         asesor: { select: { nombre: true, telefono: true } },
-        fotografia: { orderBy: { id: 'asc' }, select: { id: true, descripcion: true } },
+        fotografia: {
+          orderBy: { id: 'asc' },
+          select: { id: true, descripcion: true },
+        },
         cambio_estatus: {
           orderBy: { fecha: 'asc' },
           select: {
@@ -248,6 +255,8 @@ export class PropiedadesService {
         'El dueño agregó fotos',
         `El dueño subió fotografías de la propiedad ${p.direccion}. Revísalas en tu ficha de valoración.`,
         'SISTEMA',
+        undefined,
+        ENLACE.caso(id),
       );
     return { id: f.id };
   }
@@ -288,7 +297,11 @@ export class PropiedadesService {
         orderBy: { nombre: 'asc' },
       }),
     ]);
-    const mapa = ({ cliente, cambio_estatus, ...p }: (typeof props)[number]) => ({
+    const mapa = ({
+      cliente,
+      cambio_estatus,
+      ...p
+    }: (typeof props)[number]) => ({
       id: p.id,
       direccion: p.direccion,
       colonia: p.colonia,
@@ -354,7 +367,7 @@ export class PropiedadesService {
         },
         documento: {
           orderBy: { id: 'asc' },
-          select: { id: true, tipo: true, estatus: true },
+          select: { id: true, tipo: true, estatus: true, observaciones: true },
         },
         cambio_estatus: {
           orderBy: [{ fecha: 'asc' }, { id: 'asc' }],
@@ -389,12 +402,31 @@ export class PropiedadesService {
       dueno: p.cliente,
       asesor: p.asesor,
       fotos: p.fotografia,
-      documentos: p.documento.map((d) => ({
-        id: d.id,
-        tipo: d.tipo,
-        nombre: NOMBRE_DOCUMENTO[d.tipo] ?? d.tipo,
-        estatus: d.estatus,
-      })),
+      // Una fila por tipo de documento: la versión VIGENTE (la última que se subió). Las anteriores ya no cuentan
+      // (igual que en la ficha del asesor y en la revisión de Legal); solo se avisa si una fue rechazada.
+      documentos: [
+        ...new Map(p.documento.map((d) => [d.tipo, d] as const)).values(),
+      ].map((d) => {
+        const previas = p.documento.filter(
+          (x) => x.tipo === d.tipo && x.id < d.id,
+        );
+        const rechazada = [...previas]
+          .reverse()
+          .find((x) => x.estatus === 'RECHAZADO');
+        return {
+          id: d.id,
+          tipo: d.tipo,
+          nombre: NOMBRE_DOCUMENTO[d.tipo] ?? d.tipo,
+          estatus: d.estatus,
+          versiones: previas.length + 1,
+          // Por qué Legal pidió corregir esta versión (si está rechazada ahora)
+          observaciones: d.estatus === 'RECHAZADO' ? d.observaciones : null,
+          // Si reemplaza una versión que Legal rechazó, qué dijo
+          rechazoAnterior: rechazada
+            ? (rechazada.observaciones ?? 'Sin observaciones')
+            : null,
+        };
+      }),
       historial: p.cambio_estatus,
       puedeReasignar: (ESTATUS_ASIGNABLES as readonly string[]).includes(
         p.estatus,
@@ -516,6 +548,7 @@ export class PropiedadesService {
         `Se te asignó la propiedad en ${p.direccion}, ${p.ciudad}. Contacta al dueño para coordinar la visita.`,
         'SISTEMA',
         tx,
+        ENLACE.caso(p.id),
       );
       const dueno = await tx.cliente.findUnique({ where: { id: p.dueno_id } });
       if (dueno)
@@ -525,6 +558,7 @@ export class PropiedadesService {
           `${nuevo.nombre} atenderá tu propiedad y se pondrá en contacto contigo.`,
           'SISTEMA',
           tx,
+          ENLACE.misPropiedades,
         );
       return { ok: true, estatus };
     });
@@ -564,6 +598,7 @@ export class PropiedadesService {
           `${a.nombre} no puede atender la propiedad en ${p.direccion}. Reasígnala a otro asesor.`,
           'SISTEMA',
           tx,
+          ENLACE.gerentePropiedad(p.id),
         );
       return { ok: true };
     });

@@ -38,7 +38,7 @@ export interface DetallePropiedadGerente {
   fecha_registro: string; fecha_publicacion: string | null
   dueno: Contacto; asesor: (Contacto & { id: number }) | null
   fotos: { id: number; descripcion: string | null }[]
-  documentos: { id: number; tipo: string; nombre: string; estatus: EstatusDocumento }[]
+  documentos: { id: number; tipo: string; nombre: string; estatus: EstatusDocumento; versiones: number; observaciones: string | null; rechazoAnterior: string | null }[]
   historial: (Cambio & { motivo_interno: string | null })[]; puedeReasignar: boolean
 }
 export interface DetalleAsesorGerente {
@@ -52,7 +52,8 @@ export interface CasoAsesor extends Omit<PropiedadPlaza, 'dueno' | 'asesor'> {
   dueno: { nombre: string; telefono: string; correo: string }
 }
 
-export interface Notificacion { id: number; asunto: string; mensaje: string | null; fecha: string; leida: boolean }
+/** `enlace` es la pantalla a la que lleva el aviso; los avisos antiguos no lo tienen. */
+export interface Notificacion { id: number; asunto: string; mensaje: string | null; fecha: string; leida: boolean; enlace: string | null }
 
 // ---- Fase 2: agenda, valoración y revisión legal ----
 export type EstatusVisita = 'PROGRAMADA' | 'CONFIRMADA' | 'REPROGRAMADA' | 'REALIZADA' | 'CANCELADA'

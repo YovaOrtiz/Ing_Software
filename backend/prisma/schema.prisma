@@ -187,6 +187,8 @@ model notificacion {
   usuario_id Int
   asunto     String             @db.VarChar(150)
   mensaje    String?            @db.VarChar(1000)
+  /// Ruta de la pantalla a la que lleva el aviso (la calcula el servidor para cada destinatario).
+  enlace     String?            @db.VarChar(200)
   canal      notificacion_canal
   fecha      DateTime           @default(now()) @db.DateTime(0)
   leida      Boolean            @default(false)

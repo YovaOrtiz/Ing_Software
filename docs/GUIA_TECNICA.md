@@ -60,6 +60,8 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | De punta a punta por fase | `npm run e2e:fase2` … `e2e:fase5` | Necesitan backend y base corriendo; **crean datos de prueba** |
 | Fotos del dueño y del asesor | `npm run e2e:fotos` | 27 comprobaciones; borra sus datos y archivos |
 | Detalle del Gerente de Plaza | `npm run e2e:gerente` | 21 comprobaciones (aislamiento entre plazas incluido); borra sus datos |
+| Todos los avisos tienen enlace válido | `MINUTOS=240 npm run e2e:avisos` | Córrelo después de las fases 2 a 5; solo lee |
+| Documento rechazado y corregido (Legal vuelve a revisar) | `npm run e2e:documento` | 20 comprobaciones; usa datos propios |
 | Ciudades sin plaza (rechazar o asignar) | `npm run e2e:sinplaza` | 33 comprobaciones; usa datos propios |
 | Un asesor cambia de plaza | `npm run e2e:asesor` | 14 comprobaciones; la regresa a su plaza al terminar |
 | Cambio de gerente de una plaza | `npm run e2e:plaza` | 15 comprobaciones; intercambia gerentes y **siempre** los regresa |
@@ -213,6 +215,7 @@ Un cron horario dentro del backend (`TareasService`). Cada tarea avisa **una sol
 ## 8. Lo que es simulado
 
 - **CredixSofom y la institución externa** (`backend/src/adaptadores/`). Comparten la interfaz `AdaptadorFinanciera`; la propia aprueba hasta $3,000,000 y rechaza por encima, la externa hasta $2,000,000 y pide coacreditado desde $1,200,000. Para integrar una real, implementa la interfaz y cámbiala en `fabrica.ts`; el dominio no se toca.
+- **Avisos con enlace**: cada aviso guarda `notificacion.enlace`, la ruta de la pantalla a la que lleva al tocarlo. Al crear un aviso nuevo usa siempre una ruta de `ENLACE` (`backend/src/servicios/enlaces.ts`): `notif.enviar(ids, asunto, mensaje, canal, db, ENLACE.caso(id))`. Si el mismo aviso le llega a roles distintos, usa `notif.enviarA([{ ids, enlace }, …], …)` para que cada grupo reciba la ruta que SU rol puede abrir (el asesor va a su caso, el gerente a la propiedad de su plaza). El servidor solo acepta rutas internas. Después de agregar un aviso, corre `npm run e2e:avisos`: falla si hay un aviso sin enlace o con un enlace que su destinatario no puede abrir.
 - **Correo**: las notificaciones se guardan en la base (campana de la aplicación); el envío por correo se registra en el log. Falta conectar SMTP (variables `SMTP_*` previstas en `PROYECTO.md`).
 
 ## 9. Solución de problemas

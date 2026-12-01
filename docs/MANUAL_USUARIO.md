@@ -71,7 +71,7 @@ Lista las propiedades que te asignaron, con los datos del dueño. Si no puedes a
 Cada caso tiene **Valorar y publicar**, con cuatro secciones:
 1. **Valoración:** precio (o renta mensual), descripción y condiciones.
 2. **Fotografías:** sube JPG, PNG o WEBP (hasta 5 MB cada una; hasta 20 por propiedad). Aquí ves también las que subió el dueño y puedes quitarlas o agregar otras, incluso con la propiedad ya publicada (el dueño solo puede cambiarlas antes de la publicación).
-3. **Documentos legales:** escritura, predial al corriente y certificado de libertad de gravamen (PDF, JPG o PNG, hasta 10 MB). El Área Legal los revisa; si rechaza uno verás su observación y subes una versión corregida.
+3. **Documentos legales:** escritura, predial al corriente y certificado de libertad de gravamen (PDF, JPG o PNG, hasta 10 MB). El Área Legal los revisa; si rechaza uno, la propiedad queda en pausa, verás su observación y subes una **versión corregida**: el documento nuevo reemplaza al rechazado (el anterior ya no cuenta), **Legal recibe un aviso** y lo revisa de nuevo. Cuando todos los documentos vigentes están aprobados, puedes publicar.
 4. **Publicación:** la pantalla te dice, en lenguaje claro, qué falta. Solo se publica con todos los documentos **aprobados**.
 
 Si la propiedad queda **En pausa**, verás el motivo; cuando lo resuelvas toca **Ya lo resolví: reanudar**. En una renta puedes **Pausar: no es habitable**. Ya publicada, puedes **editar precio y descripción**; cada cambio queda en el historial.
@@ -102,7 +102,7 @@ Menú: *Inicio*, *Mi plaza*, *Solicitudes*.
 ### Mi plaza
 - **Por asignar:** solicitudes de dueños nuevos, con un **semáforo** de antigüedad (verde, amarillo, rojo a partir de 24 horas; pasadas 24 h se avisa a Gerencia Comercial). Elige un asesor —verás cuántos casos lleva cada uno— y toca **Asignar**. Si un asesor ya está en su carga máxima, debes marcar una casilla para asignarle el caso de todos modos.
 - **Historial de solicitudes:** todas las solicitudes de tu plaza, de la más reciente a la más antigua, con su estatus, asesor, fecha de registro y última novedad. Se pueden **filtrar** por estatus o asesor y **buscar** por dirección, colonia o nombre del dueño. Desde ahí puedes **Reasignar** a otro asesor mientras el caso lo permita.
-- **Ver solicitud completa:** en cualquier solicitud (por asignar o del historial) abre su ficha con lo mismo que ve el asesor: datos del **dueño con teléfono y correo**, tipo de propiedad, precio o renta, descripción, condiciones, **fotografías**, estado de los **documentos legales** y el **historial de movimientos** (registro, asignaciones, reasignaciones, pausas y publicación). Desde ahí también puedes asignar o cambiar de asesor.
+- **Ver solicitud completa:** en cualquier solicitud (por asignar o del historial) abre su ficha con lo mismo que ve el asesor: datos del **dueño con teléfono y correo**, tipo de propiedad, precio o renta, descripción, condiciones, **fotografías**, estado de los **documentos legales** (una fila por documento, con la versión vigente: si Legal rechazó una versión y el asesor subió la corregida, ves la nueva y una nota de que la anterior se rechazó) y el **historial de movimientos** (registro, asignaciones, reasignaciones, pausas y publicación). Desde ahí también puedes asignar o cambiar de asesor.
 - **Casos de un asesor:** toca la tarjeta de un asesor para ver su contacto, su carga y sus casos, en dos pestañas: **Casos activos** y **Concluidos** (vendidas, rentadas o canceladas). Cada caso lleva a la solicitud completa.
 - **Cambiar de asesor:** al elegir otro asesor para una propiedad que ya tiene uno, el sistema te pide **por qué** lo cambias: *Vacaciones, Incapacidad, Permiso o ausencia, Exceso de carga de trabajo, Baja o salida del asesor* u *Otro motivo* (este último obliga a escribir una explicación). Puedes añadir un detalle, por ejemplo las fechas. Sin motivo no se puede cambiar. El motivo queda en el historial de la propiedad, que ves en su ficha como **«Motivo del cambio»**. **Es información interna: el dueño no lo ve** (solo ve que su asesor cambió). La primera asignación no pide motivo.
 Solo ves solicitudes y asesores de **tu** plaza. Los asesores pertenecen a la **plaza**, no a la persona del gerente: si a un gerente lo cambian a otra plaza, ve la plaza nueva y sus asesores, y los asesores de la plaza anterior se quedan en ella con el gerente que la lleve.
@@ -128,9 +128,9 @@ Menú: *Inicio*, *Agenda*.
 
 Menú: *Inicio*, *Revisión*.
 
-La lista muestra los documentos pendientes, los más antiguos primero. Cada uno dice si es de una **propiedad** o del **expediente de una operación**.
+La revisión llega **agrupada por propiedad**: una tarjeta por cada propiedad que espera revisión, con su dirección, su asesor y cuántos documentos tiene por revisar, y adentro todos sus documentos. Si la propiedad ya tiene una operación en curso, los documentos de su **expediente** aparecen en su propia sección dentro de la misma tarjeta. Las propiedades más antiguas aparecen primero. Si entras desde un aviso, la tarjeta de esa propiedad se **resalta**.
 1. Toca **Ver documento** para abrirlo en pantalla.
-2. **Aprobar** o **Rechazar…**. Al rechazar debes escribir **qué corregir**: el Asesor recibe tu mensaje y sube una versión nueva. Si rechazas un documento de una propiedad, ésta queda *En pausa*; si es del expediente de una operación, no.
+2. **Aprobar** o **Rechazar…**. Al rechazar debes escribir **qué corregir**: el Asesor recibe tu mensaje y sube una versión nueva. **Cuando la sube, recibes un aviso «Documento corregido por revisar»** que te lleva a esa propiedad, y en tu revisión aparece **solo la versión nueva**, no la rechazada. Si rechazas un documento de una propiedad, ésta queda *En pausa*; si es del expediente de una operación, no.
 3. Solo revisas documentos de propiedades y de expedientes. **No ves** los documentos financieros que los clientes adjuntan a sus ofertas.
 
 ---
@@ -167,7 +167,7 @@ Menú: *Inicio*, *Reportes*, *Comisiones*. Son pantallas de **consulta**: los re
 
 ## 9. Para todos: avisos, cuenta y ayuda
 
-- **Avisos (campana):** cada acción importante te genera un aviso dentro de la aplicación. El número rojo indica cuántos no has leído.
+- **Avisos (campana):** cada acción importante te genera un aviso dentro de la aplicación. El número rojo indica cuántos no has leído. **Toca un aviso y te lleva a la pantalla a la que pertenece**: tu caso, la propiedad, la oferta, la revisión de esa propiedad, etc. (cada persona va a la pantalla que le corresponde por su perfil). Al abrirlo se marca como leído. Los avisos de antes de esta mejora no tienen enlace y se ven solo como texto; también puedes tocar **Marcar leído** sin abrirlos.
 - **Mi cuenta:** aquí ves tus datos y puedes **cambiar tu contraseña** (te pedirá la actual; al cambiarla se cierra tu sesión en los demás dispositivos).
 - **Salir:** cierra tu sesión. Hazlo siempre en equipos compartidos.
 - **Seguridad:** nadie de SAGI te pedirá tu contraseña. No la compartas.

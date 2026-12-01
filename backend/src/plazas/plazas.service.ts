@@ -13,6 +13,7 @@ import {
   textoCoberturaPlazas,
 } from '../reglas';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
+import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
 const NO_ENCONTRADA = 'No encontramos esa propiedad.';
@@ -84,7 +85,11 @@ export class PlazasService {
     ]);
     const ahora = new Date();
     return {
-      plazas: plazas.map((p) => ({ id: p.id, nombre: p.nombre, ciudad: p.ciudad })),
+      plazas: plazas.map((p) => ({
+        id: p.id,
+        nombre: p.nombre,
+        ciudad: p.ciudad,
+      })),
       cobertura: textoCoberturaPlazas(cobertura),
       solicitudes: props.map(({ cliente, ...p }) => ({
         id: p.id,
@@ -140,6 +145,7 @@ export class PlazasService {
         }),
         'SISTEMA',
         tx,
+        ENLACE.misPropiedades,
       );
       return { ok: true };
     });
@@ -178,6 +184,7 @@ export class PlazasService {
         `Gerencia Comercial te asignó una propiedad en ${accion} en ${plaza.ciudad} que esperaba plaza: ${p.direccion}. Asígnale un asesor.`,
         'SISTEMA',
         tx,
+        ENLACE.gerentePropiedad(id),
       );
       await this.notif.enviar(
         [p.cliente.usuario_id],
@@ -185,6 +192,7 @@ export class PlazasService {
         `Tu propiedad en ${p.direccion} pertenece a ${plaza.nombre}. Pronto le asignaremos un asesor y se pondrá en contacto contigo.`,
         'SISTEMA',
         tx,
+        ENLACE.misPropiedades,
       );
       return { ok: true };
     });

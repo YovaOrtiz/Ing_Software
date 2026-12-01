@@ -107,7 +107,7 @@ reglas.ts    →  funciones puras (sin base de datos) con las reglas del negocio
 | `rentas` | Cobros mensuales y pagos | 3 |
 | `plazas` | Gerencia Comercial responde las propiedades de ciudades sin plaza: las rechaza (aviso al dueño) o las asigna a una plaza | 3 |
 | `reportes` | Cifras para Gerencia Comercial y Dirección | 1 |
-| `servicios` | Avisos (notificaciones) y bitácora de estatus | 3 |
+| `servicios` | Avisos (notificaciones) y bitácora de estatus. Cada aviso lleva su **enlace** (la pantalla a la que pertenece) y las rutas viven en un solo catálogo, `servicios/enlaces.ts` | 3 |
 | `salud` | Comprobación de que el servidor vive (`/api/salud`) | 1 |
 
 Son **85 rutas** en total, todas bajo `/api`.

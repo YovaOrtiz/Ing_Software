@@ -78,6 +78,7 @@ const tarea = (m) => JSON.parse(execFileSync('node', [`${R}/test/e2e/tareas.cjs`
     ok(hist && hist.estatus_anterior === 'REGISTRADA' && hist.usuario_id !== uDueno && /Tijuana/.test(hist.motivo), `Queda en el historial: «${hist?.motivo}»`);
     const aviso = await p.notificacion.findFirst({ where: { usuario_id: uDueno, fecha: { gte: INICIO }, asunto: 'Tu propiedad no está disponible' } });
     const m = aviso?.mensaje ?? '';
+    ok(aviso?.enlace === '/propiedades', `El aviso de rechazo lleva al dueño a «Mis propiedades» (${aviso?.enlace})`);
     ok(m.includes('Tijuana') && m.includes('no tiene plaza (oficina)') && m.includes(esperadoCul) && m.includes('Mazatlán') && m.includes('Nota de SAGI: Pronto abriremos en tu ciudad.'),
       'El dueño recibe el aviso: no está disponible, dónde hay plaza, rangos de venta y renta, y la nota');
     const mi = (await api(tDueno, 'GET', '/propiedades/mias')).json;
@@ -108,6 +109,10 @@ const tarea = (m) => JSON.parse(execFileSync('node', [`${R}/test/e2e/tareas.cjs`
     const avG = await p.notificacion.count({ where: { usuario_id: uRoberto, fecha: { gte: INICIO }, asunto: 'Nueva propiedad por asignar', mensaje: { contains: `${SUFIJO}` } } });
     const avD = await p.notificacion.count({ where: { usuario_id: uDueno, fecha: { gte: INICIO }, asunto: 'Ya atendemos tu propiedad' } });
     ok(avG === 1 && avD === 1, 'El gerente de la plaza y el dueño reciben su aviso');
+    const enG = await p.notificacion.findFirst({ where: { usuario_id: uRoberto, fecha: { gte: INICIO }, asunto: 'Nueva propiedad por asignar', mensaje: { contains: `${SUFIJO}` } } });
+    ok(enG?.enlace === `/gerente/propiedades/${C}`, `El aviso del gerente lleva a la propiedad de su plaza (${enG?.enlace})`);
+    const enC = await p.notificacion.findFirst({ where: { fecha: { gte: INICIO }, asunto: 'Propiedad en una ciudad sin plaza' } });
+    ok(enC?.enlace === '/sin-plaza', `El aviso a Comercial lleva a «Sin plaza» (${enC?.enlace})`);
     const hC = await p.cambio_estatus.findFirst({ where: { propiedad_id: C, motivo: { contains: 'Gerencia Comercial la asignó' } } });
     ok(!!hC, 'Queda en el historial quién la asignó');
     r = await api(tCom, 'GET', '/comercial/sin-plaza'); ok(!r.json.solicitudes.some((s) => s.id === C) && r.json.solicitudes.some((s) => s.id === B), 'La asignada sale de la lista; la B sigue pendiente');
