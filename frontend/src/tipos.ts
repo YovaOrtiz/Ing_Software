@@ -20,7 +20,6 @@ export interface SolicitudSinPlaza {
   fecha_registro: string; horas: number; dueno: Contacto; mensaje: string
 }
 export interface PanelSinPlaza {
-  plazas: { id: number; nombre: string; ciudad: string }[]
   cobertura: string; solicitudes: SolicitudSinPlaza[]
 }
 

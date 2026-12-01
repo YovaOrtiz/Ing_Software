@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -22,7 +21,7 @@ const num = (d: { toString(): string } | null | undefined) =>
 
 /**
  * Gerencia Comercial responde las solicitudes de propiedades en ciudades donde SAGI no tiene plaza:
- * las rechaza (con el aviso al dueño) o las asigna a una plaza existente (si solo escribió mal la ciudad).
+ * solo pueden rechazarlas, con el aviso al dueño. Si escribió mal la ciudad, el aviso lo invita a registrarla de nuevo.
  */
 @Injectable()
 export class PlazasService {
@@ -72,7 +71,7 @@ export class PlazasService {
 
   /** Solicitudes sin plaza por atender, con el mensaje exacto que recibiría el dueño si se rechazan. */
   async pendientes() {
-    const [props, plazas, cobertura] = await Promise.all([
+    const [props, cobertura] = await Promise.all([
       this.prisma.propiedad.findMany({
         where: { plaza_id: null, estatus: 'REGISTRADA' },
         orderBy: { fecha_registro: 'asc' },
@@ -80,16 +79,10 @@ export class PlazasService {
           cliente: { select: { nombre: true, telefono: true, correo: true } },
         },
       }),
-      this.prisma.plaza.findMany({ orderBy: { ciudad: 'asc' } }),
       this.cobertura(),
     ]);
     const ahora = new Date();
     return {
-      plazas: plazas.map((p) => ({
-        id: p.id,
-        nombre: p.nombre,
-        ciudad: p.ciudad,
-      })),
       cobertura: textoCoberturaPlazas(cobertura),
       solicitudes: props.map(({ cliente, ...p }) => ({
         id: p.id,
@@ -143,53 +136,6 @@ export class PlazasService {
           cobertura,
           nota,
         }),
-        'SISTEMA',
-        tx,
-        ENLACE.misPropiedades,
-      );
-      return { ok: true };
-    });
-  }
-
-  /** La ciudad estaba mal escrita: se asigna a una plaza existente y le toca a su gerente. */
-  async asignar(usuarioId: number, id: number, plazaId: number) {
-    const plaza = await this.prisma.plaza.findUnique({
-      where: { id: plazaId },
-      include: { gerente_plaza: { select: { usuario_id: true } } },
-    });
-    if (!plaza) throw new BadRequestException('Elige una plaza válida.');
-    return this.prisma.$transaction(async (tx) => {
-      const p = await tx.propiedad.findUnique({
-        where: { id },
-        include: { cliente: { select: { usuario_id: true } } },
-      });
-      if (!p) throw new NotFoundException(NO_ENCONTRADA);
-      const r = await tx.propiedad.updateMany({
-        where: { id, estatus: 'REGISTRADA', plaza_id: null },
-        data: { plaza_id: plaza.id, ciudad: plaza.ciudad, escalada_en: null },
-      });
-      if (!r.count) throw new ConflictException(this.yaAtendida(p));
-      await this.bitacora.registrar(
-        id,
-        usuarioId,
-        'REGISTRADA',
-        'REGISTRADA',
-        `Gerencia Comercial la asignó a ${plaza.nombre}`,
-        tx,
-      );
-      const accion = p.tipo_operacion === 'VENTA' ? 'venta' : 'renta';
-      await this.notif.enviar(
-        [plaza.gerente_plaza.usuario_id],
-        'Nueva propiedad por asignar',
-        `Gerencia Comercial te asignó una propiedad en ${accion} en ${plaza.ciudad} que esperaba plaza: ${p.direccion}. Asígnale un asesor.`,
-        'SISTEMA',
-        tx,
-        ENLACE.gerentePropiedad(id),
-      );
-      await this.notif.enviar(
-        [p.cliente.usuario_id],
-        'Ya atendemos tu propiedad',
-        `Tu propiedad en ${p.direccion} pertenece a ${plaza.nombre}. Pronto le asignaremos un asesor y se pondrá en contacto contigo.`,
         'SISTEMA',
         tx,
         ENLACE.misPropiedades,

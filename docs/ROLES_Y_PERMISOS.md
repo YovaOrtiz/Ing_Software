@@ -32,7 +32,7 @@ Reglas que garantiza la base:
 | `catalogo.consultar` | Buscar en el catálogo, ver fichas, búsquedas con alerta, «Mi actividad» |
 | `contacto.solicitar` | Pedir que un asesor lo contacte |
 | `ofertas.presentar` | Presentar ofertas y responder contraofertas |
-| `plazas.resolver` | Responder las propiedades registradas en ciudades **sin plaza**: rechazarlas (con aviso al dueño) o asignarlas a una plaza existente. Lo tiene Gerencia Comercial |
+| `plazas.resolver` | Responder las propiedades registradas en ciudades **sin plaza**: **solo rechazarlas** (con aviso al dueño; ya no se pueden asignar a una plaza). Lo tiene Gerencia Comercial |
 | `plaza.administrar` | Ver la plaza, abrir la solicitud completa de cada propiedad y los casos de cada asesor de su plaza, y asignar o reasignar asesores |
 | `solicitudes.confirmar` | **Supervisar** las solicitudes de contacto de los clientes de su plaza y **reasignar** al asesor (ya no hay que confirmarlas: llegan directo al asesor). El nombre del permiso se conserva por compatibilidad |
 | `casos.atender` | Ver casos y visitas asignadas |

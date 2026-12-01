@@ -66,7 +66,7 @@ const tarea = (m) => JSON.parse(execFileSync('node', [`${R}/test/e2e/tareas.cjs`
     const mias = r.json.solicitudes.filter((s) => [A, B, C].includes(s.id));
     ok(mias.length === 3 && mias.every((s) => s.dueno.telefono && s.dueno.correo), 'La lista trae las 3 con el contacto del dueño');
     ok(r.json.cobertura.includes(esperadoCul) && r.json.cobertura.includes('Mazatlán'), `«Hoy tenemos plaza en»: ${r.json.cobertura}`);
-    ok(r.json.plazas.length === 2, 'Ofrece las 2 plazas existentes para asignar');
+    ok(r.json.plazas === undefined, 'La lista ya no ofrece plazas para asignar');
     ok(mias.find((s) => s.id === A).mensaje.includes('no tiene plaza (oficina) en Tijuana'), 'Cada solicitud muestra el mensaje exacto que recibiría el dueño');
 
     // RECHAZAR A (con nota)
@@ -88,7 +88,6 @@ const tarea = (m) => JSON.parse(execFileSync('node', [`${R}/test/e2e/tareas.cjs`
 
     // No se responde dos veces; no se mezcla con propiedades que ya tienen plaza
     r = await api(tCom, 'POST', `/comercial/sin-plaza/${A}/rechazar`, {}); ok(r.s === 409 && /ya fue atendida/.test(r.json.message), `Rechazarla otra vez se rechaza (${r.s})`);
-    r = await api(tCom, 'POST', `/comercial/sin-plaza/${A}/asignar`, { plazaId: pCul.id }); ok(r.s === 409, `Asignar una ya rechazada se rechaza (${r.s})`);
     r = await api(tCom, 'POST', `/comercial/sin-plaza/${props[0]}/rechazar`, {}); ok(r.s === 409 && /ya tiene plaza/.test(r.json.message), `Una propiedad que SÍ tiene plaza no se puede rechazar (${r.s})`);
     r = await api(tCom, 'POST', '/comercial/sin-plaza/99999999/rechazar', {}); ok(r.s === 404, 'Una propiedad que no existe: 404');
     r = await api(tCom, 'GET', '/comercial/sin-plaza'); ok(!r.json.solicitudes.some((s) => s.id === A), 'La rechazada ya no aparece en la lista');
@@ -97,25 +96,23 @@ const tarea = (m) => JSON.parse(execFileSync('node', [`${R}/test/e2e/tareas.cjs`
     await p.propiedad.update({ where: { id: A }, data: { fecha_registro: new Date(Date.now() - 30 * 36e5) } });
     const e = tarea('escalar'); ok(e[0] === 0, `La tarea de las 24 h no escala la rechazada (${e.join(',')})`);
 
-    // ASIGNAR C (la ciudad estaba mal escrita: «CLN»)
-    r = await api(tCom, 'POST', `/comercial/sin-plaza/${C}/asignar`, { plazaId: 99999999 }); ok(r.s === 400, `Una plaza que no existe se rechaza (${r.s})`);
-    r = await api(tRoberto, 'POST', `/comercial/sin-plaza/${C}/asignar`, { plazaId: pCul.id }); ok(r.s === 403, 'Un gerente no puede asignar plazas (403)');
-    r = await api(tCom, 'POST', `/comercial/sin-plaza/${C}/asignar`, { plazaId: pCul.id });
-    ok(r.s === 200, `Comercial asigna «CLN» a Plaza Culiacán (${r.s})`);
-    const c = await p.propiedad.findUniqueOrThrow({ where: { id: C } });
-    ok(c.plaza_id === pCul.id && c.ciudad === 'Culiacán' && c.estatus === 'REGISTRADA', 'La propiedad queda en Culiacán, «Por asignar»');
-    r = await api(tRoberto, 'GET', '/gerente/plaza'); ok(r.json.solicitudes.some((s) => s.id === C), 'Roberto (Culiacán) la ve en «Por asignar»');
-    r = await api(tLucia, 'GET', '/gerente/plaza'); ok(!r.json.solicitudes.some((s) => s.id === C), 'Lucía (Mazatlán) no la ve');
-    const avG = await p.notificacion.count({ where: { usuario_id: uRoberto, fecha: { gte: INICIO }, asunto: 'Nueva propiedad por asignar', mensaje: { contains: `${SUFIJO}` } } });
-    const avD = await p.notificacion.count({ where: { usuario_id: uDueno, fecha: { gte: INICIO }, asunto: 'Ya atendemos tu propiedad' } });
-    ok(avG === 1 && avD === 1, 'El gerente de la plaza y el dueño reciben su aviso');
-    const enG = await p.notificacion.findFirst({ where: { usuario_id: uRoberto, fecha: { gte: INICIO }, asunto: 'Nueva propiedad por asignar', mensaje: { contains: `${SUFIJO}` } } });
-    ok(enG?.enlace === `/gerente/propiedades/${C}`, `El aviso del gerente lleva a la propiedad de su plaza (${enG?.enlace})`);
+    // Ya no existe asignar a una plaza: ninguna ruta lo permite, ni siquiera Gerencia Comercial
+    for (const [n, t] of [['Comercial', tCom], ['Gerente', tRoberto]]) {
+      r = await api(t, 'POST', `/comercial/sin-plaza/${C}/asignar`, { plazaId: pCul.id });
+      ok(r.s === 404, `${n} no puede asignar a una plaza: la ruta no existe (${r.s})`);
+    }
+    const c0 = await p.propiedad.findUniqueOrThrow({ where: { id: C } });
+    ok(c0.plaza_id === null && c0.estatus === 'REGISTRADA', 'La propiedad C sigue sin plaza y sin cambios');
+
+    // RECHAZAR C (la ciudad estaba mal escrita: «CLN»): el aviso invita a registrarla de nuevo
+    r = await api(tCom, 'POST', `/comercial/sin-plaza/${C}/rechazar`, {});
+    ok(r.s === 200, `Comercial rechaza «CLN» (${r.s})`);
+    const avC = await p.notificacion.findFirst({ where: { usuario_id: uDueno, fecha: { gte: INICIO }, asunto: 'Tu propiedad no está disponible', mensaje: { contains: `SinPlaza C ${SUFIJO}` } } });
+    ok(avC && /vuelve a registrarla escribiendo bien la ciudad/.test(avC.mensaje) && avC.mensaje.includes('Culiacán') && avC.mensaje.includes('Mazatlán'),
+      'El aviso invita a registrarla otra vez con la ciudad correcta y dice dónde hay plaza');
     const enC = await p.notificacion.findFirst({ where: { fecha: { gte: INICIO }, asunto: 'Propiedad en una ciudad sin plaza' } });
     ok(enC?.enlace === '/sin-plaza', `El aviso a Comercial lleva a «Sin plaza» (${enC?.enlace})`);
-    const hC = await p.cambio_estatus.findFirst({ where: { propiedad_id: C, motivo: { contains: 'Gerencia Comercial la asignó' } } });
-    ok(!!hC, 'Queda en el historial quién la asignó');
-    r = await api(tCom, 'GET', '/comercial/sin-plaza'); ok(!r.json.solicitudes.some((s) => s.id === C) && r.json.solicitudes.some((s) => s.id === B), 'La asignada sale de la lista; la B sigue pendiente');
+    r = await api(tCom, 'GET', '/comercial/sin-plaza'); ok(!r.json.solicitudes.some((s) => s.id === C) && r.json.solicitudes.some((s) => s.id === B), 'La rechazada sale de la lista; la B sigue pendiente');
 
     // RECHAZAR B (sin nota)
     r = await api(tCom, 'POST', `/comercial/sin-plaza/${B}/rechazar`, {}); ok(r.s === 200, 'Rechazar sin nota también funciona');

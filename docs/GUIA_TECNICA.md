@@ -63,7 +63,7 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | Todos los avisos tienen enlace válido | `MINUTOS=240 npm run e2e:avisos` | Córrelo después de las fases 2 a 5; solo lee |
 | Contacto directo al asesor, agenda con clientes y escalamiento | `npm run e2e:contacto` | 77 comprobaciones; usa datos propios |
 | Documento rechazado y corregido (Legal vuelve a revisar) | `npm run e2e:documento` | 20 comprobaciones; usa datos propios |
-| Ciudades sin plaza (rechazar o asignar) | `npm run e2e:sinplaza` | 33 comprobaciones; usa datos propios |
+| Ciudades sin plaza (solo rechazar) | `npm run e2e:sinplaza` | Comprobaciones con datos propios; verifica que asignar ya no exista (404) |
 | Un asesor cambia de plaza | `npm run e2e:asesor` | 14 comprobaciones; la regresa a su plaza al terminar |
 | Cambio de gerente de una plaza | `npm run e2e:plaza` | 15 comprobaciones; intercambia gerentes y **siempre** los regresa |
 | Cambio de asesor con motivo | `npm run e2e:reasignacion` | 16 comprobaciones; restaura la carga de los asesores y borra sus datos |

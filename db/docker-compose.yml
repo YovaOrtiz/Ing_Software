@@ -29,6 +29,7 @@ services:
       - ./migraciones/012_rechazo_sin_plaza.sql:/docker-entrypoint-initdb.d/13_012_rechazo_sin_plaza.sql:ro
       - ./migraciones/013_avisos_con_enlace.sql:/docker-entrypoint-initdb.d/14_013_avisos_con_enlace.sql:ro
       - ./migraciones/014_contacto_directo_asesor.sql:/docker-entrypoint-initdb.d/15_014_contacto_directo_asesor.sql:ro
+      - ./migraciones/015_sin_plaza_solo_rechazar.sql:/docker-entrypoint-initdb.d/16_015_sin_plaza_solo_rechazar.sql:ro
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_spanish_ci
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

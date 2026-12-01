@@ -14,7 +14,7 @@ import {
   UsuarioActual,
   type UsuarioToken,
 } from '../autenticacion/roles';
-import { AsignarPlazaDto, RechazarSinPlazaDto } from './dto';
+import { RechazarSinPlazaDto } from './dto';
 import { PlazasService } from './plazas.service';
 
 @Controller('comercial/sin-plaza')
@@ -36,15 +36,5 @@ export class PlazasController {
     @Body() d: RechazarSinPlazaDto,
   ) {
     return this.s.rechazar(u.sub, id, d.nota);
-  }
-
-  @Post(':id/asignar')
-  @HttpCode(200)
-  asignar(
-    @UsuarioActual() u: UsuarioToken,
-    @Param('id', ParseIntPipe) id: number,
-    @Body() d: AsignarPlazaDto,
-  ) {
-    return this.s.asignar(u.sub, id, d.plazaId);
   }
 }
