@@ -731,7 +731,7 @@ describe('rechazo por ciudad sin plaza', () => {
     const largo = mensajeSinPlaza({
       ciudad: 'X'.repeat(300),
       direccion: 'Y'.repeat(300),
-      cobertura: Array(30).fill(cul),
+      cobertura: Array.from({ length: 30 }, () => cul),
       nota: 'N'.repeat(500),
     });
     expect(largo.length).toBeLessThanOrEqual(1000);

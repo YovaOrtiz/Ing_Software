@@ -38,7 +38,10 @@ async function main() {
   const fila = await prisma.rol.findUnique({ where: { codigo: rol } });
   if (!fila || !fila.activo || rol === 'DUENO_CLIENTE') {
     const validos = (
-      await prisma.rol.findMany({ where: { activo: true, NOT: { codigo: 'DUENO_CLIENTE' } }, orderBy: { id: 'asc' } })
+      await prisma.rol.findMany({
+        where: { activo: true, NOT: { codigo: 'DUENO_CLIENTE' } },
+        orderBy: { id: 'asc' },
+      })
     ).map((r) => r.codigo);
     await prisma.$disconnect();
     throw new Error(`--rol debe ser uno de: ${validos.join(', ')}.`);
