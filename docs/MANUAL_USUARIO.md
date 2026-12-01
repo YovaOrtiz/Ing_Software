@@ -79,7 +79,7 @@ Cada caso tiene **Valorar y publicar**, con cuatro secciones:
 Si la propiedad queda **En pausa**, verás el motivo; cuando lo resuelvas toca **Ya lo resolví: reanudar**. En una renta puedes **Pausar: no es habitable**. Ya publicada, puedes **editar precio y descripción**; cada cambio queda en el historial.
 
 ### Interesados
-Clientes que pidieron contacto por tus propiedades, con teléfono y correo. **Te llegan de inmediato** (con un aviso que trae su nombre y su mensaje), sin esperar a nadie. Si la Secretaria ya les agendó una visita, la ves en cada tarjeta y en *Próximas visitas* de *Mis casos*. Al hablar con ellos toca **Ya lo contacté**. Si tu Gerente reasigna a un cliente a otro asesor, te llega un aviso y deja de aparecer aquí.
+Clientes que pidieron contacto por tus propiedades, con teléfono y correo y una etiqueta **Compra** o **Renta** según la propiedad. **Te llegan de inmediato** (con un aviso que trae su nombre y su mensaje), sin esperar a nadie. Si la Secretaria ya les agendó una visita, la ves en cada tarjeta y en *Próximas visitas* de *Mis casos*. Al hablar con ellos toca **Ya lo contacté**. Si tu Gerente reasigna a un cliente a otro asesor, te llega un aviso y deja de aparecer aquí.
 
 ### Ofertas y negociación
 Cada propiedad muestra sus ofertas de **mayor a menor monto**, con los datos y documentos del cliente.
@@ -121,11 +121,13 @@ Solo ves solicitudes y asesores de **tu** plaza. Los asesores pertenecen a la **
 
 Menú: *Inicio*, *Agenda*.
 
-1. Elige un **asesor** y un **día** para ver sus visitas. Cada visita dice si es de **valoración** o **de cliente**.
-2. En **Esperan una cita** están las propiedades recién asignadas: elige fecha y hora (de 8:00 a 19:00, cada 30 minutos) y toca **Agendar visita de valoración**.
-3. En **Clientes por agendar** están los clientes que pidieron contacto con ese asesor y aún no tienen visita (te llega un aviso **«Cliente por agendar»** cuando entra uno). Elige fecha y hora y toca **Agendar visita con el cliente**. Si cancelas la visita, el cliente vuelve a esta lista.
-4. **El sistema no deja agendar dos visitas al mismo asesor a la misma hora** (valoraciones y visitas de clientes comparten su calendario) y te lo explica.
-5. Cada visita puede **Confirmarse** (con el dueño si es de valoración; con el cliente si es de cliente), **Reprogramarse** o **Cancelarse**. El asesor y la persona de la visita —el **dueño** en una valoración, el **cliente** en una visita de cliente— reciben el aviso, y un recordatorio un día antes.
+1. La Agenda abre con un **calendario del mes** (de lunes a domingo, con las flechas de mes anterior y siguiente y el botón **Hoy**). Cada día muestra cuántas visitas tiene, **separadas por tipo y con ícono**: *Valoración* (con el dueño) y *Visita de cliente* (a un interesado). El día de hoy aparece resaltado. En el celular el calendario se convierte en una **lista de la semana**.
+2. Arriba eliges el **asesor**. Con **Todos los asesores** (lo normal) ves el mes completo y, en cada visita, el nombre de su asesor; si eliges uno, solo ves las suyas.
+3. **Toca un día** para ver abajo sus visitas. Ahí mismo puedes **Confirmar**, **Reprogramar** o **Cancelar**. Los días pasados se pueden consultar, pero no se agenda en ellos.
+4. **Clientes por agendar** muestra a los clientes de **todos los asesores** (o de uno, si lo elegiste) que aún no tienen visita. Cada tarjeta dice si el cliente quiere **comprar o rentar**, el monto, y de qué asesor es. Elige fecha y hora y toca **Agendar visita con el cliente**: se usa el asesor de esa solicitud. El aviso **«Cliente por agendar»** también dice si quiere comprar o rentar (con el monto) y, al tocarlo, abre la Agenda con ese asesor ya elegido. Si cancelas la visita, el cliente vuelve a la lista.
+5. **Esperan una cita de valoración** son las propiedades recién asignadas (con su asesor): elige fecha y hora (de 8:00 a 19:00, cada 30 minutos) y toca **Agendar visita de valoración**.
+6. **El sistema no deja agendar dos visitas al mismo asesor a la misma hora** (valoraciones y visitas de clientes comparten su calendario) y te lo explica.
+7. Cada visita puede **Confirmarse** (con el dueño si es de valoración; con el cliente si es de cliente), **Reprogramarse** o **Cancelarse**. El asesor y la persona de la visita —el **dueño** en una valoración, el **cliente** en una visita de cliente— reciben el aviso, y un recordatorio un día antes.
 
 ---
 

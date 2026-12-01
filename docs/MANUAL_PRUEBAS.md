@@ -173,7 +173,7 @@ Datos: *Casa, Calle Prueba 101, colonia Centro, **Culiacán**, precio esperado 2
 
 | # | Perfil | Dónde | Acción | Esperado | |
 |---|---|---|---|---|---|
-| 15 | Secretaria | **Agenda** → elige asesor *Laura Pérez* | Mira «Esperan una cita (1)» | Aparece `Calle Prueba 101` | ☐ |
+| 15 | Secretaria | **Agenda** (con *Todos los asesores* o *Laura Pérez*) | Mira «Esperan una cita de valoración (1)» | Aparece `Calle Prueba 101`, con su asesor | ☐ |
 | 16 | Secretaria | Esperan una cita | Elige fecha (hoy o futura) y hora (8:00 a 19:00, cada 30 min) → **Agendar visita de valoración** | La visita aparece en la agenda de Laura ese día | ☐ |
 | 17 | Secretaria | La visita | **Confirmar con el dueño** | Estado *Confirmada* | ☐ |
 | 18 | Dueño / Asesor | Avisos | Revisa | Ambos recibieron aviso de la cita | ☐ |
@@ -211,7 +211,7 @@ Datos: *Casa, Calle Prueba 101, colonia Centro, **Culiacán**, precio esperado 2
 | 30 | Comprador | Tarjeta → ficha | Revisa | Fotos, precio, descripción, condiciones. **No** muestra dirección exacta ni datos del dueño | ☐ |
 | 31 | Comprador | Ficha | **Contactar al asesor**, escribe un mensaje → **Enviar solicitud** | Confirmación. En *Mi actividad* ve **desde el primer momento** «Tu asesor te va a contactar» con **Laura Pérez y su teléfono** (ya no hay «En revisión»). En Avisos: «Tu asesor es Laura Pérez» | ☐ |
 | 32 | Asesor | **Interesados** y Avisos | Mira | **De inmediato** ve al cliente con su mensaje; aviso «Un cliente quiere contactarte» (trae el nombre y lo que escribió). **No** hubo que esperar al gerente | ☐ |
-| 33 | Secretaria `secretaria@` | Avisos y **Agenda** → asesor *Laura* | Mira | Aviso **«Cliente por agendar»**; en **Clientes por agendar (1)** aparece el comprador con su mensaje y teléfono | ☐ |
+| 33 | Secretaria `secretaria@` | Avisos y **Agenda** (sin elegir asesor) | Mira; toca el aviso | Aviso **«Cliente por agendar»** que dice **comprar** o **rentar**; al tocarlo abre la Agenda con el asesor ya elegido; en **Clientes por agendar (1)** aparece el comprador con su etiqueta *Compra*, su mensaje y teléfono | ☐ |
 | 34 | Secretaria | Clientes por agendar | Fecha de mañana y hora `10:30` → **Agendar visita con el cliente** | La visita aparece en el día como **«Visita de cliente»**, con «Cliente: …», y el cliente sale de la lista | ☐ |
 | 35 | Comprador | Avisos y Mi actividad | Revisa | Aviso «Visita agendada» (no el dueño); en su solicitud: «Tu visita: … a las 10:30». La Secretaria la **confirma con el cliente** y le llega «Visita confirmada» | ☐ |
 | 36 | Asesor | Interesados y *Mis casos* | Revisa | Ve la visita agendada (en *Próximas visitas*, con los datos del cliente). Toca **Ya lo contacté** | ☐ |
@@ -407,7 +407,7 @@ Con la propiedad `Calle Prueba 101` (o cualquiera *Asignada* con un asesor):
 #### Visitas con clientes
 | # | Acción | Esperado | |
 |---|---|---|---|
-| 8 | Un cliente pide contacto con un asesor. Entra la Secretaria → **Agenda** → ese asesor | Hay un aviso **«Cliente por agendar»** y en **Clientes por agendar** aparece el cliente (con su mensaje y teléfono) | ☐ |
+| 8 | Un cliente pide contacto con un asesor (en una propiedad **en renta** y en otra **en venta**). Entra la Secretaria → **Agenda**, **sin elegir asesor** | Hay dos avisos **«Cliente por agendar»**: uno dice «quiere **rentar**… (renta publicada de $…)» y el otro «quiere **comprar**…». En **Clientes por agendar** aparecen **los de todos los asesores**, con etiqueta *Renta*/*Compra*, el monto y el nombre del asesor | ☐ |
 | 9 | **Agendar visita con el cliente** (fecha y hora) | Aparece en el día como **«Visita de cliente»**; se confirma **con el cliente** (no con el dueño) y el cliente sale de la lista | ☐ |
 | 10 | Agenda a otro cliente **a la misma hora del mismo asesor** (o a la hora de una valoración suya) | **Se rechaza** y explica el traslape: el calendario del asesor es uno solo | ☐ |
 | 11 | Intenta agendar **una segunda visita** al mismo cliente por la misma propiedad | Se rechaza: ya tiene una visita agendada («Usa Reprogramar») | ☐ |
@@ -415,6 +415,17 @@ Con la propiedad `Calle Prueba 101` (o cualquiera *Asignada* con un asesor):
 | 13 | Cancela la visita | El cliente **vuelve** a «Clientes por agendar» | ☐ |
 | 14 | Agenda una visita de cliente para dentro de las próximas 24 h y corre `node test/e2e/tareas.cjs visitas` | El recordatorio le llega **al cliente** (y al asesor), no al dueño; no se repite | ☐ |
 | 15 | Entra como asesor o gerente a `/agenda`, o consulta la API de clientes por agendar | Lo regresa al inicio / 403 (solo la Secretaria tiene ese permiso) | ☐ |
+
+#### Calendario mensual
+| # | Acción | Esperado | |
+|---|---|---|---|
+| 16 | Abre **Agenda** con *Todos los asesores* | Calendario del mes de lunes a domingo; hoy resaltado; cada día con visitas muestra marcas con **ícono y número** (*Valoración* y *Visita de cliente* distintas, con leyenda arriba) | ☐ |
+| 17 | Usa las flechas de **mes anterior / siguiente** y el botón **Hoy** | Cambia el mes; **Hoy** vuelve al mes actual y selecciona hoy | ☐ |
+| 18 | Toca un día con visitas | Abajo salen sus visitas, cada una con el **nombre de su asesor**; ahí se puede **Confirmar**, **Reprogramar** y **Cancelar** | ☐ |
+| 19 | Elige un asesor concreto | El calendario solo muestra las visitas de ese asesor | ☐ |
+| 20 | Toca un **día pasado** | Se ve, con el aviso «Es un día pasado…»; los formularios de agendar proponen hoy y no dejan fechas pasadas | ☐ |
+| 21 | Abre desde un aviso **«Cliente por agendar»** (o escribe `/agenda?asesor=N`) | La Agenda abre con ese asesor ya elegido | ☐ |
+| 22 | Reduce la ventana a ancho de celular (menos de 640 px) | El calendario pasa a **lista de la semana**, con flechas de semana; no hay barra horizontal | ☐ |
 
 ---
 
@@ -441,7 +452,7 @@ Con la propiedad `Calle Prueba 101` (o cualquiera *Asignada* con un asesor):
 | 13 | **Reportes** (Comercial) | «Clientes sin visita agendada (24+ h)» cuenta esa solicitud; al agendarle visita, deja de contarla | ☐ |
 | 14 | Una solicitud **con visita agendada**, o **atendida**, o de **menos de 24 h**, y la tarea otra vez | **No** se escalan | ☐ |
 
-Automático: `cd backend && npm run e2e:contacto` (77 comprobaciones: contacto directo, agenda con clientes, reasignación, ofertas sin espera, escalamiento y el escáner de avisos).
+Automático: `cd backend && npm run e2e:contacto` (86 comprobaciones: contacto directo, agenda con clientes, reasignación, ofertas sin espera, escalamiento y el escáner de avisos).
 
 ---
 
@@ -680,7 +691,7 @@ npx jest                                              # 106 pruebas unitarias (r
 | `npm run e2e:plaza` | Cambio de gerente de una plaza: los asesores no se mueven | 15 comprobaciones | No (regresa a los gerentes) |
 | `npm run e2e:asesor` | Un asesor se muda de plaza | 14 comprobaciones | No (la regresa a su plaza) |
 | `npm run e2e:sinplaza` | Gerencia Comercial rechaza o asigna las propiedades de ciudades sin plaza | 33 comprobaciones | No |
-| `npm run e2e:contacto` | Contacto directo al asesor, agenda con clientes, reasignación del gerente, ofertas sin espera y escalamiento a las 24 h (incluye el escáner de avisos) | 77 comprobaciones | No |
+| `npm run e2e:contacto` | Contacto directo al asesor, agenda con clientes, reasignación del gerente, ofertas sin espera y escalamiento a las 24 h (incluye el escáner de avisos) | 86 comprobaciones | No |
 | `npm run e2e:documento` | Legal rechaza un documento, el asesor sube la corregida, Legal la ve de nuevo y la aprueba; el gerente ve la versión vigente | 20 comprobaciones | No |
 | `MINUTOS=240 npm run e2e:avisos` | **Todos** los avisos creados tienen enlace y llevan a una pantalla que su destinatario puede abrir. Córrelo **después** de las fases 2 a 5 | 2 comprobaciones sobre cientos de avisos | No (solo lee) |
 | `npm run e2e:roles` | Crear un rol solo en la base | todo ✔ | No |
