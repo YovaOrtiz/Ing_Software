@@ -10,6 +10,13 @@ export class AgendarVisitaDto {
   @Matches(HORA, { message: 'Elige una hora válida.' }) hora!: string;
 }
 
+/** La Secretaria agenda la visita de un cliente que pidió contacto (se identifica por su solicitud). */
+export class AgendarVisitaClienteDto {
+  @Type(() => Number) @IsInt() @Min(1) solicitudId!: number;
+  @Matches(FECHA, { message: 'Elige una fecha válida.' }) fecha!: string;
+  @Matches(HORA, { message: 'Elige una hora válida.' }) hora!: string;
+}
+
 export class ReprogramarDto {
   @Matches(FECHA, { message: 'Elige una fecha válida.' }) fecha!: string;
   @Matches(HORA, { message: 'Elige una hora válida.' }) hora!: string;

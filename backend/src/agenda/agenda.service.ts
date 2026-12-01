@@ -11,6 +11,7 @@ import { esPasado, ahoraLocal, hayTraslape, horaValida } from '../reglas';
 import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
+const ACTIVAS = ['PROGRAMADA', 'CONFIRMADA', 'REPROGRAMADA'] as const;
 const aFecha = (f: string) => new Date(`${f}T00:00:00.000Z`);
 const aHora = (h: string) => new Date(`1970-01-01T${h}:00.000Z`);
 const txtFecha = (d: Date) => d.toISOString().slice(0, 10);
@@ -56,6 +57,7 @@ export class AgendaService {
       },
       orderBy: { hora: 'asc' },
       include: {
+        cliente: { select: { nombre: true, telefono: true } },
         propiedad: {
           select: {
             id: true,
@@ -79,7 +81,20 @@ export class AgendaService {
         ciudad: v.propiedad.ciudad,
       },
       dueno: v.propiedad.cliente,
+      // A quién se llama para confirmar: al dueño en una valoración, al cliente en su visita.
+      contacto: this.contactoDe(v),
     }));
+  }
+
+  /** En una valoración se confirma con el dueño de la propiedad; en la visita de un cliente, con el cliente. */
+  private contactoDe(v: {
+    motivo: string;
+    cliente: { nombre: string; telefono: string } | null;
+    propiedad: { cliente: { nombre: string; telefono: string } };
+  }) {
+    return v.motivo === 'VISITA_CLIENTE' && v.cliente
+      ? { ...v.cliente, rol: 'cliente' as const }
+      : { ...v.propiedad.cliente, rol: 'dueno' as const };
   }
 
   /** Propiedades del asesor que aún no tienen visita de valoración vigente. */
@@ -103,6 +118,63 @@ export class AgendaService {
         cliente: { select: { nombre: true } },
       },
     });
+  }
+
+  /**
+   * Clientes que pidieron contacto con este asesor y aún no tienen una visita con él: solicitudes NUEVA o ATENDIDA
+   * sin una visita VISITA_CLIENTE activa, de propiedades que siguen publicadas.
+   */
+  async clientesPorAgendar(asesorId: number) {
+    const ss = await this.prisma.solicitud_contacto.findMany({
+      where: {
+        asesor_id: asesorId,
+        estatus: { in: ['NUEVA', 'ATENDIDA'] },
+        propiedad: { estatus: 'PUBLICADA' },
+      },
+      orderBy: { fecha: 'asc' },
+      include: {
+        cliente: { select: { nombre: true, telefono: true } },
+        propiedad: {
+          select: {
+            id: true,
+            direccion: true,
+            colonia: true,
+            ciudad: true,
+            tipo_inmueble: true,
+            tipo_operacion: true,
+          },
+        },
+      },
+    });
+    if (!ss.length) return [];
+    const con = await this.prisma.visita.findMany({
+      where: {
+        motivo: 'VISITA_CLIENTE',
+        estatus: { in: [...ACTIVAS] },
+        OR: ss.map((s) => ({
+          cliente_id: s.cliente_id,
+          propiedad_id: s.propiedad_id,
+        })),
+      },
+      select: { cliente_id: true, propiedad_id: true },
+    });
+    return ss
+      .filter(
+        (s) =>
+          !con.some(
+            (v) =>
+              v.cliente_id === s.cliente_id &&
+              v.propiedad_id === s.propiedad_id,
+          ),
+      )
+      .map((s) => ({
+        id: s.id,
+        fecha: s.fecha,
+        mensaje: s.mensaje,
+        estatus: s.estatus,
+        cliente: s.cliente,
+        propiedad: s.propiedad,
+      }));
   }
 
   private mensajeTraslape(
@@ -221,6 +293,124 @@ export class AgendaService {
     }
   }
 
+  // ---------- Visita de un cliente (VISITA_CLIENTE) ----------
+  async agendarCliente(
+    usuarioId: number,
+    d: { solicitudId: number; fecha: string; hora: string },
+  ) {
+    const sec = await this.secretaria(usuarioId);
+    this.validarHorario(d.fecha, d.hora);
+    const s = await this.prisma.solicitud_contacto.findUnique({
+      where: { id: d.solicitudId },
+      include: {
+        cliente: { select: { nombre: true } },
+        asesor: { select: { id: true, nombre: true } },
+        propiedad: {
+          select: { id: true, direccion: true, estatus: true },
+        },
+      },
+    });
+    if (!s) throw new NotFoundException('No encontramos esa solicitud.');
+    if (s.estatus === 'CERRADA')
+      throw new ConflictException('Esta solicitud ya está cerrada.');
+    if (s.propiedad.estatus !== 'PUBLICADA')
+      throw new ConflictException(
+        'Esta propiedad ya no está disponible para visitas.',
+      );
+    const ya = await this.prisma.visita.findFirst({
+      where: {
+        cliente_id: s.cliente_id,
+        propiedad_id: s.propiedad_id,
+        motivo: 'VISITA_CLIENTE',
+        estatus: { in: [...ACTIVAS] },
+      },
+    });
+    if (ya)
+      throw new ConflictException(
+        'Este cliente ya tiene una visita agendada. Usa «Reprogramar».',
+      );
+    const choque = await this.chocaConOtra(s.asesor.id, d.fecha, d.hora);
+    if (choque)
+      throw new ConflictException(
+        this.mensajeTraslape(s.asesor.nombre, d.fecha, d.hora, choque),
+      );
+    try {
+      const v = await this.prisma.visita.create({
+        data: {
+          propiedad_id: s.propiedad_id,
+          asesor_id: s.asesor.id,
+          secretaria_id: sec.id,
+          cliente_id: s.cliente_id,
+          fecha: aFecha(d.fecha),
+          hora: aHora(d.hora),
+          motivo: 'VISITA_CLIENTE',
+          estatus: 'PROGRAMADA',
+        },
+        include: {
+          asesor: true,
+          cliente: true,
+          propiedad: { include: { cliente: true, asesor: true } },
+        },
+      });
+      await this.avisarVisita(
+        v,
+        'Visita agendada',
+        `Tu visita a la propiedad será el ${bonita(d.fecha)} a las ${d.hora} con ${s.asesor.nombre}.`,
+        `Visita con cliente agendada: ${s.cliente.nombre} verá ${s.propiedad.direccion} el ${bonita(d.fecha)} a las ${d.hora}.`,
+      );
+      return { id: v.id };
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      )
+        throw new ConflictException(
+          this.mensajeTraslape(s.asesor.nombre, d.fecha, d.hora),
+        ); // carrera entre dos secretarias
+      throw e;
+    }
+  }
+
+  /**
+   * Avisa a quien corresponde: en una valoración, al dueño; en la visita de un cliente, al cliente (con enlace a
+   * Mi actividad). Al asesor siempre.
+   */
+  private async avisarVisita(
+    v: {
+      motivo: string;
+      cliente: { usuario_id: number } | null;
+      asesor: { usuario_id: number };
+      propiedad: {
+        cliente: { usuario_id: number };
+        asesor: { usuario_id: number } | null;
+      };
+    },
+    asunto: string,
+    paraPersona: string,
+    paraAsesor: string,
+  ) {
+    if (v.motivo === 'VISITA_CLIENTE' && v.cliente) {
+      await this.notif.enviar(
+        [v.cliente.usuario_id],
+        asunto,
+        paraPersona,
+        'SISTEMA',
+        undefined,
+        ENLACE.miActividad,
+      );
+      await this.notif.enviar(
+        [v.asesor.usuario_id],
+        asunto,
+        paraAsesor,
+        'SISTEMA',
+        undefined,
+        ENLACE.casos,
+      );
+      return;
+    }
+    await this.avisar(v.propiedad, asunto, paraPersona, paraAsesor);
+  }
+
   private async avisar(
     p: {
       cliente: { usuario_id: number };
@@ -254,6 +444,7 @@ export class AgendaService {
       where: { id },
       include: {
         asesor: true,
+        cliente: true,
         propiedad: { include: { cliente: true, asesor: true } },
       },
     });
@@ -297,8 +488,8 @@ export class AgendaService {
         );
       throw e;
     }
-    await this.avisar(
-      v.propiedad,
+    await this.avisarVisita(
+      v,
       'Cambió tu visita',
       `Tu visita se movió al ${bonita(d.fecha)} a las ${d.hora}.`,
       `Visita reprogramada: ${v.propiedad.direccion}, ahora el ${bonita(d.fecha)} a las ${d.hora}.`,
@@ -317,8 +508,8 @@ export class AgendaService {
     });
     const f = txtFecha(v.fecha),
       h = txtHora(v.hora);
-    await this.avisar(
-      v.propiedad,
+    await this.avisarVisita(
+      v,
       'Visita confirmada',
       `Confirmamos tu visita del ${bonita(f)} a las ${h}. ¡Te esperamos!`,
       `Visita confirmada: ${v.propiedad.direccion}, el ${bonita(f)} a las ${h}.`,
@@ -335,8 +526,8 @@ export class AgendaService {
       where: { id },
       data: { estatus: 'CANCELADA' },
     });
-    await this.avisar(
-      v.propiedad,
+    await this.avisarVisita(
+      v,
       'Visita cancelada',
       'Tu visita se canceló. Tu asesor te contactará para acordar otra fecha.',
       `Visita cancelada: ${v.propiedad.direccion}. Quedó libre ese horario.`,
@@ -361,6 +552,7 @@ export class AgendaService {
       orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
       take: 30,
       include: {
+        cliente: { select: { nombre: true, telefono: true } },
         propiedad: {
           select: {
             id: true,
@@ -376,12 +568,14 @@ export class AgendaService {
       fecha: txtFecha(v.fecha),
       hora: txtHora(v.hora),
       estatus: v.estatus,
+      motivo: v.motivo,
       propiedad: {
         id: v.propiedad.id,
         direccion: v.propiedad.direccion,
         ciudad: v.propiedad.ciudad,
       },
       dueno: v.propiedad.cliente,
+      contacto: this.contactoDe(v),
     }));
   }
 
@@ -395,7 +589,11 @@ export class AgendaService {
         estatus: { in: ['PROGRAMADA', 'CONFIRMADA', 'REPROGRAMADA'] },
         fecha: { gte: aFecha(l.fecha), lte: aFecha(manana.fecha) },
       },
-      include: { propiedad: { include: { cliente: true, asesor: true } } },
+      include: {
+        asesor: true,
+        cliente: true,
+        propiedad: { include: { cliente: true, asesor: true } },
+      },
     });
     let n = 0;
     for (const v of vs) {
@@ -406,8 +604,8 @@ export class AgendaService {
           new Date(`${l.fecha}T${l.hora}:00.000Z`).getTime()) /
         36e5;
       if (faltan <= 0 || faltan > 24) continue;
-      await this.avisar(
-        v.propiedad,
+      await this.avisarVisita(
+        v,
         'Recordatorio de visita',
         `Mañana o hoy tienes una visita: ${bonita(f)} a las ${h}.`,
         `Recordatorio: visita en ${v.propiedad.direccion}, ${bonita(f)} a las ${h}.`,

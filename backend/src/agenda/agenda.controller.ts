@@ -17,7 +17,12 @@ import {
   type UsuarioToken,
 } from '../autenticacion/roles';
 import { AgendaService } from './agenda.service';
-import { AgendarVisitaDto, ConsultaAgendaDto, ReprogramarDto } from './dto';
+import {
+  AgendarVisitaClienteDto,
+  AgendarVisitaDto,
+  ConsultaAgendaDto,
+  ReprogramarDto,
+} from './dto';
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -38,6 +43,21 @@ export class AgendaController {
   @Permiso('agenda.gestionar')
   porAgendar(@Query('asesorId', ParseIntPipe) asesorId: number) {
     return this.s.porAgendar(asesorId);
+  }
+
+  @Get('agenda/clientes-por-agendar')
+  @Permiso('agenda.gestionar')
+  clientesPorAgendar(@Query('asesorId', ParseIntPipe) asesorId: number) {
+    return this.s.clientesPorAgendar(asesorId);
+  }
+
+  @Post('visitas/cliente')
+  @Permiso('agenda.gestionar')
+  agendarCliente(
+    @UsuarioActual() u: UsuarioToken,
+    @Body() d: AgendarVisitaClienteDto,
+  ) {
+    return this.s.agendarCliente(u.sub, d);
   }
 
   @Post('visitas')
