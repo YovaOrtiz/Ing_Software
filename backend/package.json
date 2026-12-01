@@ -34,7 +34,8 @@
     "e2e:sinplaza": "node test/e2e/sin-plaza.cjs",
     "e2e:avisos": "node test/e2e/avisos-enlaces.cjs",
     "e2e:documento": "node test/e2e/documento-corregido.cjs",
-    "e2e:contacto": "node test/e2e/contacto-directo.cjs"
+    "e2e:contacto": "node test/e2e/contacto-directo.cjs",
+    "e2e:agenda": "node test/e2e/agenda-calendario.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

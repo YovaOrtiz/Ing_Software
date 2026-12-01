@@ -1,4 +1,5 @@
 import {
+  textoClientePorAgendar,
   diasEntre,
   necesitaAvisoSinOfertas,
   necesitaRecordatorioPago,
@@ -742,6 +743,57 @@ describe('rechazo por ciudad sin plaza', () => {
     );
     expect(motivoRechazoSinPlaza('X'.repeat(500)).length).toBeLessThanOrEqual(
       255,
+    );
+  });
+});
+
+describe('textoClientePorAgendar', () => {
+  const base = {
+    cliente: 'Ana López',
+    lugar: 'Centro, Culiacán',
+    asesor: 'Miguel Soto',
+  };
+  it('dice rentar y el monto de la solicitud de renta', () => {
+    const t = textoClientePorAgendar({
+      ...base,
+      operacion: 'RENTA',
+      monto: 12000,
+      origen: 'OFERTA',
+    });
+    expect(t).toContain('quiere rentar la propiedad en Centro, Culiacán');
+    expect(t).toContain('solicitud de renta de');
+    expect(t).toContain('12,000');
+    expect(t).toContain('Agenda su visita con Miguel Soto.');
+  });
+  it('dice comprar y el monto de la oferta de compra', () => {
+    const t = textoClientePorAgendar({
+      ...base,
+      operacion: 'VENTA',
+      monto: 1500000,
+      origen: 'OFERTA',
+    });
+    expect(t).toContain('quiere comprar');
+    expect(t).toContain('oferta de compra de');
+    expect(t).not.toContain('rentar');
+  });
+  it('si solo pidió contacto usa el monto publicado y, sin monto, no inventa uno', () => {
+    expect(
+      textoClientePorAgendar({
+        ...base,
+        operacion: 'RENTA',
+        monto: 9500,
+        origen: 'CONTACTO',
+      }),
+    ).toContain('renta publicada de');
+    expect(
+      textoClientePorAgendar({
+        ...base,
+        operacion: 'VENTA',
+        monto: null,
+        origen: 'CONTACTO',
+      }),
+    ).toBe(
+      'Ana López quiere comprar la propiedad en Centro, Culiacán. Agenda su visita con Miguel Soto.',
     );
   });
 });

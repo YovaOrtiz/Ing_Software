@@ -22,7 +22,7 @@ const RUTAS = {
   'operaciones.gestionar': [/^\/operaciones\/\d+$/],
   'plaza.administrar': [/^\/gerente$/, /^\/gerente\/propiedades\/\d+$/, /^\/gerente\/asesores\/\d+$/],
   'solicitudes.confirmar': [/^\/solicitudes$/],
-  'agenda.gestionar': [/^\/agenda$/],
+  'agenda.gestionar': [/^\/agenda(\?asesor=\d+)?$/],
   'legal.revisar': [/^\/legal(\?propiedad=\d+)?$/],
   'contratos.administrar': [/^\/contratos$/],
   'reportes.ver': [/^\/reportes$/],

@@ -26,7 +26,9 @@ export const ENLACE = {
   sinPlaza: '/sin-plaza',
   reportes: '/reportes',
   contratos: '/contratos',
-  agenda: '/agenda',
+  // La Agenda de la Secretaria: con el asesor del cliente ya elegido
+  agenda: (asesorId?: number) =>
+    asesorId ? `/agenda?asesor=${asesorId}` : '/agenda',
 } as const;
 
 /** Una ruta interna válida: empieza con una sola «/», sin dominio ni espacios. */

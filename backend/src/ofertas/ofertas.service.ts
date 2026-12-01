@@ -19,6 +19,7 @@ import {
   ordenarOfertas,
   respuestasPosibles,
   type DecisionDueno,
+  dinero,
 } from '../reglas';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
 import { ContactoService } from '../contacto/contacto.service';
@@ -29,14 +30,6 @@ type Archivos = Record<string, Express.Multer.File[] | undefined> | undefined;
 
 const num = (d: Prisma.Decimal | number | null | undefined) =>
   d == null ? null : Number(d);
-const dinero = (n: number | null) =>
-  n == null
-    ? ''
-    : new Intl.NumberFormat('es-MX', {
-        style: 'currency',
-        currency: 'MXN',
-        maximumFractionDigits: 0,
-      }).format(n);
 const YA_TIENES =
   'Ya tienes una oferta activa por esta propiedad. Desiste de ella si quieres presentar otra.';
 
@@ -167,6 +160,9 @@ export class OfertasService {
             clienteNombre: c.nombre,
             propiedadId: p.id,
             asesor: p.asesor!,
+            operacion: p.tipo_operacion,
+            monto,
+            origen: 'OFERTA',
             mensaje: `Presentó una ${que} por ${dinero(monto)}.`,
             lugar,
           });

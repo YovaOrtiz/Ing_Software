@@ -49,14 +49,33 @@ export class AgendaService {
   }
 
   async visitasDia(asesorId: number, fecha: string) {
+    return this.visitasRango(fecha, fecha, asesorId);
+  }
+
+  /**
+   * Visitas (sin las canceladas) de un rango de fechas, de un asesor o de todos: el calendario pide el mes de un
+   * golpe en lugar de una petición por día. Máximo 62 días.
+   */
+  async visitasRango(desde: string, hasta: string, asesorId?: number) {
+    const d = aFecha(desde);
+    const h = aFecha(hasta);
+    if (Number.isNaN(d.getTime()) || Number.isNaN(h.getTime()))
+      throw new BadRequestException('Elige un rango de fechas válido.');
+    if (h < d)
+      throw new BadRequestException(
+        'La fecha final no puede ser anterior a la inicial.',
+      );
+    if ((h.getTime() - d.getTime()) / 864e5 > 62)
+      throw new BadRequestException('Pide como máximo 62 días a la vez.');
     const vs = await this.prisma.visita.findMany({
       where: {
-        asesor_id: asesorId,
-        fecha: aFecha(fecha),
+        ...(asesorId ? { asesor_id: asesorId } : {}),
+        fecha: { gte: d, lte: h },
         estatus: { not: 'CANCELADA' },
       },
-      orderBy: { hora: 'asc' },
+      orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
       include: {
+        asesor: { select: { id: true, nombre: true } },
         cliente: { select: { nombre: true, telefono: true } },
         propiedad: {
           select: {
@@ -71,9 +90,11 @@ export class AgendaService {
     });
     return vs.map((v) => ({
       id: v.id,
+      fecha: txtFecha(v.fecha),
       hora: txtHora(v.hora),
       estatus: v.estatus,
       motivo: v.motivo,
+      asesor: v.asesor,
       propiedad: {
         id: v.propiedad.id,
         direccion: v.propiedad.direccion,
@@ -98,10 +119,10 @@ export class AgendaService {
   }
 
   /** Propiedades del asesor que aún no tienen visita de valoración vigente. */
-  async porAgendar(asesorId: number) {
+  async porAgendar(asesorId?: number) {
     return this.prisma.propiedad.findMany({
       where: {
-        asesor_id: asesorId,
+        ...(asesorId ? { asesor_id: asesorId } : { asesor_id: { not: null } }),
         estatus: 'ASIGNADA',
         visita: {
           none: { motivo: 'VALORACION', estatus: { not: 'CANCELADA' } },
@@ -116,24 +137,27 @@ export class AgendaService {
         tipo_inmueble: true,
         tipo_operacion: true,
         cliente: { select: { nombre: true } },
+        asesor: { select: { id: true, nombre: true } },
       },
     });
   }
 
   /**
-   * Clientes que pidieron contacto con este asesor y aún no tienen una visita con él: solicitudes NUEVA o ATENDIDA
-   * sin una visita VISITA_CLIENTE activa, de propiedades que siguen publicadas.
+   * Clientes que pidieron contacto y aún no tienen una visita: solicitudes NUEVA o ATENDIDA sin una visita
+   * VISITA_CLIENTE activa, de propiedades que siguen publicadas. Sin `asesorId` salen los de TODOS los asesores
+   * (cada uno con el suyo), para que la Secretaria no tenga que elegir antes de ver qué está esperando.
    */
-  async clientesPorAgendar(asesorId: number) {
+  async clientesPorAgendar(asesorId?: number) {
     const ss = await this.prisma.solicitud_contacto.findMany({
       where: {
-        asesor_id: asesorId,
+        ...(asesorId ? { asesor_id: asesorId } : {}),
         estatus: { in: ['NUEVA', 'ATENDIDA'] },
         propiedad: { estatus: 'PUBLICADA' },
       },
       orderBy: { fecha: 'asc' },
       include: {
         cliente: { select: { nombre: true, telefono: true } },
+        asesor: { select: { id: true, nombre: true } },
         propiedad: {
           select: {
             id: true,
@@ -142,6 +166,8 @@ export class AgendaService {
             ciudad: true,
             tipo_inmueble: true,
             tipo_operacion: true,
+            precio: true,
+            monto_renta: true,
           },
         },
       },
@@ -173,7 +199,16 @@ export class AgendaService {
         mensaje: s.mensaje,
         estatus: s.estatus,
         cliente: s.cliente,
-        propiedad: s.propiedad,
+        asesor: s.asesor,
+        propiedad: {
+          ...s.propiedad,
+          precio:
+            s.propiedad.precio == null ? null : Number(s.propiedad.precio),
+          monto_renta:
+            s.propiedad.monto_renta == null
+              ? null
+              : Number(s.propiedad.monto_renta),
+        },
       }));
   }
 

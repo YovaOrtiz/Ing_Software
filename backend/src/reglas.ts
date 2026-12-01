@@ -612,3 +612,36 @@ export function mensajeSinPlaza(d: {
 /** Motivo corto que queda en el historial de la propiedad (máx. 255 caracteres). */
 export const motivoRechazoSinPlaza = (ciudad: string) =>
   `Rechazada: SAGI aún no tiene plaza en «${ciudad}»`.slice(0, 255);
+
+/** Pesos mexicanos sin centavos: «$12,000». Vacío si no hay monto. */
+export function dinero(n: number | null | undefined): string {
+  return n == null
+    ? ''
+    : new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        maximumFractionDigits: 0,
+      }).format(n);
+}
+
+/**
+ * Aviso a la Secretaria de que un cliente espera su visita. Dice si quiere COMPRAR o RENTAR y el monto:
+ * el de su oferta o solicitud de renta, o, si solo pidió contacto, el publicado de la propiedad.
+ */
+export function textoClientePorAgendar(d: {
+  cliente: string;
+  operacion: 'VENTA' | 'RENTA';
+  lugar: string;
+  asesor: string;
+  monto?: number | null;
+  origen: 'OFERTA' | 'CONTACTO';
+}): string {
+  const renta = d.operacion === 'RENTA';
+  const cifra = dinero(d.monto);
+  const detalle = !cifra
+    ? ''
+    : d.origen === 'OFERTA'
+      ? ` (${renta ? 'solicitud de renta' : 'oferta de compra'} de ${cifra})`
+      : ` (${renta ? 'renta publicada de ' + cifra + ' al mes' : 'precio publicado de ' + cifra})`;
+  return `${d.cliente} quiere ${renta ? 'rentar' : 'comprar'} la propiedad en ${d.lugar}${detalle}. Agenda su visita con ${d.asesor}.`;
+}

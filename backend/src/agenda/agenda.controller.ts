@@ -21,6 +21,7 @@ import {
   AgendarVisitaClienteDto,
   AgendarVisitaDto,
   ConsultaAgendaDto,
+  RangoAgendaDto,
   ReprogramarDto,
 } from './dto';
 
@@ -39,15 +40,25 @@ export class AgendaController {
     return this.s.visitasDia(q.asesorId, q.fecha);
   }
 
+  @Get('agenda/visitas-rango')
+  @Permiso('agenda.gestionar')
+  visitasRango(@Query() q: RangoAgendaDto) {
+    return this.s.visitasRango(q.desde, q.hasta, q.asesorId);
+  }
+
   @Get('agenda/por-agendar')
   @Permiso('agenda.gestionar')
-  porAgendar(@Query('asesorId', ParseIntPipe) asesorId: number) {
+  porAgendar(
+    @Query('asesorId', new ParseIntPipe({ optional: true })) asesorId?: number,
+  ) {
     return this.s.porAgendar(asesorId);
   }
 
   @Get('agenda/clientes-por-agendar')
   @Permiso('agenda.gestionar')
-  clientesPorAgendar(@Query('asesorId', ParseIntPipe) asesorId: number) {
+  clientesPorAgendar(
+    @Query('asesorId', new ParseIntPipe({ optional: true })) asesorId?: number,
+  ) {
     return this.s.clientesPorAgendar(asesorId);
   }
 

@@ -11,6 +11,7 @@ require(`${R}/node_modules/dotenv`).config({ path: `${R}/.env` });
 const { PrismaClient } = require(`${R}/node_modules/@prisma/client`);
 const jwt = require(`${R}/node_modules/jsonwebtoken`);
 const { execFileSync } = require('child_process');
+const fs = require('fs/promises'), path = require('path');
 const { ahoraLocal } = require(`${R}/dist/src/reglas`);
 const BASE = process.env.BASE ?? 'http://localhost:3000/api';
 const p = new PrismaClient();
@@ -49,7 +50,7 @@ const cuantos = (usuario_id, asunto) => p.notificacion.count({ where: { usuario_
       usuarios.push(us.id); clientes.push(us.cliente.id);
       return { uid: us.id, cid: us.cliente.id, t: token(us.id), nombre: `${nombre} Prueba` };
     };
-    const c1 = await nuevoCliente('Ana'), c2 = await nuevoCliente('Beto'), c3 = await nuevoCliente('Carla'), c4 = await nuevoCliente('Dino'), c5 = await nuevoCliente('Eva');
+    const c1 = await nuevoCliente('Ana'), c2 = await nuevoCliente('Beto'), c3 = await nuevoCliente('Carla'), c4 = await nuevoCliente('Dino'), c5 = await nuevoCliente('Eva'), c6 = await nuevoCliente('Fer'), c7 = await nuevoCliente('Gus');
     const propiedad = async (nombre) => { const x = await p.propiedad.create({ data: { dueno_id: dueno.id, plaza_id: pCul.id, asesor_id: laura.id, direccion: `${nombre} ${SUFIJO}`, ciudad: 'Culiacán', tipo_inmueble: 'CASA', tipo_operacion: 'VENTA', estatus: 'PUBLICADA', precio: 1500000, fecha_publicacion: new Date() } }); props.push(x.id); return x; };
     const P = await propiedad('Contacto Directo'), P2 = await propiedad('Contacto Directo Dos');
 
@@ -66,7 +67,8 @@ const cuantos = (usuario_id, asunto) => p.notificacion.count({ where: { usuario_
     const aC = await aviso(c1.uid, 'Tu asesor es Laura Pérez');
     ok(aC?.mensaje.includes(laura.telefono) && aC.enlace === '/actividad', 'El cliente recibe «Tu asesor es Laura Pérez» con su teléfono');
     const aS = await aviso(uSecretaria, 'Cliente por agendar', { mensaje: { contains: c1.nombre } });
-    ok(aS?.mensaje.includes('Laura Pérez') && aS.enlace === '/agenda', 'La Secretaria recibe «Cliente por agendar» con el asesor, y lleva a la Agenda');
+    ok(aS?.mensaje.includes('Laura Pérez') && aS.enlace === `/agenda?asesor=${laura.id}`, 'La Secretaria recibe «Cliente por agendar» con el asesor, y lleva a la Agenda con ese asesor ya elegido');
+    ok(/quiere comprar la propiedad en/.test(aS.mensaje) && !/rentar/.test(aS.mensaje), 'El aviso de una propiedad en venta dice «comprar»');
     r = await api(c1.t, 'GET', '/solicitudes/mias');
     const mia = r.json.find((x) => x.propiedad.id === P.id);
     ok(mia.estado === 'ASESOR_ASIGNADO' && mia.asesor.telefono === laura.telefono && mia.visita === null, 'El cliente ve a su asesor y su teléfono desde el primer momento (sin «en revisión»)');
@@ -170,6 +172,30 @@ const cuantos = (usuario_id, asunto) => p.notificacion.count({ where: { usuario_
     // el paso de «confirmar» ya no existe
     r = await api(tRoberto, 'POST', `/gerente/solicitudes/${s1.id}/confirmar`, {}); ok(r.s === 404, `Ya no existe el paso de «confirmar» (${r.s})`);
 
+    // ============ 3. Renta: el aviso dice «rentar» con el monto, y la lista trae a los clientes de TODOS los asesores ============
+    const PR = await p.propiedad.create({ data: { dueno_id: dueno.id, plaza_id: pCul.id, asesor_id: miguel.id, direccion: `Contacto Renta ${SUFIJO}`, colonia: 'Centro', ciudad: 'Culiacán', tipo_inmueble: 'CASA', tipo_operacion: 'RENTA', monto_renta: 12000, estatus: 'PUBLICADA', fecha_publicacion: new Date() } });
+    props.push(PR.id);
+    r = await api(c6.t, 'POST', '/solicitudes', { propiedadId: PR.id }); ok(r.s === 201, `Un cliente pide contacto por una casa en renta (${r.s})`);
+    const s6 = await p.solicitud_contacto.findUniqueOrThrow({ where: { cliente_id_propiedad_id: { cliente_id: c6.cid, propiedad_id: PR.id } } });
+    const aR = await aviso(uSecretaria, 'Cliente por agendar', { mensaje: { contains: c6.nombre } });
+    ok(/quiere rentar la propiedad en Centro, Culiacán/.test(aR?.mensaje) && /renta publicada de .*12,000 al mes/.test(aR.mensaje) && /con Miguel/.test(aR.mensaje), `El aviso de la renta dice «rentar», el monto y el asesor (${aR?.mensaje})`);
+    ok(aR.enlace === `/agenda?asesor=${miguel.id}`, `El aviso lleva a la Agenda con el asesor de ESE cliente (${aR?.enlace})`);
+    const fr = new FormData(); fr.append('propiedadId', String(PR.id)); fr.append('monto', '11000');
+    for (const t of ['IDENTIFICACION', 'COMPROBANTE_INGRESOS', 'REFERENCIA']) fr.append(t, new Blob([Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF')], { type: 'application/pdf' }), `${t}.pdf`);
+    r = await api(c7.t, 'POST', '/ofertas', fr); ok(r.s === 201, `Un cliente presenta una solicitud de renta (${r.s})`);
+    const aR2 = await aviso(uSecretaria, 'Cliente por agendar', { mensaje: { contains: c7.nombre } });
+    ok(/quiere rentar/.test(aR2?.mensaje) && /solicitud de renta de .*11,000/.test(aR2.mensaje), `Con solicitud de renta, el aviso trae el monto ofrecido (${aR2?.mensaje})`);
+    r = await api(tSec, 'GET', '/agenda/clientes-por-agendar');
+    const rs = r.json;
+    const e1 = rs.find((x) => x.id === s1.id), e6 = rs.find((x) => x.id === s6.id);
+    ok(r.s === 200 && !!e1 && !!e6, 'Sin elegir asesor, la lista trae a los clientes de todos los asesores');
+    ok(e1.asesor.nombre === 'Laura Pérez' && e1.propiedad.tipo_operacion === 'VENTA' && e6.asesor.id === miguel.id && e6.propiedad.tipo_operacion === 'RENTA' && e6.propiedad.monto_renta === 12000, 'Cada tarjeta trae el asesor de la solicitud y si es compra o renta, con el monto');
+    r = await api(tSec, 'GET', `/agenda/clientes-por-agendar?asesorId=${miguel.id}`); ok(r.json.some((x) => x.id === s6.id) && !r.json.some((x) => x.id === s1.id), 'Con asesor elegido, la lista sigue filtrando');
+    r = await api(tSec, 'POST', '/visitas/cliente', { solicitudId: s6.id, fecha: manana, hora: '09:00' });
+    const vRenta = r.s === 201 ? await p.visita.findUniqueOrThrow({ where: { id: r.json.id } }) : null;
+    ok(r.s === 201 && vRenta.asesor_id === miguel.id, `Al agendar se usa el asesor de esa solicitud, sin elegirlo antes (${r.s})`);
+    for (const [n, t] of [['un asesor', tLaura], ['un gerente', tRoberto], ['un cliente', c6.t]]) { r = await api(t, 'GET', '/agenda/clientes-por-agendar'); ok(r.s === 403, `${n} NO puede ver la lista de todos (403)`); }
+
     // ============ 4. Una oferta le llega al asesor al instante, aunque nunca haya pedido contacto ============
     const fd = new FormData(); fd.append('propiedadId', String(P2.id)); fd.append('monto', '1300000');
     r = await api(c4.t, 'POST', '/ofertas', fd); ok(r.s === 201, `Un cliente que nunca pidió contacto presenta una oferta (${r.s})`);
@@ -219,6 +245,9 @@ const cuantos = (usuario_id, asunto) => p.notificacion.count({ where: { usuario_
   } catch (e) { console.error('✘ Error inesperado:', e); fallos++; }
   finally {
     await p.visita.deleteMany({ where: { OR: [{ cliente_id: { in: clientes } }, { propiedad_id: { in: props } }] } });
+    const docs = await p.documento.findMany({ where: { oferta: { cliente_id: { in: clientes } } }, select: { archivo_url: true } });
+    await p.documento.deleteMany({ where: { oferta: { cliente_id: { in: clientes } } } });
+    for (const d of docs) await fs.unlink(path.join(R, 'uploads', 'documentos', d.archivo_url)).catch(() => {});
     await p.oferta.deleteMany({ where: { cliente_id: { in: clientes } } });
     await p.solicitud_contacto.deleteMany({ where: { OR: [{ cliente_id: { in: clientes } }, { propiedad_id: { in: props } }] } });
     for (const id of props) await p.propiedad.delete({ where: { id } }).catch((e) => console.error('No se pudo borrar la propiedad', id, e.message));

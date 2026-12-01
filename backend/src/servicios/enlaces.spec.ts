@@ -20,13 +20,16 @@ describe('enlaces de los avisos', () => {
       ENLACE.sinPlaza,
       ENLACE.reportes,
       ENLACE.contratos,
-      ENLACE.agenda,
+      ENLACE.agenda(),
+      ENLACE.agenda(7),
     ];
     for (const r of rutas) expect(esEnlaceValido(r)).toBe(true);
   });
 
   it('arma la ruta con el id correcto', () => {
     expect(ENLACE.caso(12)).toBe('/casos/12');
+    expect(ENLACE.agenda()).toBe('/agenda');
+    expect(ENLACE.agenda(7)).toBe('/agenda?asesor=7');
     expect(ENLACE.gerentePropiedad(12)).toBe('/gerente/propiedades/12');
     expect(ENLACE.operacion(3)).toBe('/operaciones/3');
     expect(ENLACE.fichaCatalogo(7)).toBe('/buscar/7');

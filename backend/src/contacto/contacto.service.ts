@@ -7,7 +7,12 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { estadoSolicitud, horasDesde, semaforo } from '../reglas';
+import {
+  estadoSolicitud,
+  horasDesde,
+  semaforo,
+  textoClientePorAgendar,
+} from '../reglas';
 import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
@@ -72,6 +77,9 @@ export class ContactoService {
       clienteNombre: string;
       propiedadId: number;
       asesor: { id: number; nombre: string };
+      operacion: 'VENTA' | 'RENTA';
+      monto?: number | null;
+      origen: 'OFERTA' | 'CONTACTO';
       mensaje: string | null;
       lugar: string;
     },
@@ -89,10 +97,17 @@ export class ContactoService {
     await this.notif.enviar(
       await this.notif.idsPorRol('SECRETARIA', tx),
       'Cliente por agendar',
-      `${d.clienteNombre} quiere conocer la propiedad en ${d.lugar}. Agenda su visita con ${d.asesor.nombre}.`,
+      textoClientePorAgendar({
+        cliente: d.clienteNombre,
+        operacion: d.operacion,
+        lugar: d.lugar,
+        asesor: d.asesor.nombre,
+        monto: d.monto,
+        origen: d.origen,
+      }),
       'SISTEMA',
       tx,
-      ENLACE.agenda,
+      ENLACE.agenda(d.asesor.id),
     );
     return s;
   }
@@ -131,6 +146,12 @@ export class ContactoService {
           clienteNombre: c.nombre,
           propiedadId: p.id,
           asesor,
+          operacion: p.tipo_operacion,
+          monto:
+            Number(
+              (p.tipo_operacion === 'RENTA' ? p.monto_renta : p.precio) ?? 0,
+            ) || null,
+          origen: 'CONTACTO',
           mensaje: texto,
           lugar,
         });
