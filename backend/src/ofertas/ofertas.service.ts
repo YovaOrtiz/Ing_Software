@@ -21,6 +21,7 @@ import {
   type DecisionDueno,
 } from '../reglas';
 import { BitacoraEstatus } from '../servicios/bitacora-estatus.service';
+import { ContactoService } from '../contacto/contacto.service';
 import { ENLACE } from '../servicios/enlaces';
 import { ServicioNotificaciones } from '../servicios/notificaciones.service';
 
@@ -48,6 +49,7 @@ export class OfertasService {
     private almacen: AlmacenService,
     private notif: ServicioNotificaciones,
     private bitacora: BitacoraEstatus,
+    private contacto: ContactoService,
   ) {}
 
   private async cliente(usuarioId: number) {
@@ -81,27 +83,6 @@ export class OfertasService {
     return a ? [a.plaza.gerente_plaza.usuario_id] : [];
   }
 
-  /**
-   * Pares cliente-propiedad cuya solicitud de contacto ya confirmó el Gerente de Plaza.
-   * El asesor solo ve, decide y recibe recordatorios de las ofertas de esos pares.
-   */
-  private async confirmadas(
-    pares: { cliente_id: number; propiedad_id: number }[],
-  ) {
-    if (!pares.length) return new Set<string>();
-    const ss = await this.prisma.solicitud_contacto.findMany({
-      where: {
-        confirmada_por_gerente: true,
-        OR: pares.map((x) => ({
-          cliente_id: x.cliente_id,
-          propiedad_id: x.propiedad_id,
-        })),
-      },
-      select: { cliente_id: true, propiedad_id: true },
-    });
-    return new Set(ss.map((s) => `${s.cliente_id}-${s.propiedad_id}`));
-  }
-
   // ---------- DI-09 presentarOferta ----------
   async presentar(
     usuarioId: number,
@@ -113,8 +94,9 @@ export class OfertasService {
     const p = await this.prisma.propiedad.findFirst({
       where: { id: propiedadId, estatus: 'PUBLICADA' },
       include: {
-        asesor: { select: { id: true, usuario_id: true } },
-        plaza: { select: { gerente_id: true } },
+        asesor: {
+          select: { id: true, usuario_id: true, nombre: true, telefono: true },
+        },
       },
     });
     if (!p?.asesor)
@@ -133,16 +115,6 @@ export class OfertasService {
       where: { cliente_id: c.id, propiedad_id: p.id, activa: 1 },
     });
     if (previa) throw new ConflictException(YA_TIENES);
-
-    // CU-03/04: SAGI es intermediario. Si el Gerente de Plaza aún no confirmó al asesor para este
-    // cliente y esta propiedad, la oferta queda en espera y se le avisa al Gerente; el asesor la ve
-    // hasta que el Gerente confirme (ContactoService.confirmar).
-    const gerente = p.plaza
-      ? await this.prisma.gerente_plaza.findUnique({
-          where: { id: p.plaza.gerente_id },
-          select: { usuario_id: true },
-        })
-      : null;
 
     // Se valida el contenido real de cada archivo antes de guardar nada en la base.
     const guardados: {
@@ -181,63 +153,41 @@ export class OfertasService {
             ? 'oferta de compra'
             : 'solicitud de renta';
 
-        // Sin solicitud de contacto se crea una, igual que DI-08, para que el Gerente la confirme.
-        let solicitud = await tx.solicitud_contacto.findUnique({
+        // La oferta le llega al asesor de inmediato, haya o no una solicitud previa. Si el cliente nunca pidió
+        // contacto, se crea la solicitud ya confirmada (igual que DI-08); el Gerente no es un paso obligatorio.
+        const solicitud = await tx.solicitud_contacto.findUnique({
           where: {
             cliente_id_propiedad_id: { cliente_id: c.id, propiedad_id: p.id },
           },
-          select: { confirmada_por_gerente: true },
+          select: { id: true },
         });
         if (!solicitud)
-          solicitud = await tx.solicitud_contacto.create({
-            data: {
-              cliente_id: c.id,
-              propiedad_id: p.id,
-              asesor_id: p.asesor!.id,
-              mensaje: `Presentó una ${que} por ${dinero(monto)}.`,
-              // Sin gerente de plaza no hay a quién pedir confirmación: va directo al asesor.
-              confirmada_por_gerente: !gerente,
-              fecha_confirmacion: gerente ? null : new Date(),
-            },
-            select: { confirmada_por_gerente: true },
+          await this.contacto.crearConfirmada(tx, {
+            clienteId: c.id,
+            clienteNombre: c.nombre,
+            propiedadId: p.id,
+            asesor: p.asesor!,
+            mensaje: `Presentó una ${que} por ${dinero(monto)}.`,
+            lugar,
           });
 
         // RF-18: al dueño no se le avisa aquí; su asesor le transmite la oferta.
-        if (solicitud.confirmada_por_gerente) {
-          await this.notif.enviar(
-            [p.asesor!.usuario_id],
-            'Nueva oferta',
-            `${c.nombre} presentó una ${que} por ${dinero(monto)} para la propiedad en ${lugar}. Transmítela al dueño.`,
-            'SISTEMA',
-            tx,
-            ENLACE.ofertas,
-          );
-          await this.notif.enviar(
-            [usuarioId],
-            'Recibimos tu oferta',
-            `Enviamos tu ${que} por ${dinero(monto)}. Te avisaremos cuando el dueño responda.`,
-            'SISTEMA',
-            tx,
-            ENLACE.miActividad,
-          );
-        } else {
-          await this.notif.enviar(
-            [gerente!.usuario_id],
-            'Nueva oferta por asignar',
-            `${c.nombre} presentó una ${que} por ${dinero(monto)} para la propiedad en ${lugar}. Confirma al asesor en Solicitudes para que la presente al dueño.`,
-            'SISTEMA',
-            tx,
-            ENLACE.solicitudes,
-          );
-          await this.notif.enviar(
-            [usuarioId],
-            'Recibimos tu oferta',
-            `Enviamos tu ${que} por ${dinero(monto)}. En cuanto te asignemos un asesor te avisaremos con sus datos; él se la presentará al dueño.`,
-            'SISTEMA',
-            tx,
-            ENLACE.miActividad,
-          );
-        }
+        await this.notif.enviar(
+          [p.asesor!.usuario_id],
+          'Nueva oferta',
+          `${c.nombre} presentó una ${que} por ${dinero(monto)} para la propiedad en ${lugar}. Transmítela al dueño.`,
+          'SISTEMA',
+          tx,
+          ENLACE.ofertas,
+        );
+        await this.notif.enviar(
+          [usuarioId],
+          'Recibimos tu oferta',
+          `Enviamos tu ${que} por ${dinero(monto)}. Tu asesor es ${p.asesor!.nombre} (${p.asesor!.telefono}) y se la presentará al dueño. Te avisaremos cuando responda.`,
+          'SISTEMA',
+          tx,
+          ENLACE.miActividad,
+        );
         return nueva;
       });
       return { id: o.id };
@@ -534,16 +484,7 @@ export class OfertasService {
         },
       },
     });
-    const ok = await this.confirmadas(
-      props.flatMap((p) =>
-        p.oferta.map((o) => ({ cliente_id: o.cliente_id, propiedad_id: p.id })),
-      ),
-    );
     return props
-      .map((p) => ({
-        ...p,
-        oferta: p.oferta.filter((o) => ok.has(`${o.cliente_id}-${p.id}`)),
-      }))
       .filter((p) => p.oferta.length)
       .map((p) => ({
         propiedad: {
@@ -613,11 +554,7 @@ export class OfertasService {
         cliente: { select: { usuario_id: true } },
       },
     });
-    if (
-      !o ||
-      !(await this.confirmadas([o])).has(`${o.cliente_id}-${o.propiedad_id}`)
-    )
-      throw new NotFoundException('No encontramos esa oferta.');
+    if (!o) throw new NotFoundException('No encontramos esa oferta.');
     if (!decisionesPosibles(o.estatus).includes(decision))
       throw new ConflictException(
         'Esta oferta ya no admite esa decisión. Actualiza la pantalla.',
@@ -713,13 +650,10 @@ export class OfertasService {
         },
       },
     });
-    const ok = await this.confirmadas(candidatas);
     let n = 0;
     for (const o of candidatas) {
       if (
         !o.propiedad.asesor ||
-        // Mientras el Gerente no confirme, la oferta no es del asesor todavía.
-        !ok.has(`${o.cliente_id}-${o.propiedad_id}`) ||
         !necesitaRecordatorioOferta(
           {
             estatus: o.estatus,
