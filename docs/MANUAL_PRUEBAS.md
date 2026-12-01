@@ -209,19 +209,19 @@ Datos: *Casa, Calle Prueba 101, colonia Centro, **Culiacán**, precio esperado 2
 |---|---|---|---|---|---|
 | 29 | Comprador `comprador1@` | **Buscar** | **Quiero** *Comprar*, **Ciudad** *Culiacán*, **Tipo** *Casa* | Aparece la tarjeta con su foto y precio. En *Ciudad* se ven Culiacán y Mazatlán | ☐ |
 | 30 | Comprador | Tarjeta → ficha | Revisa | Fotos, precio, descripción, condiciones. **No** muestra dirección exacta ni datos del dueño | ☐ |
-| 31 | Comprador | Ficha | **Contactar al asesor**, escribe un mensaje → **Enviar solicitud** | Confirmación. En *Mi actividad* queda «En revisión» | ☐ |
-| 32 | Asesor | **Interesados** | Mira | **Vacío**: el gerente aún no confirma (el asesor no se entera antes) | ☐ |
-| 33 | Gerente | **Solicitudes** | Abre | Ve al cliente, su mensaje y un semáforo | ☐ |
-| 34 | Gerente | Solicitudes | **Confirmar asesor** (el de la propiedad) | La solicitud sale de la lista | ☐ |
-| 35 | Comprador | Mi actividad | Revisa | «Un asesor te va a contactar» con el teléfono de Laura | ☐ |
-| 36 | Asesor | Interesados | Revisa | Ya aparece el cliente con teléfono y correo. Toca **Ya lo contacté** | ☐ |
-| 37 | Comprador | Mi actividad | Revisa | «Tu asesor ya te contactó» | ☐ |
+| 31 | Comprador | Ficha | **Contactar al asesor**, escribe un mensaje → **Enviar solicitud** | Confirmación. En *Mi actividad* ve **desde el primer momento** «Tu asesor te va a contactar» con **Laura Pérez y su teléfono** (ya no hay «En revisión»). En Avisos: «Tu asesor es Laura Pérez» | ☐ |
+| 32 | Asesor | **Interesados** y Avisos | Mira | **De inmediato** ve al cliente con su mensaje; aviso «Un cliente quiere contactarte» (trae el nombre y lo que escribió). **No** hubo que esperar al gerente | ☐ |
+| 33 | Secretaria `secretaria@` | Avisos y **Agenda** → asesor *Laura* | Mira | Aviso **«Cliente por agendar»**; en **Clientes por agendar (1)** aparece el comprador con su mensaje y teléfono | ☐ |
+| 34 | Secretaria | Clientes por agendar | Fecha de mañana y hora `10:30` → **Agendar visita con el cliente** | La visita aparece en el día como **«Visita de cliente»**, con «Cliente: …», y el cliente sale de la lista | ☐ |
+| 35 | Comprador | Avisos y Mi actividad | Revisa | Aviso «Visita agendada» (no el dueño); en su solicitud: «Tu visita: … a las 10:30». La Secretaria la **confirma con el cliente** y le llega «Visita confirmada» | ☐ |
+| 36 | Asesor | Interesados y *Mis casos* | Revisa | Ve la visita agendada (en *Próximas visitas*, con los datos del cliente). Toca **Ya lo contacté** | ☐ |
+| 37 | Gerente | **Solicitudes** | Abre | **Supervisa**: ve la solicitud, quién la atiende y la visita; **no hay botón de confirmar** | ☐ |
 
 #### H · Oferta, aceptación y formalización
 
 | # | Perfil | Dónde | Acción | Esperado | |
 |---|---|---|---|---|---|
-| 38 | Comprador | Ficha → **Hacer una oferta** | Monto `2000000` → **Enviar mi oferta** (documentos opcionales) | Confirmación. Como el gerente ya lo confirmó, va **directo al asesor** | ☐ |
+| 38 | Comprador | Ficha → **Hacer una oferta** | Monto `2000000` → **Enviar mi oferta** (documentos opcionales) | Confirmación. Va **directo al asesor**, sin pasar por el gerente | ☐ |
 | 39 | Dueño | Avisos | Revisa | **No** recibe aviso de la oferta (SAGI es intermediario: la presenta el asesor) | ☐ |
 | 40 | Asesor | **Ofertas** | Mira | La propiedad con la oferta de 2,000,000 y los datos del comprador | ☐ |
 | 41 | Asesor | La oferta | **El dueño acepta** | La propiedad pasa a **En negociación**. El comprador recibe aviso de aceptación | ☐ |
@@ -296,18 +296,18 @@ Datos: *Departamento, Calle Prueba 301, **Culiacán**, renta esperada 15,000.*
 
 ---
 
-### Escenario 4 · Ofertas y contraofertas (el gerente como intermediario)
+### Escenario 4 · Ofertas y contraofertas (sin espera del gerente)
 
 Parte de una propiedad **publicada** (repite el Escenario 1, pasos 1 a 27, con `Calle Prueba 401`).
 
 | # | Perfil | Acción | Esperado | |
 |---|---|---|---|---|
-| 1 | Comprador 1 | **Sin haber pedido contacto**, hace una oferta de `1800000` | Se envía | ☐ |
+| 1 | Comprador 1 | **Sin haber pedido contacto**, hace una oferta de `1800000` | Se envía. En Avisos: «Recibimos tu oferta», con el nombre y teléfono de su asesor (ya no dice «esperando confirmación») | ☐ |
 | 2 | Comprador 2 | También oferta `1900000` | Se envía | ☐ |
-| 3 | Gerente | Avisos y **Solicitudes** | Dos avisos **«Nueva oferta por asignar»**; dos solicitudes con el monto en el mensaje | ☐ |
-| 4 | Asesor | **Ofertas** | **No ve nada**: hasta que el gerente confirme, la oferta no es suya. Tampoco recibió aviso | ☐ |
-| 5 | Gerente | Solicitudes → intenta **elegir otro asesor** | **Bloqueado**: «ya presentó una oferta: la atiende el asesor de la propiedad» | ☐ |
-| 6 | Gerente | **Confirmar asesor** (el de la propiedad) en las dos | El asesor recibe un aviso **«Nueva oferta»** por cada una | ☐ |
+| 3 | Asesor | **Ofertas** y Avisos | **Las ve de inmediato** y recibe un aviso **«Nueva oferta»** por cada una, sin esperar a nadie | ☐ |
+| 4 | Secretaria | Avisos | Dos avisos **«Cliente por agendar»** (se creó la solicitud de cada comprador) | ☐ |
+| 5 | Gerente | **Solicitudes** | **Ya no** recibe «Nueva oferta por asignar». Ve las dos solicitudes marcadas con **oferta activa** y **sin opción de reasignar** («la lleva el asesor de la propiedad») | ☐ |
+| 6 | Gerente | Intenta reasignar una de ellas (por la API o por otra pantalla) | **Bloqueado**: «ya presentó una oferta: la atiende el asesor de la propiedad» | ☐ |
 | 7 | Asesor | Ofertas | Las ofertas aparecen **de mayor a menor**: 1,900,000 y 1,800,000, con datos del cliente | ☐ |
 | 8 | Dueño | Avisos | Sigue **sin recibir** aviso directo | ☐ |
 | 9 | Asesor | En la de 1,800,000: **Contraoferta** · `Monto que propone el dueño` = `1850000` → **Enviar contraoferta** | Estado de esa oferta: contraoferta | ☐ |
@@ -320,7 +320,7 @@ Parte de una propiedad **publicada** (repite el Escenario 1, pasos 1 a 27, con `
 | 16 | Comprador 1 | Mi actividad | Ve su oferta como **No fue aceptada**; la propiedad sigue disponible | ☐ |
 | 17 | Comprador 1 | Vuelve a ofertar `1950000` | Ahora sí se puede | ☐ |
 | 18 | Comprador 1 | Intenta hacer **una segunda oferta** mientras la anterior sigue activa | Se rechaza: ya tiene una oferta en esa propiedad | ☐ |
-| 19 | Comprador 2 | Vuelve a ofertar `1700000` (queda pendiente) | Se envía; el asesor la ve tras la confirmación del gerente | ☐ |
+| 19 | Comprador 2 | Vuelve a ofertar `1700000` (queda pendiente) | Se envía; el asesor la ve de inmediato | ☐ |
 | 20 | Asesor | Acepta la oferta de Comprador 1 y llévala hasta **Formalizar ante notario** (Escenario 1, pasos 41 a 46) | Al formalizar, **la oferta que no ganó (la de Comprador 2) se cierra sola** y él recibe aviso de que la propiedad ya no está disponible | ☐ |
 
 ---
@@ -404,17 +404,44 @@ Con la propiedad `Calle Prueba 101` (o cualquiera *Asignada* con un asesor):
 | 6 | Revisa que las horas disponibles sean de **8:00 a 19:00, cada 30 min** | ☐ |
 | 7 | Agenda una visita para **mañana a primera hora o dentro de las próximas 24 h** y corre `cd backend && node test/e2e/tareas.cjs visitas` | Primera pasada avisa («Recordatorio de visita»); las siguientes no repiten | ☐ |
 
+#### Visitas con clientes
+| # | Acción | Esperado | |
+|---|---|---|---|
+| 8 | Un cliente pide contacto con un asesor. Entra la Secretaria → **Agenda** → ese asesor | Hay un aviso **«Cliente por agendar»** y en **Clientes por agendar** aparece el cliente (con su mensaje y teléfono) | ☐ |
+| 9 | **Agendar visita con el cliente** (fecha y hora) | Aparece en el día como **«Visita de cliente»**; se confirma **con el cliente** (no con el dueño) y el cliente sale de la lista | ☐ |
+| 10 | Agenda a otro cliente **a la misma hora del mismo asesor** (o a la hora de una valoración suya) | **Se rechaza** y explica el traslape: el calendario del asesor es uno solo | ☐ |
+| 11 | Intenta agendar **una segunda visita** al mismo cliente por la misma propiedad | Se rechaza: ya tiene una visita agendada («Usa Reprogramar») | ☐ |
+| 12 | **Confirmar**, **Reprogramar** y **Cancelar** esa visita | Los avisos («Visita confirmada», «Cambió tu visita», «Visita cancelada») le llegan **al cliente y al asesor**, no al dueño de la propiedad | ☐ |
+| 13 | Cancela la visita | El cliente **vuelve** a «Clientes por agendar» | ☐ |
+| 14 | Agenda una visita de cliente para dentro de las próximas 24 h y corre `node test/e2e/tareas.cjs visitas` | El recordatorio le llega **al cliente** (y al asesor), no al dueño; no se repite | ☐ |
+| 15 | Entra como asesor o gerente a `/agenda`, o consulta la API de clientes por agendar | Lo regresa al inicio / 403 (solo la Secretaria tiene ese permiso) | ☐ |
+
 ---
 
-### Escenario 9 · Solicitudes de contacto
+### Escenario 9 · Contacto directo y supervisión del gerente
 
 | # | Perfil | Acción | Esperado | |
 |---|---|---|---|---|
-| 1 | Comprador | Pide contacto por una propiedad | Estado «En revisión» | ☐ |
+| 1 | Comprador | Pide contacto por una propiedad | El asesor la recibe **de inmediato**; el comprador ve a su asesor y su teléfono desde el primer momento | ☐ |
 | 2 | Comprador | Intenta pedir contacto **otra vez** por la misma propiedad | Se rechaza (solo una solicitud por propiedad) | ☐ |
-| 3 | Gerente | Solicitudes → elige **otro asesor** de su plaza (no el de la propiedad) → **Reasignar a …** | Se confirma con ese asesor; el cliente recibe el teléfono de **ese** asesor | ☐ |
-| 4 | Gerente de **otra** plaza | Solicitudes | No ve esta solicitud | ☐ |
-| 5 | Asesor distinto al elegido | Interesados | No ve al cliente | ☐ |
+| 3 | Gerente | **Solicitudes** → filtros *Todas*, *Sin visita agendada*, *Con visita*, *Atendidas o cerradas* | Cada filtro reduce la lista; el contador «N de M solicitudes» se actualiza. Arriba avisa cuántos clientes esperan visita | ☐ |
+| 4 | Gerente | En una solicitud **sin visita y sin oferta**: elige **otro asesor** de su plaza → **Reasignar a …** | Se reasigna. Llegan avisos al asesor nuevo («Te asignaron un cliente»), al anterior («Reasignaron a un cliente») y al cliente («Cambió tu asesor», con el teléfono del nuevo) | ☐ |
+| 5 | Asesor nuevo / anterior | Interesados | El nuevo ya ve al cliente; el anterior ya no | ☐ |
+| 6 | Gerente | Intenta reasignar a un asesor **de otra plaza** (por la API) | Se rechaza: «Elige un asesor de tu plaza» | ☐ |
+| 7 | Secretaria | Agenda la visita de ese cliente. Después el gerente intenta **reasignarlo** | **Bloqueado**: «ya tiene una visita agendada… cancélala o reprográmala en la Agenda antes de reasignar». La tarjeta explica el motivo | ☐ |
+| 8 | Gerente de **otra** plaza | Solicitudes | No ve esta solicitud | ☐ |
+| 9 | Asesor | Intenta reasignar (por la API) | 403: no es una acción suya | ☐ |
+| 10 | Cualquiera | Busca el paso de **«confirmar asesor»** | **Ya no existe**: ni botón en pantalla ni ruta | ☐ |
+
+#### Escalamiento a las 24 h
+| # | Acción | Esperado | |
+|---|---|---|---|
+| 11 | Deja una solicitud sin visita y envejécela 30 h: `bd -e "update solicitud_contacto set fecha = now() - interval 30 hour where id=ID"` | En **Solicitudes** del gerente sale con semáforo **rojo** («Sin visita: más de 24 h») | ☐ |
+| 12 | `cd backend && node test/e2e/tareas.cjs solicitudes` | Imprime algo como `[1,0,0]`. El **gerente de esa plaza** recibe «Cliente sin visita agendada por más de 24 horas» (una sola vez), con enlace a Solicitudes | ☐ |
+| 13 | **Reportes** (Comercial) | «Clientes sin visita agendada (24+ h)» cuenta esa solicitud; al agendarle visita, deja de contarla | ☐ |
+| 14 | Una solicitud **con visita agendada**, o **atendida**, o de **menos de 24 h**, y la tarea otra vez | **No** se escalan | ☐ |
+
+Automático: `cd backend && npm run e2e:contacto` (77 comprobaciones: contacto directo, agenda con clientes, reasignación, ofertas sin espera, escalamiento y el escáner de avisos).
 
 ---
 
@@ -498,6 +525,10 @@ Automático: `cd backend && npm run e2e:sinplaza`.
 | 19 | Comercial | Avisos «Propiedad en una ciudad sin plaza» y «sin asesor por más de 24 horas» | Llevan a **Sin plaza** (o a **Reportes** si la propiedad sí tiene plaza) | ☐ |
 | 20 | Admin. Propiedades | Aviso «Renta atrasada» | Lleva a **Contratos** | ☐ |
 | 21 | Cualquiera | Un aviso **viejo, sin enlace** | Se ve solo como texto (sin «Abrir ›»); se puede marcar leído | ☐ |
+| 22 | Secretaria | Aviso «Cliente por agendar» | Lleva a la **Agenda** | ☐ |
+| 23 | Asesor | Aviso «Un cliente quiere contactarte» | Lleva a **Interesados** | ☐ |
+| 24 | Cliente | Avisos «Tu asesor es …», «Visita agendada», «Cambió tu asesor» | Llevan a **Mi actividad** | ☐ |
+| 25 | Gerente | Aviso «Cliente sin visita agendada por más de 24 horas» | Lleva a **Solicitudes** | ☐ |
 
 Automático: después de correr las fases, `cd backend && MINUTOS=240 npm run e2e:avisos` revisa que **todos** los avisos tengan enlace y que cada uno lleve a una pantalla que su destinatario pueda abrir.
 
@@ -652,10 +683,11 @@ npx jest                                              # 106 pruebas unitarias (r
 | `npm run e2e:plaza` | Cambio de gerente de una plaza: los asesores no se mueven | 15 comprobaciones | No (regresa a los gerentes) |
 | `npm run e2e:asesor` | Un asesor se muda de plaza | 14 comprobaciones | No (la regresa a su plaza) |
 | `npm run e2e:sinplaza` | Gerencia Comercial rechaza o asigna las propiedades de ciudades sin plaza | 33 comprobaciones | No |
+| `npm run e2e:contacto` | Contacto directo al asesor, agenda con clientes, reasignación del gerente, ofertas sin espera y escalamiento a las 24 h (incluye el escáner de avisos) | 77 comprobaciones | No |
 | `npm run e2e:documento` | Legal rechaza un documento, el asesor sube la corregida, Legal la ve de nuevo y la aprueba; el gerente ve la versión vigente | 20 comprobaciones | No |
 | `MINUTOS=240 npm run e2e:avisos` | **Todos** los avisos creados tienen enlace y llevan a una pantalla que su destinatario puede abrir. Córrelo **después** de las fases 2 a 5 | 2 comprobaciones sobre cientos de avisos | No (solo lee) |
 | `npm run e2e:roles` | Crear un rol solo en la base | todo ✔ | No |
-| `BASE=http://localhost:3000/api node test/e2e/seguridad-permisos.cjs` | Todas las rutas × todos los perfiles × tokens falsos | **85 rutas, 1040 comprobaciones, `"fallos": []`** | No |
+| `BASE=http://localhost:3000/api node test/e2e/seguridad-permisos.cjs` | Todas las rutas × todos los perfiles × tokens falsos | **87 rutas, 1066 comprobaciones, `"fallos": []`** | No |
 | `npm run e2e:fase2` … `e2e:fase5` | Los flujos completos (valoración, catálogo, ofertas y formalización, crédito y rentas) | fase3: 47 · fase4: 100 · fase5: 58, todo ✔ | **Sí** (propiedades, ofertas, operaciones de ejemplo) |
 | `node test/e2e/estres-carrera.mjs` | Aceptaciones simultáneas: solo una gana | «Todo en orden» | Sí |
 | `PORT=3001 node dist/src/main.js` en una terminal y `node test/e2e/seguridad-aislamiento.cjs` en otra | Un usuario no toca datos ajenos. **Necesita un backend en el puerto 3001** y **datos de las fases 4 y 5** | `"fallos": []` | No |

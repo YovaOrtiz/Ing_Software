@@ -61,6 +61,7 @@ La contraseña de `DATABASE_URL` debe coincidir con `DB_PASSWORD`. Cuentas de pr
 | Fotos del dueño y del asesor | `npm run e2e:fotos` | 27 comprobaciones; borra sus datos y archivos |
 | Detalle del Gerente de Plaza | `npm run e2e:gerente` | 21 comprobaciones (aislamiento entre plazas incluido); borra sus datos |
 | Todos los avisos tienen enlace válido | `MINUTOS=240 npm run e2e:avisos` | Córrelo después de las fases 2 a 5; solo lee |
+| Contacto directo al asesor, agenda con clientes y escalamiento | `npm run e2e:contacto` | 77 comprobaciones; usa datos propios |
 | Documento rechazado y corregido (Legal vuelve a revisar) | `npm run e2e:documento` | 20 comprobaciones; usa datos propios |
 | Ciudades sin plaza (rechazar o asignar) | `npm run e2e:sinplaza` | 33 comprobaciones; usa datos propios |
 | Un asesor cambia de plaza | `npm run e2e:asesor` | 14 comprobaciones; la regresa a su plaza al terminar |

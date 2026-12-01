@@ -45,12 +45,14 @@ En la pantalla de entrada toca **Registrarse**, escribe tu nombre, correo, telé
 
 ### Pedir que te contacten
 En la ficha toca **Contactar al asesor** (puedes dejarle un mensaje). Solo puedes enviar una solicitud por propiedad. El proceso es:
-**En revisión** → *un Gerente confirma al asesor* → **Un asesor te va a contactar** (verás su teléfono) → **Tu asesor ya te contactó**.
+Tu solicitud le llega **de inmediato al asesor de esa propiedad**, sin pasos intermedios. Desde el primer momento ves **quién es tu asesor y su teléfono** (en *Mi actividad* y en un aviso). El proceso es:
+**Tu asesor te va a contactar** → **Tu asesor ya te contactó**. Además, **la Secretaria agenda tu visita** con tu asesor: te llega un aviso con el día y la hora, otro cuando la confirma o la cambia, y un recordatorio un día antes. Tu visita aparece en *Mi actividad*, dentro de tu solicitud.
+Si el Gerente de la plaza considera que otro asesor debe atenderte, te lo reasigna y te avisamos con el nombre y teléfono del nuevo asesor.
 
 ### Hacer una oferta o solicitar una renta
 1. En la ficha toca **Hacer una oferta** (compra) o **Solicitar la renta**.
 2. Escribe tu monto. En una **renta** también debes subir tu **identificación, comprobante de ingresos y referencia** (el aval es opcional). El botón de enviar te dice qué falta. En una compra los documentos son opcionales. Se aceptan PDF, JPG o PNG de hasta 10 MB.
-3. Si aún no tenías un asesor confirmado para esa propiedad, tu oferta pasa primero por el **Gerente de Plaza**, que te asigna uno; te avisamos con su nombre y teléfono, y él se la presenta al dueño.
+3. Tu oferta le llega **de inmediato al asesor de la propiedad**, aunque nunca hayas pedido contacto: te avisamos quién es y su teléfono, y él se la presenta al dueño. (Si no habías pedido contacto, se registra tu solicitud y la Secretaria también puede agendar tu visita.)
 4. En **Mi actividad → Mis ofertas** ves el estado:
    - **Esperando respuesta del dueño.**
    - **El dueño te hizo una contraoferta:** puedes **Aceptar contraoferta**, **Mejorar mi oferta** (con un nuevo monto) o **Desistir**. Esto se puede repetir.
@@ -77,7 +79,7 @@ Cada caso tiene **Valorar y publicar**, con cuatro secciones:
 Si la propiedad queda **En pausa**, verás el motivo; cuando lo resuelvas toca **Ya lo resolví: reanudar**. En una renta puedes **Pausar: no es habitable**. Ya publicada, puedes **editar precio y descripción**; cada cambio queda en el historial.
 
 ### Interesados
-Clientes que pidieron contacto por tus propiedades, **ya confirmados por tu Gerente**, con teléfono y correo. Al hablar con ellos toca **Ya lo contacté**.
+Clientes que pidieron contacto por tus propiedades, con teléfono y correo. **Te llegan de inmediato** (con un aviso que trae su nombre y su mensaje), sin esperar a nadie. Si la Secretaria ya les agendó una visita, la ves en cada tarjeta y en *Próximas visitas* de *Mis casos*. Al hablar con ellos toca **Ya lo contacté**. Si tu Gerente reasigna a un cliente a otro asesor, te llega un aviso y deja de aparecer aquí.
 
 ### Ofertas y negociación
 Cada propiedad muestra sus ofertas de **mayor a menor monto**, con los datos y documentos del cliente.
@@ -108,9 +110,10 @@ Menú: *Inicio*, *Mi plaza*, *Solicitudes*.
 Solo ves solicitudes y asesores de **tu** plaza. Los asesores pertenecen a la **plaza**, no a la persona del gerente: si a un gerente lo cambian a otra plaza, ve la plaza nueva y sus asesores, y los asesores de la plaza anterior se quedan en ella con el gerente que la lleve.
 
 ### Solicitudes
-Clientes que pidieron contacto por una propiedad de tu plaza. **Tú confirmas qué asesor los atiende** (el asesor de la propiedad u otro de tu plaza); hasta que confirmas, el asesor no se entera. Verás el mensaje del cliente y el semáforo de antigüedad.
-
-Aquí también llegan los clientes que **presentaron una oferta** sin haber pedido contacto antes (recibes el aviso *Nueva oferta por asignar* y el mensaje dice el monto). Hasta que confirmas, el asesor no ve la oferta. Al confirmar, el asesor de la propiedad recibe la oferta para presentársela al dueño. En esta pantalla (**Solicitudes**) **no se puede elegir otro asesor** cuando el cliente ya presentó una oferta: la negociación la lleva el asesor de la propiedad. Si necesitas cambiar al asesor de la propiedad (por vacaciones, incapacidad, etc.), hazlo desde **Mi plaza**, indicando el motivo.
+**Ya no confirmas nada: supervisas.** Los clientes que piden contacto (o que ofertan sin haber pedido contacto antes) lo hacen **directo con el asesor de la propiedad**, que se entera de inmediato. Aquí ves **todas las solicitudes de tu plaza**, con su estado, el mensaje del cliente, quién lo atiende y su visita agendada si ya existe. Se pueden **filtrar**: *Todas*, *Sin visita agendada*, *Con visita* y *Atendidas o cerradas*.
+- **Semáforo:** mientras un cliente espera que le agenden su visita, se marca en verde, amarillo (12 h) o rojo (24 h o más). **A las 24 horas sin visita agendada recibes un aviso**, una sola vez.
+- **Reasignar:** si otro asesor de tu plaza debe atender al cliente, elígelo y toca **Reasignar**. Se avisa al asesor nuevo, al anterior y al cliente. **No se puede reasignar** si el cliente ya tiene una **oferta activa** (la negociación la lleva siempre el asesor de la propiedad) ni si ya tiene una **visita agendada** (primero se cancela o reprograma en la Agenda); la pantalla te dice el motivo. Tampoco una solicitud cerrada.
+- Para cambiar al asesor de la **propiedad** (por vacaciones, incapacidad, etc.), hazlo desde **Mi plaza**, indicando el motivo.
 
 ---
 
@@ -118,9 +121,11 @@ Aquí también llegan los clientes que **presentaron una oferta** sin haber pedi
 
 Menú: *Inicio*, *Agenda*.
 
-1. Elige un **asesor** y un **día** para ver sus visitas.
-2. En **Esperan una cita** están las propiedades recién asignadas: elige fecha y hora (de 8:00 a 19:00, cada 30 minutos) y toca **Agendar visita de valoración**. **El sistema no deja agendar dos visitas al mismo asesor a la misma hora** y te lo explica.
-3. Cada visita puede **Confirmarse con el dueño**, **Reprogramarse** o **Cancelarse**; el dueño y el asesor reciben el aviso, y el dueño un recordatorio un día antes.
+1. Elige un **asesor** y un **día** para ver sus visitas. Cada visita dice si es de **valoración** o **de cliente**.
+2. En **Esperan una cita** están las propiedades recién asignadas: elige fecha y hora (de 8:00 a 19:00, cada 30 minutos) y toca **Agendar visita de valoración**.
+3. En **Clientes por agendar** están los clientes que pidieron contacto con ese asesor y aún no tienen visita (te llega un aviso **«Cliente por agendar»** cuando entra uno). Elige fecha y hora y toca **Agendar visita con el cliente**. Si cancelas la visita, el cliente vuelve a esta lista.
+4. **El sistema no deja agendar dos visitas al mismo asesor a la misma hora** (valoraciones y visitas de clientes comparten su calendario) y te lo explica.
+5. Cada visita puede **Confirmarse** (con el dueño si es de valoración; con el cliente si es de cliente), **Reprogramarse** o **Cancelarse**. El asesor y la persona de la visita —el **dueño** en una valoración, el **cliente** en una visita de cliente— reciben el aviso, y un recordatorio un día antes.
 
 ---
 
@@ -143,7 +148,7 @@ Menú: *Inicio*, *Sin plaza*, *Reportes*, *Comisiones*, *Avisos*.
   - **Rechazar: no tenemos plaza.** Antes de enviar ves el **mensaje exacto** que recibirá el dueño: que su propiedad no está disponible porque no hay plaza en esa ciudad, en qué ciudades sí tenemos plaza (con los rangos de venta y renta) y que puede volver a registrarla si estaba en una de ellas. Puedes agregar una **nota** de hasta 200 caracteres. La propiedad queda **Rechazada**: el dueño la ve así en *Mis propiedades*, y deja de escalarse.
   - **Asignar a una plaza.** Úsalo cuando el dueño solo **escribió mal la ciudad** (por ejemplo «CLN» en lugar de Culiacán). La propiedad pasa a esa plaza, le avisa a su gerente para que asigne asesor y se lo notifica al dueño.
   Una solicitud solo se responde una vez.
-- **Reportes:** propiedades por estatus y por plaza, ofertas, operaciones, comisiones por mes, y lo que requiere atención (sin asesor, solicitudes sin confirmar, propiedades sin ofertas por 60 días, rentas atrasadas). Solo cifras generales.
+- **Reportes:** propiedades por estatus y por plaza, ofertas, operaciones, comisiones por mes, y lo que requiere atención (sin asesor, clientes sin visita agendada por 24 horas o más, propiedades sin ofertas por 60 días, rentas atrasadas). Solo cifras generales.
 - **Comisiones:** define los **porcentajes** del asesor y de SAGI (máximo 25 % cada uno). Los cambios aplican **desde hoy** a las operaciones que se formalicen; las ya cerradas conservan los suyos.
 
 ---

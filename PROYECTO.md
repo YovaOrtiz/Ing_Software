@@ -56,7 +56,7 @@ SAGI centraliza el proceso inmobiliario de SAGI. Un **Dueño** registra su propi
 
 **Flujo del Dueño (CU-01 / CU-02, 13 pasos):** registro → aviso al Gerente de Plaza → asignación de Asesor → aviso al Asesor → contacto → cita (Secretaria) → visita y valoración + validación legal → publicación → oferta del Cliente → presentación al Dueño → decisión (aceptar / rechazar / contraoferta) → integración del expediente → formalización ante Notario → cierre y comisiones.
 
-**Flujo del Cliente (CU-03 / CU-04, 13 pasos):** registro y búsqueda con filtros → solicitud de contacto sobre una propiedad → aviso al Gerente de Plaza → el Gerente **confirma o reasigna** al Asesor → aviso al Asesor → contacto con el Cliente → cita (Secretaria) con confirmación → visita acompañada → oferta de compra o solicitud de renta (con documentos) → el Asesor la transmite al Dueño → decisión → integración del expediente (y crédito hipotecario si aplica) → formalización ante Notario y cierre.
+**Flujo del Cliente (CU-03 / CU-04, 13 pasos):** registro y búsqueda con filtros → solicitud de contacto sobre una propiedad → **directo al Asesor de la propiedad** (aviso inmediato al Asesor, al Cliente y a la Secretaria; el Gerente solo supervisa y puede reasignar) → contacto con el Cliente → cita (Secretaria, `VISITA_CLIENTE`) con confirmación → visita acompañada → oferta de compra o solicitud de renta (con documentos) → el Asesor la transmite al Dueño → decisión → integración del expediente (y crédito hipotecario si aplica) → formalización ante Notario y cierre.
 
 **Fuera de alcance:** firma 100 % digital sin Notario; evaluación crediticia interna de CredixSofom (solo se integra por interfaz); valoración automática con IA y panel de analítica (posibles fases futuras).
 
@@ -94,7 +94,7 @@ SAGI centraliza el proceso inmobiliario de SAGI. Un **Dueño** registra su propi
 | Ciudad sin plaza | Se escala a Gerencia Comercial |
 | Gerente sin asignar en 24 h | Se escala a Gerencia Comercial |
 | Asesor rechaza el caso | Regresa al Gerente para reasignar |
-| Solicitud de contacto de un Cliente | Se avisa primero al Gerente; el Gerente confirma o reasigna y **solo entonces** se avisa al Asesor |
+| Solicitud de contacto de un Cliente | Va **directo al Asesor de la propiedad** (aviso inmediato); también se avisa al Cliente (quién es su asesor y su teléfono) y a la Secretaria («Cliente por agendar»). El Gerente supervisa y puede reasignar; a las 24 h sin visita agendada se le avisa una vez |
 | Cita agendada o reprogramada | Se envía confirmación y recordatorio al Dueño o Cliente |
 | Sin asesor disponible | Se asigna el de menor carga o se pide apoyo a otra plaza |
 | Documento legal rechazado, o propiedad no habitable (renta) | La propiedad pasa a `EN_PAUSA` con el motivo registrado |
@@ -341,7 +341,7 @@ El script base queda intacto. Lo que el diseño no cubría se agrega en `db/migr
 | Tabla `refresh_token` | Tokens de sesión rotativos y revocables (`usuario_id`, `hash_token`, `expira`, `revocado`) | 0 |
 | Tabla `bitacora_acceso` | Inicios de sesión (éxitos y fallos, IP) y accesos a documentos; base del bloqueo por intentos | 0 |
 | Tabla `historial_edicion` | RF-09: `propiedad_id`, `usuario_id`, `fecha`, `campo`, `valor_anterior`, `valor_nuevo` | 2 |
-| Columnas en `solicitud_contacto` | `confirmada_por_gerente`, `fecha_confirmacion`: el Gerente confirma o reasigna antes de avisar al Asesor | 3 |
+| Columnas en `solicitud_contacto` | `confirmada_por_gerente`, `fecha_confirmacion`: se conservan pero **ya no bloquean** (toda solicitud nace confirmada); `escalada_en`: cuándo se avisó al Gerente de 24 h sin visita (migración 014) | 4 |
 | Columna en `oferta` | `fecha_ultimo_recordatorio`: seguimiento de ofertas sin respuesta (ext. 10a) | 4 |
 | Tabla `borrador_propiedad` y columna `propiedad.escalada_en` (migración 002) | Borrador del registro en el servidor con recordatorio a las 24 h; marca de escalamiento a Gerencia Comercial | 1 |
 | Tablas `rol`, `permiso`, `rol_permiso` y columna `usuario.rol_id` (migración 008, reemplaza al ENUM `usuario.rol`) | Roles y permisos como **datos**: se crean roles con un INSERT, sin programar. Ver `docs/ROLES_Y_PERMISOS.md` | 6 |
@@ -356,13 +356,13 @@ El script base queda intacto. Lo que el diseño no cubría se agrega en `db/migr
 |---|---|---|---|
 | DI-01 | `registrarPropiedad` | Dueño | Crea Propiedad `REGISTRADA`, la liga a dueño y plaza, notifica al Gerente (o a Gerencia Comercial si no hay plaza) |
 | DI-02 | `asignarAsesor` | Gerente | Liga asesor, sube `carga_actual`, registra `CambioEstatus`; sirve también para reasignar |
-| DI-03 | `agendarVisita` | Secretaria | Crea Visita solo si no hay traslape y envía confirmación y recordatorio al Dueño o Cliente |
+| DI-03 | `agendarVisita` | Secretaria | Crea Visita solo si no hay traslape y envía confirmación y recordatorio. Dos motivos: `VALORACION` (el aviso va al Dueño) y `VISITA_CLIENTE` (`agendarCliente`: el aviso va al Cliente que pidió contacto); comparten el calendario del Asesor |
 | DI-04 | `registrarValoracion` | Asesor | Fija precio/renta, crea Fotografías y Documentos `PENDIENTE`, estatus `VALORADA` |
 | DI-05 | `validarDocumento` | Área Legal | Aprueba o rechaza; si rechaza, propiedad `EN_PAUSA` |
 | DI-06 | `publicarPropiedad` | Asesor | Solo con documentos aprobados → `PUBLICADA` |
 | DI-07 | `buscarPropiedades` | Cliente | Consulta con filtros combinados |
-| DI-08 | `solicitarContacto` | Cliente | Crea SolicitudContacto y avisa al Gerente; tras su confirmación o reasignación se avisa al Asesor |
-| DI-09 | `presentarOferta` | Cliente | Crea Oferta `PENDIENTE`; en renta se bloquea si faltan documentos. Si el Gerente aún no confirmó al asesor para ese cliente, crea la SolicitudContacto y avisa al Gerente; el Asesor la ve tras la confirmación. No se avisa al Dueño: el Asesor se la transmite (RF-18) |
+| DI-08 | `solicitarContacto` | Cliente | Crea la SolicitudContacto **ya confirmada** y avisa de inmediato al Asesor de la propiedad (con el nombre y el mensaje del Cliente), al Cliente (su asesor y teléfono) y a la Secretaria. El Gerente supervisa (`solicitudesGerente`) y puede `reasignar` (no con oferta activa ni con visita agendada) |
+| DI-09 | `presentarOferta` | Cliente | Crea Oferta `PENDIENTE`; en renta se bloquea si faltan documentos. La oferta le llega al Asesor **de inmediato**; si el Cliente nunca pidió contacto, se crea su SolicitudContacto ya confirmada (y se avisa a la Secretaria). No se avisa al Dueño: el Asesor se la transmite (RF-18) |
 | DI-10 | `registrarDecision` | Asesor (por el Dueño) | `ACEPTADA` (propiedad a `EN_NEGOCIACION`), `RECHAZADA` o `CONTRAOFERTA`; se notifica la respuesta al Cliente |
 | DI-11 | `formalizarOperacion` | Asesor | Crea Operación, 2 Comisiones, PagoRenta si hay administración; propiedad `VENDIDA`/`RENTADA` |
 | DI-12 | `iniciarSolicitudCredito` | Asesor | Crea SolicitudCredito vía adaptador y registra folio externo |
@@ -489,12 +489,13 @@ Cada fase se entrega **funcionando de punta a punta** (base de datos, API, panta
 - [x] Agenda de visitas con calendario, reprogramación y **alerta de traslape** (con respaldo `UNIQUE` en BD)
 - [x] Confirmación y recordatorio de cita al Dueño o Cliente
 - [x] Valoración: precio/renta, condiciones, subida de fotografías y documentos
+- [x] **Contacto directo Cliente → Asesor** (2026-11-30, migración 014): el Gerente deja de ser un paso obligatorio. La solicitud de contacto (y la oferta) le llega al asesor al instante; el cliente ve desde el inicio quién es su asesor; la **Secretaria** recibe «Cliente por agendar» y agenda la visita del cliente (`VISITA_CLIENTE`, sin traslapes, con confirmar/reprogramar/cancelar y recordatorio al cliente); el **Gerente** supervisa todas las solicitudes de su plaza con semáforo, puede reasignar al asesor (no con oferta activa ni visita agendada) y recibe un aviso a las 24 h sin visita. Pruebas: `npm run e2e:contacto` (77), ajustes en fase3, fase4, fase5, estrés y aislamiento
 - [x] **Documento corregido: Legal lo revisa de nuevo** (2026-11-30): cuando el asesor sube la versión corregida de un documento que Legal rechazó, Legal recibe el aviso «Documento corregido por revisar» (con enlace a esa propiedad) y ve solo la versión nueva. Las versiones anteriores no cuentan; la pantalla del gerente muestra una fila por documento (la vigente) con una nota si la anterior se rechazó. Prueba `npm run e2e:documento`
 - [x] **Avisos que se abren y revisión legal por propiedad** (2026-11-30): todo aviso lleva su enlace (`notificacion.enlace`, migración 013) y al tocarlo la persona va a la pantalla que le corresponde por su rol (su caso, la propiedad de su plaza, Mi actividad, la operación, etc.); el enlace lo calcula el servidor para cada destinatario. La revisión del Área Legal llega **agrupada por propiedad** (documentos de la propiedad y de su expediente en una sola tarjeta) y el aviso resalta la propiedad. Pruebas: `npm run e2e:avisos` (215 avisos de 42 tipos revisados en una base nueva)
 - [x] **Propiedades de ciudades sin plaza** (2026-11-30): Gerencia Comercial tiene la pantalla **Sin plaza** (permiso `plazas.resolver`, migración 012). Puede **rechazar** la propiedad —queda en el nuevo estatus `RECHAZADA` y el dueño recibe un aviso con dónde sí tenemos plaza y el rango de venta y renta publicado en cada una— o **asignarla** a una plaza existente cuando solo escribió mal la ciudad. Lo rechazado deja de escalarse. Prueba `npm run e2e:sinplaza`
 - [x] **El asesor pertenece a la plaza, no al gerente** (2026-11-30): se elimina `asesor.gerente_id` (migración 011); el gerente de un asesor es siempre el de su plaza (`plaza.gerente_id`). Cambiar de gerente una plaza es un solo `UPDATE` sobre `plaza` y los asesores no se mueven; avisos y acceso a archivos siguen al gerente actual. Prueba `npm run e2e:plaza`. Un asesor también puede mudarse de plaza (solo `asesor.plaza_id`): `npm run e2e:asesor`
 - [x] **Motivo al cambiar de asesor** (2026-11-27): el Gerente elige por qué cambia de asesor (vacaciones, incapacidad, permiso, carga, baja u otro con explicación); es obligatorio al reasignar y no al asignar por primera vez. Queda en el historial visible solo para el personal (migración 009). Prueba `npm run e2e:reasignacion`
-- [x] **Ofertas por el Gerente de Plaza** (2026-11-27): al ofertar sin un asesor confirmado, se crea la solicitud de contacto y se avisa al Gerente; el asesor ve la oferta tras la confirmación y se la presenta al dueño (ya no hay aviso directo al dueño, RF-18). Con una oferta activa el Gerente no cambia de asesor: negocia el de la propiedad. La migración 010 confirma las ofertas anteriores. Prueba `npm run e2e:fase4`
+- [x] ~~**Ofertas por el Gerente de Plaza** (2026-11-27)~~ — *reemplazado el 2026-11-30 por el contacto directo:* al ofertar sin un asesor confirmado, se crea la solicitud de contacto y se avisa al Gerente; el asesor ve la oferta tras la confirmación y se la presenta al dueño (ya no hay aviso directo al dueño, RF-18). Con una oferta activa el Gerente no cambia de asesor: negocia el de la propiedad. La migración 010 confirma las ofertas anteriores. Prueba `npm run e2e:fase4`
 - [x] **Panel del Gerente de Plaza ampliado** (2026-11-27): ve la solicitud completa como el asesor (dueño con contacto, datos, fotos, documentos e historial de movimientos), un **historial de solicitudes** con filtros por estatus y asesor, y al tocar un asesor ve su carga y sus casos activos y concluidos. Todo limitado a su plaza. Prueba `npm run e2e:gerente`
 - [x] **Fotos del dueño** (2026-11-27): el dueño las sube al registrar (paso opcional) y después desde «Mis propiedades»; el asesor las actualiza desde su ficha. Mientras no esté publicada el dueño puede agregar y quitar; ya publicada, solo el asesor. Prueba `npm run e2e:fotos`
 - [x] Revisión documental del Área Legal (visor + aprobar/rechazar con observaciones)
@@ -511,7 +512,7 @@ Cada fase se entrega **funcionando de punta a punta** (base de datos, API, panta
 - [x] Catálogo público con filtros combinados (operación, ciudad, tipo, precio/presupuesto, administración)
 - [x] Ficha de propiedad con galería, **sin datos del Dueño**
 - [x] Búsquedas guardadas y alertas de nuevas propiedades
-- [x] Solicitud de contacto: una por propiedad; avisa al Gerente, que confirma o reasigna, y solo entonces se avisa al Asesor
+- [x] Solicitud de contacto: una por propiedad; **desde el 2026-11-30 va directo al Asesor** (el Gerente supervisa y reasigna; ver decisión 36)
 - [x] Sugerencias cuando no hay resultados (ampliar filtros o crear alerta)
 - [ ] Diseño móvil primero (hecho) y pruebas de usabilidad con 3–5 clientes (pendiente: requiere personas reales)
 
@@ -688,7 +689,7 @@ cd frontend && npm install && npm run dev          # interfaz
 | 9 | Tablas auxiliares en la **migración 001**, sin modificar `sagi_bd.sql` | Propuesta |
 | 10 | RF-10, RF-21 y RF-22 fuera del MVP | Propuesta |
 | 11 | El catálogo requiere sesión de Cliente (no es anónimo); no muestra dirección exacta ni datos del Dueño | Propuesta: confirmar con SAGI |
-| 12 | La confirmación del Gerente reasigna la **solicitud**, no la propiedad (el asesor de la propiedad no cambia) | Propuesta |
+| 12 | La reasignación del Gerente cambia al asesor de la **solicitud**, no el de la propiedad (el asesor de la propiedad no cambia). Ya no hay confirmación previa (ver decisión 36) | Propuesta |
 | 13 | En **renta** la oferta exige identificación, comprobante de ingresos y referencia (RNF-03); en **compra** los documentos son opcionales | Propuesta: confirmar con SAGI |
 | 14 | Los documentos de una oferta los ven solo quien la presentó, el Asesor y su Gerente (no el Dueño ni el Área Legal); los del expediente de la operación, además el Área Legal y las dos partes | Propuesta |
 | 15 | Una oferta activa por Cliente y propiedad, y una sola aceptada por propiedad (con respaldo en la BD); las demás ofertas se cierran al formalizar | Propuesta |
@@ -712,6 +713,7 @@ cd frontend && npm install && npm run dev          # interfaz
 | 33 | **Una propiedad en una ciudad sin plaza se responde, no se queda esperando.** Gerencia Comercial la **rechaza** (estatus `RECHAZADA`; el dueño recibe el aviso con las ciudades donde SAGI tiene plaza y, si hay propiedades publicadas, el rango de precios de venta y de renta de cada una) o la **asigna** a una plaza existente si solo era un error al escribir la ciudad. Una solicitud se responde una sola vez | Solicitud del equipo (2026-11-30); el «rango» que se informa es el de lo **publicado** en cada plaza (**propuesta: confirmar con SAGI** si se refería a otro dato) |
 | 34 | **Los avisos se abren y llevan a su pantalla.** Cada aviso guarda su enlace, calculado por el servidor **para cada destinatario** (el mismo aviso lleva al asesor a su caso y al gerente a la propiedad de su plaza), y solo se aceptan rutas internas. Los avisos anteriores a la migración 013 no tienen enlace y se ven como texto. La revisión del Área Legal se agrupa **por propiedad** | Solicitud del equipo (2026-11-30) |
 | 35 | **El documento vigente es el último que se subió; uno corregido se revisa de nuevo.** Al rechazar, la propiedad queda En pausa; la versión nueva reemplaza a la rechazada (esa deja de contar en todas las pantallas), Legal recibe un aviso —solo cuando reemplaza un rechazo, no por cada archivo— y la revisa; con todo aprobado el asesor puede publicar | Corrección de un defecto (2026-11-30) |
+| 36 | **El cliente contacta directo al asesor; el Gerente supervisa.** La propiedad ya tiene asesor, así que la solicitud de contacto y la oferta le llegan de inmediato (la columna `confirmada_por_gerente` se conserva pero ya no bloquea; las solicitudes pendientes se marcaron confirmadas en la migración 014). La **Secretaria** agenda las visitas de los clientes (motivo `VISITA_CLIENTE`). El Gerente ve todas las solicitudes de su plaza, **reasigna** al asesor y se le avisa una vez a las 24 h sin visita. **No se reasigna con una oferta activa** (negocia siempre el asesor de la propiedad) **ni con una visita agendada** (la visita está en el calendario del asesor actual: primero se cancela o reprograma) | Propuesta del equipo (2026-11-30); el bloqueo por visita agendada es **propuesta: confirmar** |
 
 ---
 

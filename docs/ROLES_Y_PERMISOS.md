@@ -34,7 +34,7 @@ Reglas que garantiza la base:
 | `ofertas.presentar` | Presentar ofertas y responder contraofertas |
 | `plazas.resolver` | Responder las propiedades registradas en ciudades **sin plaza**: rechazarlas (con aviso al dueño) o asignarlas a una plaza existente. Lo tiene Gerencia Comercial |
 | `plaza.administrar` | Ver la plaza, abrir la solicitud completa de cada propiedad y los casos de cada asesor de su plaza, y asignar o reasignar asesores |
-| `solicitudes.confirmar` | Confirmar solicitudes de contacto de clientes |
+| `solicitudes.confirmar` | **Supervisar** las solicitudes de contacto de los clientes de su plaza y **reasignar** al asesor (ya no hay que confirmarlas: llegan directo al asesor). El nombre del permiso se conserva por compatibilidad |
 | `casos.atender` | Ver casos y visitas asignadas |
 | `valoracion.gestionar` | Valorar, subir fotos y documentos, pausar, publicar y editar fichas |
 | `interesados.atender` | Atender a los clientes interesados |
@@ -146,4 +146,4 @@ SELECT u.correo, r.codigo FROM usuario u JOIN rol r ON r.id=u.rol_id ORDER BY r.
 | Prueba | Qué demuestra |
 |---|---|
 | `npm run e2e:roles` | Crea un rol en la base, lo asigna, le agrega y le quita permisos, lo desactiva y confirma que no se puede borrar con usuarios. Todo sin reiniciar. |
-| `npm run e2e:seguridad` | 85 rutas × 8 roles × tokens falsos (1040 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |
+| `npm run e2e:seguridad` | 87 rutas × 8 roles × tokens falsos (1066 comprobaciones): cada rol pasa solo donde su fila de `rol_permiso` lo permite. |
